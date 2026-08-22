@@ -854,6 +854,14 @@ async def _application_lifespan(  # pylint: disable=too-many-statements,too-many
         )
         await app.state.platform_connection.start()
 
+    # Start cloud backup scheduled sync loop
+    try:
+        from ..cloud.sync import start_scheduled_sync
+
+        start_scheduled_sync()
+    except Exception:
+        logger.warning("Failed to start cloud backup scheduled sync", exc_info=True)
+
     try:
         yield
     finally:
@@ -894,6 +902,13 @@ async def _application_lifespan(  # pylint: disable=too-many-statements,too-many
             app,
             PORTABILITY_IMPORT_JOBS,
         )
+        # Stop cloud backup scheduled sync loop
+        try:
+            from ..cloud.sync import stop_scheduled_sync
+
+            await stop_scheduled_sync()
+        except Exception:
+            logger.warning("Failed to stop cloud backup scheduled sync", exc_info=True)
         await stop("BackupManager", backup_manager.shutdown)
         await stop("browser workers", _stop_browser_runtime, app)
         from ..agents.tools import shutdown_browser_runtime
