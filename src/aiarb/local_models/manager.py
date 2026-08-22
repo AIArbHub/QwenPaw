@@ -41,7 +41,7 @@ class LocalModelManager:  # pylint: disable=too-many-public-methods
 
     DEFAULT_LLAMA_CPP_BASE_URL = (
         # Mirror of "https://github.com/ggml-org/llama.cpp/releases/download"
-        "https://download.aiarb.agentscope.io/files/models/llama_cpp"
+        "https://download.qwenpaw.agentscope.io/files/models/llama_cpp"
     )
     DEFAULT_LLAMA_CPP_RELEASE_TAG = "b8744"
 >>>>>>>> a6880d74e (更名aiarb变更总结（供新分支使用）):src/aiarb/local_models/manager.py
