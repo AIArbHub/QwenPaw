@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Project QwenPaw runtime capabilities into Qoder SDK options."""
+"""Project AIArb runtime capabilities into Qoder SDK options."""
 
 from __future__ import annotations
 
@@ -12,7 +12,7 @@ from typing import Any
 
 from qwenpaw.plugins.harnesses import HarnessRuntimeCapabilities
 
-_PLUGIN_NAME = "qwenpaw-runtime"
+_PLUGIN_NAME = "aiarb-runtime"
 
 
 def materialize_skill_plugin(
@@ -43,7 +43,7 @@ def materialize_skill_plugin(
                     "name": _PLUGIN_NAME,
                     "version": "1.0.0",
                     "description": (
-                        "QwenPaw-managed Skills for this Harness session"
+                        "AIArb-managed Skills for this Harness session"
                     ),
                 },
                 ensure_ascii=True,

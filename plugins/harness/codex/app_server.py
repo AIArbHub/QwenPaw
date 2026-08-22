@@ -107,6 +107,7 @@ class CodexAppServerClient:
                     limit=_STDIO_STREAM_LIMIT_BYTES,
                 ),
             )
+<<<<<<<< HEAD:plugins/harness/codex/app_server.py
             try:
                 try:
                     self._process = await finish(launch)
@@ -125,6 +126,17 @@ class CodexAppServerClient:
                             "title": "QwenPaw",
                             "version": "1",
                         },
+========
+            self._reader_task = asyncio.create_task(self._read_stdout())
+            self._stderr_task = asyncio.create_task(self._read_stderr())
+            await self.request(
+                "initialize",
+                {
+                    "clientInfo": {
+                        "name": "aiarb",
+                        "title": "AIArb",
+                        "version": "1",
+>>>>>>>> a6880d74e (更名aiarb变更总结（供新分支使用）):src/aiarb/harnesses/codex/app_server.py
                     },
                 )
                 await self.notify("initialized", {})

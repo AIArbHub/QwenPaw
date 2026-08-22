@@ -33,8 +33,18 @@ class _StoredConfig(BaseModel):
 class LocalModelManager:  # pylint: disable=too-many-public-methods
     """Single entry point for local runtime downloads and server control."""
 
+<<<<<<<< HEAD:plugins/provider/local-llamacpp/manager.py
     DEFAULT_LLAMA_CPP_BASE_URL = RELEASE["base_url"]
     DEFAULT_LLAMA_CPP_RELEASE_TAG = RELEASE["release"]
+========
+    _instance: LocalModelManager | None = None
+
+    DEFAULT_LLAMA_CPP_BASE_URL = (
+        # Mirror of "https://github.com/ggml-org/llama.cpp/releases/download"
+        "https://download.aiarb.agentscope.io/files/models/llama_cpp"
+    )
+    DEFAULT_LLAMA_CPP_RELEASE_TAG = "b8744"
+>>>>>>>> a6880d74e (更名aiarb变更总结（供新分支使用）):src/aiarb/local_models/manager.py
     CONFIG_FILE_NAME = "config.json"
 
     async def start(self, data_dir: Path) -> None:

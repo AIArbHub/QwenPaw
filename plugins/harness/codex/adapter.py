@@ -51,7 +51,14 @@ _TOOL_PROGRESS_METHODS = {
     "item/mcpToolCall/progress": "message",
 }
 
+<<<<<<<< HEAD:plugins/harness/codex/adapter.py
 _CODEX_CLI_INSTALL_MESSAGE = CODEX_RUNTIME_NOT_FOUND
+========
+_CODEX_CLI_INSTALL_MESSAGE = (
+    "Codex runtime not found. Install aiarb[codex] or provide a "
+    "standalone Codex CLI."
+)
+>>>>>>>> a6880d74e (更名aiarb变更总结（供新分支使用）):src/aiarb/harnesses/codex/adapter.py
 
 
 class CodexBackend:
@@ -579,7 +586,7 @@ class CodexBackend:
         prompt: str,
         attachments: tuple[HarnessAttachment, ...],
     ) -> list[dict[str, Any]]:
-        """Build Codex app-server user input from one QwenPaw turn."""
+        """Build Codex app-server user input from one AIArb turn."""
         result: list[dict[str, Any]] = []
         if prompt:
             result.append({"type": "text", "text": prompt})

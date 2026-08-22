@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Project QwenPaw runtime capabilities into Codex configuration."""
+"""Project AIArb runtime capabilities into Codex configuration."""
 
 from __future__ import annotations
 
@@ -147,7 +147,7 @@ def _header_env_name(server_name: str, header: str) -> str:
         .hexdigest()[:12]
         .upper()
     )
-    return f"QWENPAW_MCP_{normalized[:32]}_{digest}"
+    return f"AIARB_MCP_{normalized[:32]}_{digest}"
 
 
 def _config_key(name: str) -> str:

@@ -82,14 +82,14 @@ class ModelManager(ModelDownloads):
         if memory_gb <= 8:
             models = [
                 LocalModelInfo(
-                    id="agentscope-ai/QwenPaw-Flash-2B-Q4_K_M",
-                    name="QwenPaw-Flash-2B-Q4_K_M",
+                    id="AgentScope/AIArb-Flash-2B-Q4_K_M",
+                    name="AIArb-Flash-2B-Q4_K_M",
                     size_bytes=1560460768,
                     source=DownloadSource.HUGGINGFACE,
                 ),
                 LocalModelInfo(
-                    id="agentscope-ai/QwenPaw-Flash-2B-Q8_0",
-                    name="QwenPaw-Flash-2B-Q8_0",
+                    id="AgentScope/AIArb-Flash-2B-Q8_0",
+                    name="AIArb-Flash-2B-Q8_0",
                     size_bytes=2552356320,
                     source=DownloadSource.HUGGINGFACE,
                 ),
@@ -97,14 +97,14 @@ class ModelManager(ModelDownloads):
         elif memory_gb <= 16:
             models = [
                 LocalModelInfo(
-                    id="agentscope-ai/QwenPaw-Flash-4B-Q4_K_M",
-                    name="QwenPaw-Flash-4B-Q4_K_M",
+                    id="AgentScope/AIArb-Flash-4B-Q4_K_M",
+                    name="AIArb-Flash-4B-Q4_K_M",
                     size_bytes=3066384736,
                     source=DownloadSource.HUGGINGFACE,
                 ),
                 LocalModelInfo(
-                    id="agentscope-ai/QwenPaw-Flash-4B-Q8_0",
-                    name="QwenPaw-Flash-4B-Q8_0",
+                    id="AgentScope/AIArb-Flash-4B-Q8_0",
+                    name="AIArb-Flash-4B-Q8_0",
                     size_bytes=5157833056,
                     source=DownloadSource.HUGGINGFACE,
                 ),
@@ -112,14 +112,14 @@ class ModelManager(ModelDownloads):
         else:
             models = [
                 LocalModelInfo(
-                    id="agentscope-ai/QwenPaw-Flash-9B-Q4_K_M",
-                    name="QwenPaw-Flash-9B-Q4_K_M",
+                    id="AgentScope/AIArb-Flash-9B-Q4_K_M",
+                    name="AIArb-Flash-9B-Q4_K_M",
                     size_bytes=5476080128,
                     source=DownloadSource.HUGGINGFACE,
                 ),
                 LocalModelInfo(
-                    id="agentscope-ai/QwenPaw-Flash-9B-Q8_0",
-                    name="QwenPaw-Flash-9B-Q8_0",
+                    id="AgentScope/AIArb-Flash-9B-Q8_0",
+                    name="AIArb-Flash-9B-Q8_0",
                     size_bytes=10590617600,
                     source=DownloadSource.HUGGINGFACE,
                 ),
@@ -342,8 +342,17 @@ class ModelManager(ModelDownloads):
             "staging_dir": str(staging_dir),
         }
         spec = ProcessDownloadTaskSpec(
+<<<<<<<< HEAD:plugins/provider/local-llamacpp/model_manager.py
             process_name=f"qwenpaw-model-download-{task_id}",
             destination=final_dir,
+========
+            process_name=f"aiarb-model-download-{task_id}",
+            command=[
+                "aiarb-model-download",
+                repo_id,
+                resolved_source.value,
+            ],
+>>>>>>>> a6880d74e (更名aiarb变更总结（供新分支使用）):src/aiarb/local_models/model_manager.py
             task=ProcessDownloadTask(
                 target=type(self)._download_worker,
                 payload=payload,
