@@ -2561,7 +2561,7 @@ describe("useSkillPool — computed properties", () => {
     expect(result.current.hasUnseenBuiltinNotice).toBe(false);
 
     // Cleanup
-    localStorage.removeItem("qwenpaw.skill-pool.builtin-notice.ack");
+    localStorage.removeItem("aiarb.skill-pool.builtin-notice.ack");
   });
 
   it("keeps the outdated reminder after filtering and viewing builtin updates", async () => {

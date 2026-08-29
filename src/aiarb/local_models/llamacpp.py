@@ -4,39 +4,24 @@ from __future__ import annotations
 import atexit
 import asyncio
 import logging
-import os
+import hashlib
+import multiprocessing as mp
 import shutil
 import socket
-import subprocess
+import tempfile
 import uuid
 from contextlib import contextmanager, suppress
 from pathlib import Path
-from typing import Any, Callable, Iterator, Optional
+from typing import Any, Iterator, Optional
 
 import httpx
+from pydantic import BaseModel
 
-<<<<<<<< HEAD:plugins/provider/local-llamacpp/llamacpp.py
-from .io_helpers import (
-    SERVER_GRACE_SECONDS,
-    create_server_job,
-    finish,
-    run_io,
-    stop_server,
-    process_options,
-)
-========
 from aiarb.constant import DEFAULT_LOCAL_PROVIDER_DIR
 from aiarb.providers.provider import ModelInfo
->>>>>>>> a6880d74e (更名aiarb变更总结（供新分支使用）):src/aiarb/local_models/llamacpp.py
 
-from . import hardware as system_info
-
-from .model_types import (
-    PICCOLO_REPO_IDS,
-    LocalModelInfo as ModelInfo,
-    LocalServerInfo as LlamaCppServerSetupResult,
-)
 from .download_manager import (
+    DownloadProgressUpdate,
     DownloadProgressTracker,
     ProcessDownloadTask,
     DownloadTaskResult,
@@ -44,18 +29,34 @@ from .download_manager import (
     ProcessDownloadController,
     ProcessDownloadTaskSpec,
 )
-from .workers import BinaryDownloads
 from .runtime_release import (
     RELEASE,
     matches_release,
     read_runtime_metadata,
-    server_executable,
+    validate_runtime_bundle,
 )
+from ..utils.command_runner import (
+    CommandExecutionError,
+    ManagedProcess,
+    run_command_async,
+    shutdown_process,
+    shutdown_process_sync,
+    start_command_async,
+)
+from ..utils import system_info
+from ..utils.stdio import ensure_standard_streams
 
 logger = logging.getLogger(__name__)
 
 
-class LlamaCppBackend(BinaryDownloads):
+class LlamaCppServerSetupResult(BaseModel):
+    """Runtime information for a started llama.cpp server."""
+
+    port: int
+    model_info: ModelInfo
+
+
+class LlamaCppBackend:
     """
     AIArb local model backend for managing llama.cpp server installation
     and setup.
@@ -63,21 +64,22 @@ class LlamaCppBackend(BinaryDownloads):
 
     _MIN_MACOS_VERSION = (13, 3)
 
-    def __init__(self, *, data_dir: Path):
+    def __init__(self):
         self.os_name = self._resolve_os_name()
         self.arch = self._resolve_arch()
         self.cuda_version = self._resolve_cuda_version()
         self.backend = self._resolve_backend()
-        self.target_dir = data_dir / "bin"
-        self.log_dir = data_dir / "logs"
-        self._server_process: subprocess.Popen | None = None
-        self._server_job = create_server_job()
+        self.target_dir = DEFAULT_LOCAL_PROVIDER_DIR / "bin"
+        self.log_dir = DEFAULT_LOCAL_PROVIDER_DIR / "logs"
+        self._context = mp.get_context("spawn")
+        self._server_process: ManagedProcess | None = None
         self._server_log_task: asyncio.Task[None] | None = None
         self._server_port: int | None = None
         self._server_model_name: str | None = None
         self._server_transitioning = False
         self._progress = DownloadProgressTracker()
         self._download_controller = ProcessDownloadController(
+            context=self._context,
             progress=self._progress,
         )
         atexit.register(self._shutdown_server_at_exit)
@@ -89,10 +91,9 @@ class LlamaCppBackend(BinaryDownloads):
     def executable(self) -> Path:
         """The expected path of the llama.cpp server executable after download
         and extraction."""
-        return server_executable(
-            self.target_dir,
-            windows=self.os_name == "windows",
-        )
+        if self.os_name == "windows":
+            return self.target_dir / "llama-server.exe"
+        return self.target_dir / "llama-server"
 
     def check_llamacpp_installation(self) -> tuple[bool, str]:
         """Check if the llama.cpp server executable exists."""
@@ -122,7 +123,7 @@ class LlamaCppBackend(BinaryDownloads):
     def get_server_status(self) -> dict[str, Any]:
         """Return the current llama.cpp server status snapshot."""
         process = self._server_process
-        running = bool(process is not None and process.poll() is None)
+        running = bool(process is not None and process.returncode is None)
         return {
             "running": running,
             "port": self._server_port,
@@ -140,11 +141,10 @@ class LlamaCppBackend(BinaryDownloads):
 
     async def has_update(self, latest_version: str) -> bool:
         """Check if there is a newer version of llama.cpp available."""
-        installed, _ = await run_io(self.check_llamacpp_installation)
-        if not installed:
+        if not self.check_llamacpp_installation()[0]:
             return False
         if latest_version == RELEASE["release"]:
-            metadata = await run_io(read_runtime_metadata, self.target_dir)
+            metadata = read_runtime_metadata(self.target_dir)
             return not (
                 matches_release(metadata)
                 and metadata.get("target") == self._runtime_target()
@@ -162,7 +162,7 @@ class LlamaCppBackend(BinaryDownloads):
         base_url: str,
         tag: str,
         chunk_size: int = 1024 * 1024,
-        timeout: int = 30,
+        timeout: int = 120,
     ) -> None:
         self.start_download(
             base_url=base_url,
@@ -176,7 +176,7 @@ class LlamaCppBackend(BinaryDownloads):
         base_url: str,
         tag: str,
         chunk_size: int = 1024 * 1024,
-        timeout: int = 30,
+        timeout: int = 120,
     ) -> None:
         """Start downloading and extracting the llama.cpp release package.
 
@@ -204,12 +204,8 @@ class LlamaCppBackend(BinaryDownloads):
         filename = self._build_filename(tag)
         download_url = f"{base_url}/{tag}/{filename}"
         spec = ProcessDownloadTaskSpec(
-<<<<<<<< HEAD:plugins/provider/local-llamacpp/llamacpp.py
-            process_name=f"qwenpaw-llamacpp-download-{staging_dir.name}",
-========
             process_name=f"aiarb-llamacpp-download-{staging_dir.name}",
             command=["aiarb-llamacpp-download", download_url],
->>>>>>>> a6880d74e (更名aiarb变更总结（供新分支使用）):src/aiarb/local_models/llamacpp.py
             task=ProcessDownloadTask(
                 target=type(self)._download_worker,
                 payload={
@@ -240,7 +236,6 @@ class LlamaCppBackend(BinaryDownloads):
         model_name: str,
         max_context_length: int | None = None,
         port: int | None = None,
-        before_restart: Callable[[int], None] | None = None,
     ) -> LlamaCppServerSetupResult:
         """Setup llama.cpp server and return the runtime port and model info.
 
@@ -249,10 +244,19 @@ class LlamaCppBackend(BinaryDownloads):
             model_name: Name of the model to be used in the server
             max_context_length: Optional context window passed to llama.cpp
             port: Optional fixed server port. None means auto select.
-            before_restart: Check whether the running process can be replaced.
         """
-        resolved_model_path, resolved_mmproj_path = await run_io(
-            self._prepare_model_files,
+        if self._is_download_active():
+            raise RuntimeError(
+                "Wait for the inference engine update to finish before "
+                "starting a model.",
+            )
+        installed, message = self.check_llamacpp_installation()
+        if not installed:
+            raise RuntimeError(message or "llama.cpp server is not installed")
+        if not model_path.exists():
+            raise FileNotFoundError(f"Model path not found: {model_path}")
+
+        resolved_model_path, resolved_mmproj_path = self._resolve_model_file(
             model_path,
         )
         model_info = self._build_model_info(
@@ -264,7 +268,7 @@ class LlamaCppBackend(BinaryDownloads):
             model_name == self._server_model_name
             and self._server_process is not None
         ):
-            if self._server_process.poll() is None and (
+            if self._server_process.returncode is None and (
                 port is None or port == self._server_port
             ):
                 logger.info(
@@ -281,39 +285,42 @@ class LlamaCppBackend(BinaryDownloads):
                     "Previous llama.cpp server process for model %s exited "
                     "unexpectedly with code %s. Restarting server.",
                     self._server_model_name,
-                    self._server_process.poll(),
+                    self._server_process.returncode,
                 )
-        process = self._server_process
-        if process is not None and process.poll() is None:
-            if before_restart is not None:
-                before_restart(process.pid)
+        if self._server_process and self._server_process.returncode is None:
             await self.shutdown_server()
 
         self._server_transitioning = True
+        port = self._resolve_server_port(port)
+        process_kwargs: dict[str, Any] = {}
+        if self.os_name != "windows":
+            process_kwargs["start_new_session"] = True
+        process = await self._create_server_process(
+            resolved_model_path=resolved_model_path,
+            resolved_mmproj_path=resolved_mmproj_path,
+            model_name=model_name,
+            port=port,
+            max_context_length=max_context_length,
+            process_kwargs=process_kwargs,
+        )
+
+        self._server_process = process
+        self._server_port = port
+        self._server_model_name = model_name
+        self._server_log_task = asyncio.create_task(
+            self._drain_server_logs(),
+            name="llamacpp_server_logs",
+        )
+
         try:
-            port = self._resolve_server_port(port)
-            process = await self._create_server_process(
-                resolved_model_path=resolved_model_path,
-                resolved_mmproj_path=resolved_mmproj_path,
-                model_name=model_name,
-                port=port,
-                max_context_length=max_context_length,
-            )
-
-            self._server_process = process
-            self._server_port = port
-            self._server_model_name = model_name
-            self._server_log_task = asyncio.create_task(
-                self._drain_server_logs(),
-                name="llamacpp_server_logs",
-            )
-
             logger.info("Waiting for llama.cpp server to become ready...")
             await self.server_ready()
+            from .model_manager import PICCOLO_REPO_IDS
+
             if model_name in PICCOLO_REPO_IDS:
                 await self._verify_decision_runtime(port)
             logger.info("llama.cpp server is ready")
-        except BaseException:
+        except Exception:
             await self.shutdown_server()
             raise
         finally:
@@ -336,22 +343,13 @@ class LlamaCppBackend(BinaryDownloads):
         if not installed:
             raise RuntimeError(message or "llama.cpp server is not installed")
 
-        result = await run_io(
-            subprocess.run,
+        result = await run_command_async(
             [str(self.executable), "--list-devices"],
             timeout=30,
-            capture_output=True,
-            text=True,
-            check=True,
-            **(
-                {"creationflags": subprocess.CREATE_NO_WINDOW}
-                if os.name == "nt"
-                else {}
-            ),
         )
         return [
             line.strip()
-            for line in (result.stdout + result.stderr).splitlines()
+            for line in result.combined_output.splitlines()
             if line.strip() and not line.startswith("ggml")
         ][1:]
 
@@ -362,22 +360,13 @@ class LlamaCppBackend(BinaryDownloads):
             raise RuntimeError(message or "llama.cpp server is not installed")
 
         try:
-            result = await run_io(
-                subprocess.run,
+            result = await run_command_async(
                 [str(self.executable), "--version"],
                 timeout=30,
-                capture_output=True,
-                text=True,
-                check=True,
-                **(
-                    {"creationflags": subprocess.CREATE_NO_WINDOW}
-                    if os.name == "nt"
-                    else {}
-                ),
             )
-        except (OSError, subprocess.SubprocessError) as exc:
+        except CommandExecutionError as exc:
             raise RuntimeError(str(exc)) from exc
-        lines = result.stderr.splitlines()
+        lines = result.stderr_lines
         prefix = "version:"
         for line in lines:
             if line.startswith(prefix):
@@ -389,7 +378,7 @@ class LlamaCppBackend(BinaryDownloads):
                     return tokens[0]
         raise RuntimeError(
             "Unexpected version output from llama.cpp server: "
-            f"{(result.stdout + result.stderr)}",
+            f"{result.combined_output}",
         )
 
     def _is_download_active(self) -> bool:
@@ -403,7 +392,8 @@ class LlamaCppBackend(BinaryDownloads):
         model_name: str,
         port: int,
         max_context_length: int | None,
-    ) -> subprocess.Popen:
+        process_kwargs: dict[str, Any],
+    ) -> ManagedProcess:
         self.log_dir.mkdir(parents=True, exist_ok=True)
         command = [
             str(self.executable),
@@ -424,6 +414,8 @@ class LlamaCppBackend(BinaryDownloads):
             "Start llama.cpp server with command:\n  > %s",
             " ".join(command),
         )
+        from .model_manager import PICCOLO_REPO_IDS
+
         if model_name in PICCOLO_REPO_IDS:
             # Noncausal full-attention layers require one complete prompt.
             # Keep the initial full-attention allocation within the tested
@@ -466,23 +458,12 @@ class LlamaCppBackend(BinaryDownloads):
                 else ""
             ),
         )
-
-        async def launch():
-            process = await asyncio.to_thread(
-                subprocess.Popen,
-                command,
-                stdout=subprocess.PIPE,
-                stderr=subprocess.STDOUT,
-                **process_options(),
-            )
-            # Bind the server to this process before anything can wait on it:
-            # if we die abruptly the kernel takes it down too, instead of
-            # leaving an orphan holding its port and its memory (#8830).
-            self._server_job.assign(process)
-            self._server_process = process
-            return process
-
-        return await finish(launch())
+        return await start_command_async(
+            command,
+            stdout=asyncio.subprocess.PIPE,
+            stderr=asyncio.subprocess.STDOUT,
+            **process_kwargs,
+        )
 
     async def _verify_decision_runtime(self, port: int) -> None:
         """Reject an older causal/chat-only binary before selecting Piccolo."""
@@ -505,22 +486,26 @@ class LlamaCppBackend(BinaryDownloads):
     async def shutdown_server(self) -> None:
         """Shutdown the llama.cpp server if it's running."""
         with self._server_shutdown_context() as process:
-            if process and process.poll() is None:
-                await run_io(stop_server, process)
             await self._cancel_server_log_task()
+
+            if process and process.returncode is None:
+                await shutdown_process(
+                    process,
+                    graceful_timeout=5.0,
+                    kill_timeout=3.0,
+                )
 
     def shutdown_server_sync(self) -> None:
         """Best-effort synchronous cleanup for shutdown and atexit paths."""
         with self._server_shutdown_context() as process:
-            if process and process.poll() is None:
-                # Interpreter exit has no SDK scope to retry cleanup. Keep its
-                # forced-reap fallback shorter than managed async shutdown.
-                stop_server(
+            self._cancel_server_log_task_nowait()
+
+            if process and process.returncode is None:
+                shutdown_process_sync(
                     process,
-                    graceful_timeout=SERVER_GRACE_SECONDS,
+                    graceful_timeout=5.0,
                     kill_timeout=1.0,
                 )
-            self._cancel_server_log_task_nowait()
 
     # -----------------------------
     # Internal helpers
@@ -532,23 +517,6 @@ class LlamaCppBackend(BinaryDownloads):
             raise ValueError("dest must be a directory path")
 
         return path
-
-    def _prepare_model_files(
-        self,
-        model_path: Path,
-    ) -> tuple[Path, Path | None]:
-        """Validate the runtime and resolve the model files before switching."""
-        if self._is_download_active():
-            raise RuntimeError(
-                "Wait for the inference engine update to finish before "
-                "starting a model.",
-            )
-        installed, message = self.check_llamacpp_installation()
-        if not installed:
-            raise RuntimeError(message or "llama.cpp server is not installed")
-        if not model_path.exists():
-            raise FileNotFoundError(f"Model path not found: {model_path}")
-        return self._resolve_model_file(model_path)
 
     def _resolve_model_file(
         self,
@@ -593,22 +561,6 @@ class LlamaCppBackend(BinaryDownloads):
                 f"{model_path} does not contain any model .gguf files.",
             )
 
-        direct_models = [
-            path for path in model_files if path.parent == model_path
-        ]
-        if direct_models:
-            child_models = {
-                path.relative_to(model_path).parts[0]
-                for path in model_files
-                if path.parent != model_path
-            }
-            model_files = direct_models
-            mmproj_files = [
-                path
-                for path in mmproj_files
-                if path.relative_to(model_path).parts[0] not in child_models
-            ]
-
         return (
             model_files[0].resolve(),
             mmproj_files[0].resolve() if mmproj_files else None,
@@ -619,6 +571,8 @@ class LlamaCppBackend(BinaryDownloads):
         model_name: str,
         resolved_mmproj_path: Path | None,
     ) -> ModelInfo:
+        from .model_manager import PICCOLO_REPO_IDS
+
         supports_multimodal = resolved_mmproj_path is not None
         return ModelInfo(
             id=model_name,
@@ -686,6 +640,152 @@ class LlamaCppBackend(BinaryDownloads):
         )
 
     @staticmethod
+    def _download_worker(payload: dict[str, Any], queue: Any) -> None:
+        ensure_standard_streams()
+        url = payload["url"]
+        staging_dir = Path(payload["staging_dir"]).expanduser().resolve()
+        file_name = payload["file_name"]
+        chunk_size = int(payload["chunk_size"])
+        timeout = int(payload["timeout"])
+        headers = dict(payload["headers"])
+
+        staging_dir.mkdir(parents=True, exist_ok=True)
+        temp_path = staging_dir / file_name
+
+        try:
+            # Use a Timeout object so connect/read/pool have independent
+            # budgets: the CDN file can be tens of MB, so a flat 30 s
+            # read timeout fails on slow links.  Connect stays tight (10 s)
+            # so an unreachable mirror surfaces quickly; read is generous
+            # (timeout) to survive slow-but-steady streaming.
+            with httpx.Client(
+                follow_redirects=True,
+                timeout=httpx.Timeout(
+                    connect=10.0,
+                    read=float(timeout),
+                    write=10.0,
+                    pool=10.0,
+                ),
+            ) as client:
+                expected = None
+                if payload.get("release"):
+                    manifest_url = (
+                        url.rsplit("/", 1)[0] + "/runtime-release.json"
+                    )
+                    manifest_response = client.get(
+                        manifest_url,
+                        headers=headers,
+                    )
+                    manifest_response.raise_for_status()
+                    manifest = manifest_response.json()
+                    if not matches_release(manifest):
+                        raise ValueError(
+                            "Runtime release is not ready for installation.",
+                        )
+                    expected = manifest["artifacts"][file_name]
+                digest = hashlib.sha256()
+                with client.stream(
+                    "GET",
+                    url,
+                    headers=headers,
+                ) as response:
+                    response.raise_for_status()
+                    total_bytes = response.headers.get("Content-Length")
+                    total_bytes_int = (
+                        int(total_bytes)
+                        if total_bytes and total_bytes.isdigit()
+                        else None
+                    )
+                    downloaded = 0
+
+                    with open(temp_path, "wb") as file_obj:
+                        for chunk in response.iter_bytes(
+                            chunk_size=chunk_size,
+                        ):
+                            if not chunk:
+                                continue
+                            file_obj.write(chunk)
+                            digest.update(chunk)
+                            downloaded += len(chunk)
+                            queue.put(
+                                DownloadProgressUpdate(
+                                    downloaded_bytes=downloaded,
+                                    total_bytes=total_bytes_int,
+                                    source=url,
+                                ).to_message(),
+                            )
+                if expected and (
+                    downloaded != expected["size"]
+                    or digest.hexdigest() != expected["sha256"]
+                ):
+                    raise ValueError("Runtime download checksum mismatch.")
+
+            LlamaCppBackend._extract_archive(
+                temp_path,
+                staging_dir,
+            )
+            temp_path.unlink(missing_ok=True)
+            if payload.get("release"):
+                validate_runtime_bundle(staging_dir, payload["target"])
+            queue.put(
+                DownloadTaskResult(
+                    status=DownloadTaskStatus.COMPLETED,
+                    local_path=str(staging_dir),
+                ).to_message(),
+            )
+        except Exception as exc:
+            LlamaCppBackend._cleanup_download_files(temp_path)
+            error_message = LlamaCppBackend._format_download_error(exc, url)
+            queue.put(
+                DownloadTaskResult(
+                    status=DownloadTaskStatus.FAILED,
+                    error=error_message,
+                ).to_message(),
+            )
+            logger.warning(
+                "llama.cpp download failed for %s: %s",
+                url,
+                error_message,
+            )
+            return
+
+    @staticmethod
+    def _format_download_error(exc: Exception, url: str) -> str:
+        if isinstance(exc, httpx.HTTPStatusError):
+            status_code = exc.response.status_code
+            if status_code == 404:
+                return (
+                    "llama.cpp download package was not found (HTTP 404). "
+                    "The requested version may not exist, is no longer "
+                    "available, or your hardware or operating system "
+                    "version is not supported."
+                )
+            if status_code in {401, 403}:
+                return (
+                    "llama.cpp download address is unavailable or access is "
+                    f"denied (HTTP {status_code}). Please verify the "
+                    "requested version, or check whether your hardware or "
+                    "operating system version is supported."
+                )
+            if status_code >= 500:
+                return (
+                    "llama.cpp download server is temporarily unavailable "
+                    f"(HTTP {status_code}). Please try again later."
+                )
+            return (
+                "llama.cpp download failed with an unexpected server "
+                f"response (HTTP {status_code})."
+            )
+
+        if isinstance(exc, httpx.RequestError):
+            return (
+                "Unable to connect to the llama.cpp download server. "
+                f"Request URL: {url}."
+            )
+
+        return f"llama.cpp download failed: {exc}"
+
+    @staticmethod
     def _find_free_port(host: str = "127.0.0.1") -> int:
         with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
             sock.bind((host, 0))
@@ -731,7 +831,7 @@ class LlamaCppBackend(BinaryDownloads):
         deadline = asyncio.get_running_loop().time() + timeout
         async with httpx.AsyncClient(timeout=2.0, trust_env=False) as client:
             while asyncio.get_running_loop().time() < deadline:
-                if self._server_process.poll() is not None:
+                if self._server_process.returncode is not None:
                     raise RuntimeError(
                         "llama.cpp server exited before becoming ready",
                     )
@@ -761,9 +861,7 @@ class LlamaCppBackend(BinaryDownloads):
             return
 
         while True:
-            line = await asyncio.to_thread(
-                self._server_process.stdout.readline,
-            )
+            line = await self._server_process.stdout.readline()
             if not line:
                 break
             logger.debug(
@@ -784,28 +882,15 @@ class LlamaCppBackend(BinaryDownloads):
             task.cancel()
 
     @contextmanager
-    def _server_shutdown_context(self) -> Iterator[subprocess.Popen | None]:
+    def _server_shutdown_context(self) -> Iterator[ManagedProcess | None]:
         self._server_transitioning = True
         process = self._server_process
         try:
             yield process
-            self._reset_server_state()
-            # One job per backend, created again on the next start. Leaving the
-            # handle open lets a start/reload cycle accumulate handles until the
-            # process exits, so it is released once the server is known to be
-            # stopped. It is deliberately not released when ``stop_server``
-            # raised: that path keeps the process for a retry, and on Windows
-            # closing the last handle kills it before the retry can use it.
-            self._server_job.close()
         finally:
-            self._server_transitioning = False
+            self._reset_server_state()
 
     def _reset_server_state(self) -> None:
-        if (
-            self._server_process is not None
-            and self._server_process.stdout is not None
-        ):
-            self._server_process.stdout.close()
         self._server_process = None
         self._server_log_task = None
         self._server_port = None
@@ -815,6 +900,55 @@ class LlamaCppBackend(BinaryDownloads):
     def _shutdown_server_at_exit(self) -> None:
         with suppress(Exception):
             self.shutdown_server_sync()
+
+    @staticmethod
+    def _extract_archive(
+        archive_path: Path,
+        dest_dir: Path,
+    ) -> None:
+        staging_dir = Path(
+            tempfile.mkdtemp(
+                prefix=f"{archive_path.stem}-",
+                dir=str(dest_dir.parent),
+            ),
+        )
+        try:
+            shutil.unpack_archive(str(archive_path), str(staging_dir))
+            LlamaCppBackend._merge_extracted_content(
+                staging_dir,
+                dest_dir,
+            )
+        finally:
+            shutil.rmtree(staging_dir, ignore_errors=True)
+
+    @staticmethod
+    def _merge_extracted_content(
+        staging_dir: Path,
+        dest_dir: Path,
+    ) -> None:
+        # There are only two expected archive structures:
+        # 1) All files directly in the root of the archive
+        # 2) All files in a single top-level directory (e.g. "llama-xx/")
+        extracted_entries = list(staging_dir.iterdir())
+        source_root = staging_dir
+        if len(extracted_entries) == 1 and extracted_entries[0].is_dir():
+            source_root = extracted_entries[0]
+
+        for item in source_root.iterdir():
+            if not item.is_file():
+                raise RuntimeError(
+                    "Unexpected directory structure in llama.cpp archive: "
+                    f"{item}",
+                )
+            shutil.copy2(item, dest_dir / item.name)
+
+    @staticmethod
+    def _cleanup_download_files(
+        *paths: Path,
+    ) -> None:
+        for path in paths:
+            with suppress(FileNotFoundError):
+                path.unlink(missing_ok=True)
 
     @staticmethod
     def _cleanup_download_path(path: Path) -> None:
