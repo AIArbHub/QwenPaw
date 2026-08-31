@@ -1,4 +1,4 @@
-﻿# -*- coding: utf-8 -*-
+﻿﻿# -*- coding: utf-8 -*-
 # pylint: disable=redefined-outer-name,unused-argument
 import asyncio
 import inspect
@@ -34,6 +34,8 @@ from ..constant import (
     WORKING_DIR,
 )
 from ..envs import load_envs_into_environ
+from ..knowledge import ensure_global_knowledge_base
+from ..local_models.manager import LocalModelManager
 from ..providers.provider_manager import ProviderManager
 from ..process_ownership import backend_instance
 from ..remote_access.run_state import RelayRuns
@@ -59,6 +61,7 @@ from .auth import (
 from .exception_handlers import register_exception_handlers
 from .response_compression import ResponseCompressionMiddleware
 from .migration import (
+    ensure_builtin_arbitration_agents_exists,
     ensure_default_agent_exists,
     ensure_qa_agent_exists,
     migrate_legacy_skills_to_skill_pool,
@@ -343,6 +346,8 @@ async def _application_lifespan(  # pylint: disable=too-many-statements,too-many
     ensure_default_agent_exists()
     migrate_legacy_skills_to_skill_pool()
     ensure_qa_agent_exists()
+    ensure_builtin_arbitration_agents_exists()
+    ensure_global_knowledge_base()
 
     from ..config.utils import get_agent_dirs
     from ..portability.transaction_journal import recover_import_transactions
