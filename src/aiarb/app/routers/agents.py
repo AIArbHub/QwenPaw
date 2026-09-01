@@ -996,6 +996,26 @@ async def create_agent(
         mail=request.mail,
     )
 
+    # Group chat host agents are orchestrators, not personal assistants:
+    # skip the first-interaction BOOTSTRAP.md guidance so a freshly created
+    # group chat opens directly into the discussion instead of onboarding.
+    is_group_host = bool(
+        request.description and "<!-- HOST:" in request.description
+    )
+
+    if is_group_host:
+        # Every member's reply arrives via chat_with_agent. Keeping every
+        # historical reply at the recent (50k-byte) limit lets the context
+        # balloon past the model window mid-discussion (members' speeches
+        # then get cut off). Prune old replies to the old-result limit like
+        # any other tool output — only the live exchange stays recent.
+        pruning_cfg = (
+            agent_config.running.light_context_config.tool_result_pruning_config
+        )
+        exempt = [n for n in pruning_cfg.exempt_tool_names if n != "chat_with_agent"]
+        if exempt != pruning_cfg.exempt_tool_names:
+            pruning_cfg.exempt_tool_names = exempt
+
     await run_sync_io(
         _initialize_agent_workspace,
         workspace_dir,
@@ -1003,7 +1023,10 @@ async def create_agent(
             request.skill_names if request.skill_names is not None else []
         ),
         language=language,
+        exclude_md_filenames={"BOOTSTRAP.md"} if is_group_host else None,
     )
+    if is_group_host:
+        _remove_bootstrap_md(workspace_dir)
 
     # Write any caller-supplied initial MD files (overwrite defaults)
     if request.initial_md_files:
@@ -2103,6 +2126,90 @@ async def toggle_agent_enabled(
     }
 
 
+def _apply_workspace_md_templates(
+    workspace_dir: Path,
+    language: str,
+    *,
+    md_template_id: str | None,
+    exclude_md_filenames: set[str] | None = None,
+) -> None:
+    """Copy common and template-specific markdown files for a workspace."""
+    copy_workspace_md_files(
+        language,
+        workspace_dir,
+        md_template_id=md_template_id,
+        exclude_filenames=exclude_md_filenames,
+    )
+
+
+def _ensure_heartbeat_file(workspace_dir: Path, language: str) -> None:
+    """Create the default HEARTBEAT.md if it is missing."""
+    heartbeat_file = workspace_dir / "HEARTBEAT.md"
+    if heartbeat_file.exists():
+        return
+
+    default_heartbeat_mds = {
+        "zh": """# Heartbeat checklist
+- 扫描收件箱紧急邮件
+- 查看未来 2h 的日历
+- 检查待办是否卡住
+- 若安静超过 8h，轻量 check-in
+""",
+        "en": """# Heartbeat checklist
+- Scan inbox for urgent email
+- Check calendar for next 2h
+- Check tasks for blockers
+- Light check-in if quiet for 8h
+""",
+        "ru": """# Heartbeat checklist
+- Проверить входящие на срочные письма
+- Просмотреть календарь на ближайшие 2 часа
+- Проверить задачи на наличие блокировок
+- Лёгкая проверка при отсутствии активности более 8 часов
+""",
+    }
+    heartbeat_content = default_heartbeat_mds.get(
+        language,
+        default_heartbeat_mds["en"],
+    )
+    with open(heartbeat_file, "w", encoding="utf-8") as file:
+        file.write(heartbeat_content.strip())
+
+
+def _install_initial_skills(
+    workspace_dir: Path,
+    skill_names: list[str] | None,
+) -> None:
+    """Install requested initial skills from the skill pool."""
+    if not skill_names:
+        return
+
+    pool_service = SkillPoolService()
+    for skill_name in skill_names:
+        try:
+            result = pool_service.download_to_workspace(
+                skill_name=skill_name,
+                workspace_dir=workspace_dir,
+                overwrite=False,
+            )
+            if result.get("success"):
+                continue
+            logger.warning(
+                "Failed to install initial skill %s for %s: %s",
+                sanitize_log_value(skill_name),
+                sanitize_log_value(workspace_dir),
+                sanitize_log_value(result.get("reason", "unknown")),
+            )
+        except Exception as e:
+            logger.warning(
+                "Failed to install initial skill %s for %s: %s",
+                sanitize_log_value(skill_name),
+                sanitize_log_value(workspace_dir),
+                sanitize_log_value(e),
+            )
+
+
+
 _ALLOWED_MAIL_DOMAINS = {
     "163.com",
     "126.com",
@@ -2349,3 +2456,79 @@ def _ensure_contacts_file(workspace_dir: Path, language: str) -> None:
 def _ensure_mail_triage_file(workspace_dir: Path, language: str) -> None:
     """Copy the MAIL_TRIAGE.md seed tree into the workspace if missing."""
     _ensure_workspace_md_file(workspace_dir, language, "MAIL_TRIAGE.md")
+
+
+def _remove_bootstrap_md(workspace_dir: Path) -> None:
+    """Remove BOOTSTRAP.md (and its completion flag) from a workspace."""
+    bootstrap = workspace_dir / "BOOTSTRAP.md"
+    try:
+        if bootstrap.exists():
+            bootstrap.unlink()
+            logger.info(
+                "Removed BOOTSTRAP.md from group chat host workspace %s",
+                workspace_dir,
+            )
+        flag = workspace_dir / ".bootstrap_completed"
+        if flag.exists():
+            flag.unlink()
+    except OSError as exc:
+        logger.warning(
+            "Could not remove BOOTSTRAP.md from %s: %s",
+            workspace_dir,
+            exc,
+        )
+
+
+def _initialize_agent_workspace(
+    workspace_dir: Path,
+    skill_names: list[str] | None = None,
+    md_template_id: str | None = None,
+    language: str | None = None,
+    *,
+    apply_md_templates: bool = True,
+    create_skills_dir: bool = True,
+    create_jobs_file: bool = True,
+    exclude_md_filenames: set[str] | None = None,
+) -> None:
+    """Initialize agent workspace with only explicitly requested skills."""
+    from ...config import load_config as load_global_config
+
+    (workspace_dir / "sessions").mkdir(exist_ok=True)
+    (workspace_dir / "memory").mkdir(exist_ok=True)
+    if create_skills_dir:
+        get_workspace_skills_dir(workspace_dir).mkdir(exist_ok=True)
+
+    config = load_global_config()
+    if not language:
+        language = config.agents.language or "zh"
+
+    if apply_md_templates:
+        _apply_workspace_md_templates(
+            workspace_dir,
+            language,
+            md_template_id=md_template_id,
+            exclude_md_filenames=exclude_md_filenames,
+        )
+        _ensure_heartbeat_file(workspace_dir, language)
+    _install_initial_skills(workspace_dir, skill_names)
+
+    if create_jobs_file:
+        jobs_file = workspace_dir / "jobs.json"
+        if not jobs_file.exists():
+            with open(jobs_file, "w", encoding="utf-8") as file:
+                json.dump(
+                    {"version": 1, "jobs": []},
+                    file,
+                    ensure_ascii=False,
+                    indent=2,
+                )
+
+    chats_file = workspace_dir / "chats.json"
+    if not chats_file.exists():
+        with open(chats_file, "w", encoding="utf-8") as file:
+            json.dump(
+                {"version": 1, "chats": []},
+                file,
+                ensure_ascii=False,
+                indent=2,
+            )
