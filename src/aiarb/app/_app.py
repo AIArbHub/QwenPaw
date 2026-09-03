@@ -63,6 +63,7 @@ from .response_compression import ResponseCompressionMiddleware
 from .migration import (
     ensure_builtin_arbitration_agents_exists,
     ensure_default_agent_exists,
+    ensure_kb_curator_agent_exists,
     ensure_qa_agent_exists,
     migrate_legacy_skills_to_skill_pool,
     migrate_legacy_workspace_to_default_agent,
@@ -347,6 +348,7 @@ async def _application_lifespan(  # pylint: disable=too-many-statements,too-many
     migrate_legacy_skills_to_skill_pool()
     ensure_qa_agent_exists()
     ensure_builtin_arbitration_agents_exists()
+    ensure_kb_curator_agent_exists()
     ensure_global_knowledge_base()
 
     from ..config.utils import get_agent_dirs
