@@ -22,6 +22,7 @@ import httpx
 from mcp import types as mcp_types
 
 from .diagnostics import error_summary
+from ...__version__ import __version__ as _AIARB_VERSION
 
 try:
     _QWENPAW_VERSION = version("qwenpaw")

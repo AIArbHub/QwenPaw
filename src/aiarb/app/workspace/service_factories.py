@@ -123,8 +123,81 @@ async def create_driver_service(
             ws.agent_id,
         )
 
-    await service.start()
-    return service
+    credential_store = AsyncCredentialStore(
+        ws.workspace_dir / "credentials.yaml",
+    )
+    driver_manager = DriverManager(
+        ws.workspace_dir / "drivers",
+        credential_store,
+        approval_gate=AIArbDriverApprovalGate(),
+    )
+    driver_manager.register_handler_type(
+        "mcp",
+        MCPDriverHandler,
+        endpoint_validator=validate_mcp_endpoint,
+    )
+    # Publish immediately after construction and before migration/start can
+    # suspend.  Cancellation can then always find and shut down the manager.
+    publish(driver_manager)
+    # Future Driver protocols should be registered here together with their
+    # endpoint validator and tests.  This PR intentionally keeps the concrete
+    # runtime surface to MCP while leaving DriverManager protocol-neutral.
+    await migrate_legacy_mcp_if_needed(ws, driver_manager)
+    await driver_manager.start()
+
+    # Seed built-in legal research MCP clients (元典, 北大法宝) so users
+    # can simply fill in their API key to activate them.
+    try:
+        from ..mcp.builtin_seed import seed_builtin_mcp_clients
+
+        seeded = await seed_builtin_mcp_clients(ws)
+        if seeded:
+            logger.info(
+                "Seeded %d built-in MCP client(s) for agent %s: %s",
+                len(seeded),
+                ws.agent_id,
+                ", ".join(seeded),
+            )
+    except Exception:
+        logger.warning(
+            "Failed to seed built-in MCP clients for agent %s",
+            ws.agent_id,
+            exc_info=True,
+        )
+
+    logger.debug(
+        "DriverManager external capability runtime initialized for agent: %s",
+        ws.agent_id,
+    )
+    return driver_manager
+    # pylint: enable=protected-access
+
+
+async def create_driver_config_watcher(
+    ws: "Workspace",
+    _service,
+    publish: Callable[[Any], None],
+):
+    """Create watcher for manual DriverCard edits.
+
+    Console/API updates call ``DriverConfigService.reload_driver_best_effort``
+    immediately.  This watcher covers the manual-edit path and works for all
+    Driver protocols instead of only MCP.
+    """
+    # pylint: disable=protected-access
+    driver_manager = ws._service_manager.services.get("driver_manager")
+    if driver_manager is None:
+        return None
+
+    from ..driver_config_watcher import DriverConfigWatcher
+
+    watcher = DriverConfigWatcher(
+        driver_manager,
+        ws.workspace_dir / "drivers",
+    )
+    publish(watcher)
+    return watcher
+    # pylint: enable=protected-access
 
 
 async def create_chat_service(
