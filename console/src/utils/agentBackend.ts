@@ -3,7 +3,7 @@ import { harnessRegistry } from "../plugins/harnesses";
 import type { AgentBackend, AgentSummary } from "../api/types/agents";
 import type { HarnessCapabilities } from "../api/modules/harness";
 
-export function requiresAIArbModel(backend: AgentBackend): boolean {
+export function requiresAIARBModel(backend: AgentBackend): boolean {
   return backend === "aiarb";
 }
 
@@ -18,7 +18,7 @@ export function supportsAgentAttachments(
   backend: AgentBackend,
   capabilities?: Partial<HarnessCapabilities>,
 ): boolean {
-  return requiresAIArbModel(backend) || Boolean(capabilities?.attachments);
+  return requiresAIARBModel(backend) || Boolean(capabilities?.attachments);
 }
 
 /** Read current declarations so plugin lifecycle changes update every control. */
