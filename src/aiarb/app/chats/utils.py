@@ -12,8 +12,8 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 from agentscope.message import Msg
 from agentscope.state import AgentState
 from pydantic import ValidationError
-from AIARB.agents.context.scroll.serialize import strip_headline
-from AIARB.schemas import (
+from aiarb.agents.context.scroll.serialize import strip_headline
+from aiarb.schemas import (
     Message,
     TextContent,
     ImageContent,
@@ -26,7 +26,7 @@ from AIARB.schemas import (
     MessageType,
     ContentType,
 )
-from AIARB.exceptions import (
+from aiarb.exceptions import (
     AgentRuntimeErrorException,
 )
 

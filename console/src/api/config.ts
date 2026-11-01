@@ -1,4 +1,4 @@
-﻿declare const VITE_API_BASE_URL: string;
+declare const VITE_API_BASE_URL: string;
 declare const TOKEN: string;
 import { isPlatformWebApp } from "../features/platform-web/client";
 import { consoleHost } from "../features/platform-web/context";
