@@ -225,8 +225,8 @@ def test_wiring_failure_closes_only_owned_history_store(
     monkeypatch,
     shared,
 ):
-    from qwenpaw.agents.context.scroll.history import HistoryStore
-    from qwenpaw.agents.context.scroll import repl
+    from aiarb.agents.context.scroll.history import HistoryStore
+    from aiarb.agents.context.scroll import repl
 
     histories = []
     path = _seed_conversation(tmp_path)

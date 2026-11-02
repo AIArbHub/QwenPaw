@@ -11,7 +11,7 @@ from __future__ import annotations
 from types import SimpleNamespace
 
 
-from qwenpaw.app.routers import mcp_oauth as mo
+from aiarb.app.routers import mcp_oauth as mo
 
 
 # ---------------------------------------------------------------------------
