@@ -5,6 +5,8 @@ import { useTranslation } from "react-i18next";
 import Sidebar from "../Sidebar";
 import AmbientLight from "../AmbientLight";
 import Header from "../Header";
+import DesignLayout from "../DesignLayout";
+import { useSidebarModeStore } from "../../stores/sidebarModeStore";
 import ConsolePollService from "../../components/ConsolePollService";
 import { AgentStatusPollingController } from "../../components/AgentStatusPollingController";
 import { SessionListPollingController } from "../../components/SessionListPollingController";
@@ -103,6 +105,14 @@ export default function MainLayout({ hubMode = false }: { hubMode?: boolean }) {
     () => routes.filter((r) => !/^\/apps\/(?!:)/.test(r.path)),
     [routes],
   );
+
+  const { mode: sidebarMode } = useSidebarModeStore();
+
+  // Design mode: three-column layout replaces the standard
+  // Header + Sidebar + Content arrangement.
+  if (sidebarMode === "design") {
+    return <DesignLayout hubMode={hubMode} />;
+  }
 
   return (
     <HubModeContext.Provider value={hubMode}>
