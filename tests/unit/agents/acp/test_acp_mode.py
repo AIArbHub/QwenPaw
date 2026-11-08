@@ -23,7 +23,7 @@ from aiarb.modes.custom_loop import load_custom_loop_modes
 from aiarb.modes.goal import GoalMode
 from aiarb.plugins.registry import PluginRegistry
 
-from aiarb.agents.acp.server import AIARBACPAgent
+from aiarb.agents.acp.server import AIArbACPAgent
 
 
 def _workspace(custom_modes=()):
@@ -47,7 +47,7 @@ async def test_restored_session_does_not_restart_mode(
     tmp_path,
     monkeypatch,
 ):
-    agent = AIARBACPAgent(agent_mode=f"goal")
+    agent = AIArbACPAgent(agent_mode=f"goal")
     for name in (
         "_require_mcp",
         f"_cancel_active_prompt",
@@ -65,7 +65,7 @@ async def test_restored_session_does_not_restart_mode(
 
 async def test_workspace_failure_does_not_consume_mode(monkeypatch):
     """Retrying initialization must still activate the requested mode."""
-    agent = AIARBACPAgent(agent_mode=f"goal")
+    agent = AIArbACPAgent(agent_mode=f"goal")
 
     async def fail():
         raise OSError(f"Temporary workspace failure")
@@ -90,7 +90,7 @@ async def test_stop_bridge_preserves_other_workspaces():
     )
     manager = SimpleNamespace(agents={f"app": app})
     registry.set_workspace_manager(manager)
-    first, second = AIARBACPAgent(agent_mode=f"goal"), AIARBACPAgent(
+    first, second = AIArbACPAgent(agent_mode=f"goal"), AIArbACPAgent(
         agent_mode=f"goal",
     )
     first._install_stop_gate_bridge(f"one", app)
@@ -119,7 +119,7 @@ async def test_custom_mode_uses_shared_catalog_and_existing_dispatch(
         gates=[GateInstanceConfig(id=f"limit", type=f"iteration")],
     )
     workspace = _workspace([config])
-    agent = AIARBACPAgent(agent_mode=f"custom:quality-id")
+    agent = AIArbACPAgent(agent_mode=f"custom:quality-id")
     with pytest.raises(RequestError):
         agent._apply_agent_mode(
             f"Check the result",

@@ -2400,7 +2400,7 @@ async def get_chat(
         chat_spec.channel,
     )
     context = ((state.get("agent") or {}).get("state") or {}).get("context")
-    if not context and backend != "aiarb":
+    if not context and backend.lower() != "aiarb":
         try:
             await workspace.backend_runtime.hydrate_session(
                 backend,
