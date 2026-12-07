@@ -77,6 +77,7 @@ import base64
 import io
 import json
 import logging
+import os
 import tempfile
 import time
 from dataclasses import dataclass, field
@@ -640,19 +641,110 @@ class TesseractOCREngine(BaseOCREngine):
     """
 
     engine_name = "tesseract"
+    _missing_langs: list[str] = []
 
     def is_available(self) -> bool:
+        """Check if tesseract binary and required language packs exist.
+
+        On Windows, checks common install paths beyond PATH.
+        Also validates that the required language pack (chi_sim for
+        Chinese OCR) is installed — a tesseract without chi_sim is
+        not usable for Chinese document OCR.
+        """
+        import os as _os
+        import subprocess as _sp
+
+        # Find the tesseract binary
+        tess_cmd = "tesseract"
+        found = False
+
         try:
             import pytesseract  # noqa: F401
-            # Also check that tesseract binary exists
-            import subprocess
-            result = subprocess.run(
-                ["tesseract", "--version"],
+            result = _sp.run(
+                [tess_cmd, "--version"],
                 capture_output=True, timeout=5,
             )
-            return result.returncode == 0
+            if result.returncode == 0:
+                found = True
         except (ImportError, FileNotFoundError, OSError):
+            pass
+
+        # On Windows, check common install paths
+        if not found and _os.name == "nt":
+            _tess_candidates = [
+                _os.path.join(
+                    _os.environ.get("PROGRAMFILES", r"C:\Program Files"),
+                    "Tesseract-OCR", "tesseract.exe",
+                ),
+                _os.path.join(
+                    _os.environ.get("PROGRAMFILES(X86)", r"C:\Program Files (x86)"),
+                    "Tesseract-OCR", "tesseract.exe",
+                ),
+                _os.path.join(
+                    _os.environ.get("LOCALAPPDATA", ""),
+                    "Tesseract-OCR", "tesseract.exe",
+                ),
+                # User tessdata directory (portable install)
+                _os.path.join(_os.path.expanduser("~"), "tessdata", "tesseract.exe"),
+            ]
+            for candidate in _tess_candidates:
+                if _os.path.isfile(candidate):
+                    try:
+                        r = _sp.run(
+                            [candidate, "--version"],
+                            capture_output=True, timeout=5,
+                        )
+                        if r.returncode == 0:
+                            tess_cmd = candidate
+                            found = True
+                            # Set pytesseract default path
+                            try:
+                                import pytesseract as _pt
+                                _pt.pytesseract.tesseract_cmd = candidate
+                            except ImportError:
+                                pass
+                            break
+                    except Exception:
+                        pass
+
+        if not found:
             return False
+
+        # Check if required language pack is available
+        lang_map = {
+            "ch": ["chi_sim"],
+            "en": ["eng"],
+            "ch_en": ["chi_sim", "eng"],
+        }
+        required_langs = lang_map.get(self.config.language, ["chi_sim", "eng"])
+
+        try:
+            result = _sp.run(
+                [tess_cmd, "--list-langs"],
+                capture_output=True, timeout=5,
+                text=True,
+            )
+            if result.returncode == 0:
+                installed_langs = set(result.stdout.strip().split("\n"))
+                # Drop the header line
+                installed_langs.discard("List of available languages")
+                missing = [l for l in required_langs if l not in installed_langs]
+                if missing:
+                    logger.warning(
+                        "Tesseract missing language packs: %s "
+                        "(available: %s)",
+                        missing, list(installed_langs),
+                    )
+                    # Still return True — Tesseract can do eng-only OCR,
+                    # and the caller can warn the user about lower CJK accuracy.
+                    self._missing_langs = missing
+                else:
+                    self._missing_langs = []
+                return True
+        except Exception:
+            pass
+
+        return True  # Binary exists, just couldn't check langs
 
     def ocr_image(self, image: Any, page_number: int = 0) -> OCRResult:
         import pytesseract
@@ -738,30 +830,61 @@ class MiniCPMOCREngine(BaseOCREngine):
       - Tables with complex structure
       - Stamps and seal text
 
-    The model is loaded via the ``transformers`` or ``llama-cpp-python``
-    backend (auto-detected).  When a local LLM provider (e.g. Ollama)
-    serves a MiniCPM model, the engine can also delegate through the
-    OpenAI-compatible API.
+    The model is loaded via the ``transformers`` backend or through
+    an OpenAI-compatible API (e.g. Ollama).
+
+    **Model selection** (tried in order, first success wins):
+
+    1. ``openbmb/MiniCPM-V-2_6-int4`` — int4 quantized, **not gated**,
+       ~5.5 GB download.  Best for general use.
+    2. ``openbmb/MiniCPM-V-2_6`` — full precision, **gated repo**
+       (requires HuggingFace access approval).  Best accuracy.
+
+    If both fail (e.g. no network, no HF token, insufficient RAM),
+    the engine marks itself unavailable and the OCR fallback chain
+    proceeds to the next engine (PaddleOCR → EasyOCR → Tesseract).
 
     Requirements::
         # Option A: transformers (recommended for GPU)
-        pip install torch transformers accelerate
-        # Model auto-downloads on first use (~4GB for MiniCPM-V-2_6)
+        pip install torch torchvision transformers accelerate Pillow
+        # Model auto-downloads on first use (~5.5 GB for int4)
+        # For the gated full-precision model, also:
+        #   1. Visit https://huggingface.co/openbmb/MiniCPM-V-2_6
+        #   2. Click "Agree and access" to request permission
+        #   3. Set HF_TOKEN env var to your HuggingFace token
+        # The int4 model does NOT require access approval.
 
         # Option B: through Ollama / llama.cpp (no Python deps)
-        # Just ensure the model is served at http://localhost:11434
+        # ollama pull minicpm-v
+        # The engine auto-detects Ollama at http://localhost:11434
 
     Hardware:
         - GPU: NVIDIA VRAM ≥ 6GB (strongly recommended)
-        - CPU: works but very slow (~15 sec/page)
-        - RAM: 8GB+ (GPU) / 16GB+ (CPU)
-        - Disk: ~4GB (model weights, cached after first download)
+        - CPU: works but requires **16 GB+ RAM** (model is ~5.5 GB
+          on disk, but needs ~12 GB contiguous memory to load)
+        - Disk: ~5.5 GB (int4) / ~16 GB (full precision)
+
+    .. note::
+        The int4 model weights are stored in ``bfloat16`` and occupy
+        **5.5 GB** on disk.  When loading on CPU with ``float32``
+        (the default for CPU), each tensor is upcast, requiring
+        ~12 GB of **contiguous** memory at peak.  Systems with
+        8 GB RAM will fail with ``DefaultCPUAllocator: not enough
+        memory``.  In that case the engine auto-degrades to the next
+        OCR engine in the fallback chain.
     """
 
     engine_name = "minicpm"
     _model: Any = None
     _processor: Any = None
     _backend: str = ""  # "transformers" | "api"
+
+    #: Model candidates, tried in order.  The int4 quantized variant
+    #: is NOT a gated repo and can be downloaded without HF token.
+    _MODEL_CANDIDATES = [
+        "openbmb/MiniCPM-V-2_6-int4",   # int4, not gated, ~2GB
+        "openbmb/MiniCPM-V-2_6",         # full precision, gated, ~4GB
+    ]
 
     def __init__(self, config: OCRConfig):
         super().__init__(config)
@@ -770,14 +893,34 @@ class MiniCPMOCREngine(BaseOCREngine):
     def is_available(self) -> bool:
         if self._available is not None:
             return self._available
-        # Check if transformers + MiniCPM model is importable
+        # Check if transformers + torch + torchvision are importable.
+        # torchvision is required by the int4 model's modeling code.
         try:
             import transformers  # noqa: F401
+            import torch  # noqa: F401 — required at runtime for model loading
+            import torchvision  # noqa: F401 — required by MiniCPM-V-2_6-int4
+        except ImportError:
+            pass
+        else:
+            # Verify sufficient RAM for CPU loading.
+            # The int4 model is 5.5 GB on disk (bfloat16), but loading
+            # on CPU with float32 requires ~12 GB contiguous memory.
+            # Systems with less than 12 GB physical RAM will OOM.
+            if not (torch.cuda.is_available() and
+                    self.config.text_engine.use_gpu):
+                import psutil
+                ram_gb = psutil.virtual_memory().total / (1024 ** 3)
+                if ram_gb < 12:
+                    logger.info(
+                        "MiniCPM-V: skipping (CPU mode needs >=12 GB RAM, "
+                        "detected %.1f GB); use Ollama or a GPU",
+                        ram_gb,
+                    )
+                    self._available = False
+                    return False
             self._backend = "transformers"
             self._available = True
             return True
-        except ImportError:
-            pass
         # Check if there's a local API endpoint configured
         te = self.config.text_engine
         if te.mode == "cloud_api" and te.provider in ("minicpm", "ollama"):
@@ -801,35 +944,113 @@ class MiniCPMOCREngine(BaseOCREngine):
         return False
 
     def _get_model(self) -> tuple[Any, Any]:
-        """Lazy-load MiniCPM-V model and processor (transformers backend)."""
+        """Lazy-load MiniCPM-V model and processor (transformers backend).
+
+        Tries model candidates in order (int4 first, then full precision).
+        The int4 model is not a gated repo and can be downloaded
+        without HuggingFace access approval.
+        """
         if self._model is not None and self._processor is not None:
             return self._model, self._processor
-        try:
-            from transformers import AutoModel, AutoTokenizer
-            import torch
+        # If a previous load attempt failed, don't retry — it will
+        # time out again and block the OCR fallback chain for every page.
+        if getattr(self, "_model_load_failed", False):
+            raise RuntimeError("MiniCPM-V model loading previously failed; skipping retry")
+        from transformers import AutoModel, AutoTokenizer
+        import torch
 
-            model_name = "openbmb/MiniCPM-V-2_6"
-            logger.info("Loading MiniCPM-V model: %s", model_name)
+        device = "cuda" if self.config.text_engine.use_gpu and torch.cuda.is_available() else "cpu"
+        dtype = torch.float16 if device == "cuda" else torch.float32
+        # Timeout for model download + load.  On slow networks the
+        # download can hang indefinitely, blocking the entire OCR
+        # fallback chain.  120 s is generous for cached models and
+        # gives enough time for a first download on decent bandwidth.
+        _MODEL_LOAD_TIMEOUT = int(os.environ.get("MINICPM_LOAD_TIMEOUT", "120"))
 
-            device = "cuda" if self.config.text_engine.use_gpu and torch.cuda.is_available() else "cpu"
-            dtype = torch.float16 if device == "cuda" else torch.float32
+        errors: list[str] = []
+        for model_name in self._MODEL_CANDIDATES:
+            try:
+                logger.info("Loading MiniCPM-V model: %s (timeout=%ds)", model_name, _MODEL_LOAD_TIMEOUT)
 
-            self._model = AutoModel.from_pretrained(
-                model_name,
-                trust_remote_code=True,
-                torch_dtype=dtype,
-                device_map="auto" if device == "cuda" else None,
-            )
-            self._processor = AutoTokenizer.from_pretrained(
-                model_name,
-                trust_remote_code=True,
-            )
-            self._model.eval()
-            logger.info("MiniCPM-V loaded on %s", device)
-            return self._model, self._processor
-        except Exception as exc:
-            logger.error("Failed to load MiniCPM-V model: %s", exc)
-            raise RuntimeError(f"MiniCPM-V model loading failed: {exc}") from exc
+                # Run model loading in a worker thread with timeout
+                # so a stalled download doesn't block the OCR chain.
+                result_holder: dict = {}
+
+                def _do_load():
+                    m = AutoModel.from_pretrained(
+                        model_name,
+                        trust_remote_code=True,
+                        torch_dtype=dtype,
+                        device_map="auto" if device == "cuda" else None,
+                    )
+                    p = AutoTokenizer.from_pretrained(
+                        model_name,
+                        trust_remote_code=True,
+                    )
+                    result_holder["model"] = m
+                    result_holder["processor"] = p
+
+                import threading
+                t = threading.Thread(target=_do_load, daemon=True)
+                t.start()
+                t.join(timeout=_MODEL_LOAD_TIMEOUT)
+
+                if t.is_alive():
+                    # Thread is still running — download stalled
+                    logger.warning(
+                        "MiniCPM-V model load timed out after %ds for %s, "
+                        "trying next candidate",
+                        _MODEL_LOAD_TIMEOUT, model_name,
+                    )
+                    errors.append(f"{model_name}: load timeout ({_MODEL_LOAD_TIMEOUT}s)")
+                    continue
+
+                if "model" not in result_holder:
+                    raise RuntimeError("Model load thread ended without result")
+
+                self._model = result_holder["model"]
+                self._processor = result_holder["processor"]
+                self._model.eval()
+                logger.info("MiniCPM-V loaded on %s (%s)", device, model_name)
+                return self._model, self._processor
+            except Exception as exc:
+                err_msg = str(exc)
+                # If this is a gated repo error, skip to the next candidate
+                if "gated repo" in err_msg.lower() or "authorized list" in err_msg.lower():
+                    logger.warning(
+                        "Model %s is gated, trying next candidate", model_name,
+                    )
+                    errors.append(f"{model_name}: gated repo (needs HF access approval)")
+                    continue
+                # For network errors, try next candidate too
+                if "timeout" in err_msg.lower() or "connection" in err_msg.lower():
+                    logger.warning(
+                        "Network error loading %s: %s, trying next candidate",
+                        model_name, err_msg[:200],
+                    )
+                    errors.append(f"{model_name}: network error")
+                    continue
+                # OOM — mark as permanently failed, don't retry
+                if "not enough memory" in err_msg.lower() or "out of memory" in err_msg.lower():
+                    logger.warning(
+                        "Not enough RAM to load %s (%s); "
+                        "use Ollama or a GPU machine",
+                        model_name, err_msg[:200],
+                    )
+                    errors.append(f"{model_name}: insufficient RAM")
+                    continue
+                # Other errors
+                errors.append(f"{model_name}: {err_msg[:200]}")
+                continue
+
+        # All candidates failed
+        self._model_load_failed = True
+        self._available = False
+        error_summary = "; ".join(errors)
+        logger.error("All MiniCPM model candidates failed: %s", error_summary)
+        raise RuntimeError(
+            f"MiniCPM-V model loading failed for all candidates: {error_summary}"
+        )
 
     def _ocr_via_api(self, image: Any, page_number: int) -> OCRResult:
         """Call MiniCPM-V through an OpenAI-compatible API (e.g. Ollama)."""
@@ -1502,7 +1723,9 @@ class OCREngine:
 
             images = convert_from_path(str(pdf_path), **kwargs)
             return images
-        except ImportError:
+        except Exception:
+            # pdf2image may fail even when importable (e.g. poppler
+            # binary not installed on Windows). Fall through to PyMuPDF.
             pass
 
         # Fallback to PyMuPDF

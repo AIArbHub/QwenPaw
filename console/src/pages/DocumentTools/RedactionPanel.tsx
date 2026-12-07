@@ -771,13 +771,13 @@ export default function RedactionPanel() {
               />
             </Col>
           </Row>
-          <RedactionResult result={result} t={(key, dv) => t(key, dv ?? "") as string} />
+          {result && <RedactionResult result={result} t={(key, dv) => t(key, dv ?? "") as string} />}
         </div>
       )}
 
       {showFileResult && (
         <div>
-          <RedactionResult result={result!} t={(key, dv) => t(key, dv ?? "") as string} />
+          {result && <RedactionResult result={result} t={(key, dv) => t(key, dv ?? "") as string} />}
         </div>
       )}
 
@@ -876,12 +876,23 @@ export default function RedactionPanel() {
 // -- Sub-component: RedactionResult (unchanged) ---
 
 function RedactionResult({
-  result,
+  result: rawResult,
   t,
 }: {
   result: RedactTextResult;
   t: (key: string, defaultValue?: string) => string;
 }) {
+  // Defensive normalisation: API may omit array/scalar fields
+  const result: RedactTextResult = {
+    ...rawResult,
+    mappings: rawResult?.mappings ?? [],
+    review_items: rawResult?.review_items ?? [],
+    cluster_table: rawResult?.cluster_table ?? [],
+    entity_count: rawResult?.entity_count ?? 0,
+    policy_name: rawResult?.policy_name ?? "",
+    redacted_text: rawResult?.redacted_text ?? "",
+    success: rawResult?.success ?? false,
+  };
   return (
     <Card size="small" style={{ marginTop: 16 }}>
       <Row gutter={16}>

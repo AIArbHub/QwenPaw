@@ -126,12 +126,43 @@ def _format_uploaded_file_hint(
     filename: object,
     language: str,
 ) -> str:
-    """Build a localized upload hint with optional filename metadata."""
+    """Build a localized upload hint with file type and size metadata.
+
+    For PDF files, includes a note that ``read_file`` will auto-extract
+    text (with OCR fallback for scanned documents) so the agent knows
+    to use ``read_file`` directly rather than attempting manual
+    extraction via shell commands.
+    """
     display_name = _quote_display_filename(filename)
     name_suffix = f" {display_name}" if display_name else ""
+
+    # Detect file extension and size for richer context
+    ext = ""
+    size_str = ""
+    try:
+        if isinstance(filename, str):
+            ext = os.path.splitext(filename)[1].lower()
+        elif local_path:
+            ext = os.path.splitext(local_path)[1].lower()
+        file_size = os.path.getsize(local_path)
+        if file_size > 1024 * 1024:
+            size_str = f" ({file_size / 1024 / 1024:.1f}MB)"
+        elif file_size > 1024:
+            size_str = f" ({file_size / 1024:.0f}KB)"
+    except OSError:
+        pass
+
     if language == "zh":
-        return f"用户上传文件{name_suffix}，已经下载到 {local_path}"
-    return f"User uploaded a file{name_suffix}, downloaded to {local_path}"
+        hint = f"用户上传文件{name_suffix}{size_str}，已经下载到 {local_path}"
+        if ext == ".pdf":
+            hint += (
+                "\n[提示：这是 PDF 文件，read_file 会自动提取文本。"
+                "如果是扫描件，会自动尝试 OCR 提取文字，"
+                "如果没有 OCR 引擎会根据硬件配置自动安装最合适的引擎。"
+                "请直接使用 read_file 读取，无需手动编写 OCR 脚本或安装依赖。]"
+            )
+        return hint
+    return f"User uploaded a file{name_suffix}{size_str}, downloaded to {local_path}"
 
 
 def _media_type_from_path(path: str) -> str:
