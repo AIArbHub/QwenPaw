@@ -129,23 +129,48 @@ class GovernanceRule:
     session_id: Optional[str] = None  # Chat session ID
 
     def _globmatch(self, pattern: str, target: str) -> bool:
-        """wcmatch globmatch with directory self-match support."""
-        from wcmatch import glob
+        """wcmatch globmatch with directory self-match support.
 
-        flags = (
-            glob.GLOBSTAR
-            | glob.BRACE
-            | glob.NEGATE
-            | glob.SPLIT
-            | glob.DOTGLOB
-        )
-        if glob.globmatch(target, pattern, flags=flags):
-            return True
-        if pattern.endswith("/**"):
-            dir_pattern = pattern[:-3]
-            if glob.globmatch(target, dir_pattern, flags=flags):
+        Falls back to :mod:`fnmatch` when ``wcmatch`` is not installed,
+        so that a missing optional dependency never crashes permission
+        checks (and by extension every tool call).
+        """
+        try:
+            from wcmatch import glob
+
+            flags = (
+                glob.GLOBSTAR
+                | glob.BRACE
+                | glob.NEGATE
+                | glob.SPLIT
+                | glob.DOTGLOB
+            )
+            if glob.globmatch(target, pattern, flags=flags):
                 return True
-        return False
+            if pattern.endswith("/**"):
+                dir_pattern = pattern[:-3]
+                if glob.globmatch(target, dir_pattern, flags=flags):
+                    return True
+            return False
+        except ModuleNotFoundError:
+            import fnmatch
+            import re
+
+            # Translate glob to regex for fnmatch-based fallback
+            # Handle ** as .* (cross-directory), * as [^/\\]*
+            regex = re.escape(pattern)
+            regex = regex.replace(r"\*\*", ".*").replace(r"\*", "[^/\\\\]*")
+            regex = f"^{regex}$"
+            if re.match(regex, target):
+                return True
+            if pattern.endswith("/**"):
+                dir_pattern = pattern[:-3]
+                regex2 = re.escape(dir_pattern)
+                regex2 = regex2.replace(r"\*\*", ".*").replace(r"\*", "[^/\\\\]*")
+                regex2 = f"^{regex2}$"
+                if re.match(regex2, target):
+                    return True
+            return False
 
     def matches_tool_call(
         self,
@@ -1842,9 +1867,14 @@ def _project_dir_allow_match(path: str) -> str:
     and Windows paths (which a character-class escape cannot, since
     brace expansion runs before the pattern is parsed).
     """
-    from wcmatch import glob
+    try:
+        from wcmatch import glob
 
-    return f"*({glob.escape(path)}/**)"
+        return f"*({glob.escape(path)}/**)"
+    except ModuleNotFoundError:
+        import re
+
+        return f"*({re.escape(path)}/**)"
 
 
 def _sync_extra_project_dir_rules(

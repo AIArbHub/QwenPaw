@@ -37,6 +37,7 @@ dependencies = [
     "keyring>=25.0.0",
     "pyyaml>=6.0",
     "wcmatch>=10.0",
+    "pymupdf>=1.24.0",
     "json-repair>=0.30.0",
     "jsonschema>=4.0.0",
     "segno>=1.6.6",
@@ -218,6 +219,11 @@ ocr = [
     "pytesseract>=0.3.10",
     "pdf2image>=1.17.0",
     "pillow>=10.0.0",
+    # MiniCPM-V OCR engine (optional, best accuracy with GPU)
+    "torch>=2.0.0",
+    "torchvision>=0.15.0",
+    "transformers>=4.30.0",
+    "accelerate>=0.20.0",
 ]
 sip-livekit = [
     "aiarb[sip]",

@@ -163,9 +163,9 @@ def _with_session_model(config, selected):
     return config.model_copy(update=update)
 
 
-def decision_settings(config, override: bool | None) -> dict:
-    """Resolve the session toggle against agent and global configuration."""
-    configured = config.backend.lower() == "aiarb" and bool(
+def decision_model_configured(config) -> bool:
+    """Return *True* when a decision model is available for *config*."""
+    return config.backend.lower() == "aiarb" and bool(
         config.decision_model
         or ProviderManager.get_instance().default_models["decision"],
     )

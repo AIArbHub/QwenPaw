@@ -554,18 +554,26 @@ _BINARY_DOC_SUFFIXES = frozenset({
 def _try_extract_binary_doc(path: Path) -> str | None:
     """Extract text from a binary document.
 
-    Tries ``markitdown`` first (covers .docx, .pdf, .xlsx, .pptx, …).
-    When ``markitdown`` is not installed, falls back to a stdlib-only
-    ``zipfile`` + XML extraction for ``.docx`` (a ZIP of OOXML parts).
+    Degradation chain (each step tried only if the previous yields no
+    usable text):
 
-    Returns ``None`` when extraction is not applicable or all methods
-    fail, so the caller falls back to the raw byte read path.
+    1. **markitdown** — covers .docx, .pdf, .xlsx, .pptx, …
+    2. **stdlib .docx** — zipfile + XML extraction (no extra deps)
+    3. **PyMuPDF text-layer** — direct PDF text-block extraction
+    4. **OCR fallback** — PaddleOCR > EasyOCR > Tesseract > Cloud
+       (only for PDFs whose text layer is empty or near-empty)
+
+    Returns ``None`` when extraction is not applicable (non-binary
+    suffix) so the caller falls back to the raw byte read path.
+    For binary formats where all extraction methods fail, returns a
+    human-readable hint string instead of ``None`` to prevent the
+    caller from returning garbled bytes to the agent.
     """
     suffix = path.suffix.lower()
     if suffix not in _BINARY_DOC_SUFFIXES:
         return None
 
-    # --- Primary: markitdown (covers all supported formats) ---
+    # --- Step 1: markitdown (covers all supported formats) ---
     try:
         from markitdown import MarkItDown
 
@@ -584,18 +592,721 @@ def _try_extract_binary_doc(path: Path) -> str | None:
             exc_info=True,
         )
 
-    # --- Fallback: stdlib-only .docx extraction (no extra deps) ---
+    # --- Step 2: stdlib-only .docx extraction (no extra deps) ---
     if suffix == ".docx":
-        return _extract_docx_stdlib(path)
+        extracted = _extract_docx_stdlib(path)
+        if extracted:
+            return extracted
+        return _build_extraction_failed_hint(path)
 
-    # No fallback available for .pdf/.xlsx/.pptx without markitdown.
-    # Return a clear hint instead of garbled bytes.
+    # --- Step 3 & 4: PDF → PyMuPDF text-layer → OCR fallback ---
+    if suffix == ".pdf":
+        return _try_extract_pdf_with_ocr(path)
+
+    # --- Other binary formats (xlsx, pptx, etc.) — no more fallbacks ---
     logger.warning(
         "Cannot extract %s: markitdown is not installed or failed. "
         "Install with: pip install markitdown",
         path,
     )
-    return None
+    return _build_extraction_failed_hint(path)
+
+
+# -- PDF extraction with OCR fallback ---------------------------------------
+
+#: Maximum pages to OCR in a single read_file call.  Prevents multi-hundred
+#: page PDFs from blocking the agent for tens of minutes.
+_OCR_MAX_PAGES = 50
+
+#: Minimum text length (chars) for text-layer extraction to be considered
+#: successful.  Below this threshold the PDF is treated as a scanned doc.
+_PDF_TEXT_LAYER_MIN_CHARS = 100
+
+
+def _try_extract_pdf_with_ocr(path: Path) -> str | None:
+    """Unified PDF extraction gateway: text-layer → OCR → friendly hint.
+
+    Reuses ``aiarb.document.intake._extract_pdf`` for text-layer
+    extraction and ``aiarb.document.ocr.OCREngine`` for OCR fallback,
+    so the agent's ``read_file`` tool benefits from the same OCR
+    pipeline already used by the DocumentTools REST API.
+    """
+    # 3a: Try PyMuPDF text-layer extraction (no OCR yet)
+    try:
+        from aiarb.document.intake import _extract_pdf
+
+        pages, _confidence, _ocr_engine, _used_ocr = _extract_pdf(
+            path, enable_ocr=False,
+        )
+        # Collect text from non-flagged blocks only
+        text_parts = [
+            block.text
+            for page in pages
+            for block in page.blocks
+            if block.block_type not in ("ocr_needed", "empty")
+            and block.text.strip()
+        ]
+        full_text = "\n\n".join(text_parts)
+
+        if len(full_text.strip()) >= _PDF_TEXT_LAYER_MIN_CHARS:
+            # Text-layer extraction succeeded
+            return full_text
+
+        # Text layer exists but is very thin — might be a mixed PDF.
+        # If we got *some* text, return it and note possible missing content.
+        if full_text.strip() and not any(
+            block.block_type == "ocr_needed"
+            for page in pages
+            for block in page.blocks
+        ):
+            return full_text
+    except Exception:
+        logger.debug(
+            "PyMuPDF text extraction failed for %s", path, exc_info=True,
+        )
+
+    # 3b: Text layer empty or near-empty → try OCR
+    return _try_ocr_fallback(path)
+
+
+def _try_ocr_fallback(path: Path) -> str | None:
+    """Use the project's built-in OCR engine to extract text from a PDF.
+
+    Delegates to ``aiarb.document.ocr.OCREngine`` which auto-detects
+    the best available engine (PaddleOCR > EasyOCR > Tesseract > Cloud).
+    Limits OCR to the first ``_OCR_MAX_PAGES`` pages to prevent
+    blocking on very large documents.
+
+    If no OCR engine is installed, **automatically installs** the
+    recommended engine (PaddleOCR first, then EasyOCR, then Tesseract)
+    following the same priority order as the DocumentTools OCR config
+    page, then retries OCR.
+    """
+    try:
+        from aiarb.document.ocr import (
+            OCREngine,
+            load_default_ocr_config,
+        )
+
+        config = load_default_ocr_config()
+        if not config.enable_ocr:
+            logger.info("OCR is disabled in config; skipping OCR fallback")
+            return _build_ocr_disabled_hint(path)
+
+        engine = OCREngine(config)
+        available = engine.available_engines()
+
+        if not available:
+            # No OCR engine installed — auto-install the recommended one
+            logger.info(
+                "No OCR engine available; auto-installing recommended engine",
+            )
+            install_result = _auto_install_ocr_engine()
+            if not install_result["success"]:
+                return _build_install_failed_hint(
+                    path, install_result.get("stderr_tail", ""),
+                )
+
+            # Re-check availability after installation
+            # Clear any cached availability flags
+            config = load_default_ocr_config()
+            engine = OCREngine(config)
+            available = engine.available_engines()
+            if not available:
+                return _build_install_failed_hint(
+                    path,
+                    install_result.get("stderr_tail", ""),
+                )
+            logger.info(
+                "OCR engine auto-installed successfully: %s", available,
+            )
+
+        # Determine page count
+        total_pages = _get_pdf_page_count(path)
+        if total_pages == 0:
+            # Page count detection failed (e.g. PyMuPDF not installed).
+            # Don't give up — try OCR on the first _OCR_MAX_PAGES pages
+            # anyway; the OCR engine may be able to open the PDF itself.
+            logger.warning(
+                "Could not determine page count for %s; "
+                "attempting OCR on first %d pages",
+                path, _OCR_MAX_PAGES,
+            )
+            total_pages = _OCR_MAX_PAGES
+
+        ocr_pages = min(total_pages, _OCR_MAX_PAGES)
+        if total_pages > _OCR_MAX_PAGES:
+            logger.info(
+                "PDF has %d pages; OCR will process first %d only",
+                total_pages, ocr_pages,
+            )
+
+        # Perform OCR
+        page_numbers = list(range(1, ocr_pages + 1))
+        results = engine.ocr_pdf(str(path), pages=page_numbers)
+        texts = [r.text for r in results if r.text.strip()]
+
+        if texts:
+            extracted = "\n\n".join(texts)
+            if total_pages > ocr_pages:
+                extracted += (
+                    f"\n\n[注意：PDF 共 {total_pages} 页，"
+                    f"仅对前 {ocr_pages} 页执行了 OCR。"
+                    f"如需后续页面内容，请分段上传或告知具体页码。]"
+                )
+            logger.info(
+                "OCR succeeded for %s: %d/%d pages, engine=%s",
+                path.name, len(texts), ocr_pages,
+                results[0].engine if results else "unknown",
+            )
+            return extracted
+        else:
+            logger.warning("OCR returned no usable text for %s", path)
+            return _build_ocr_failed_hint(path, available)
+
+    except Exception as exc:
+        logger.warning(
+            "OCR fallback failed for %s: %s", path, exc, exc_info=True,
+        )
+        return _build_ocr_error_hint(path, str(exc))
+
+
+# -- OCR auto-install -------------------------------------------------------
+
+#: Maximum time (seconds) to wait for a single pip install before giving up.
+_OCR_INSTALL_TIMEOUT = 300
+
+#: RAM thresholds (GB) for engine selection.
+_RAM_MINIMAL = 4       # Below this: only Tesseract is viable
+_RAM_MODERATE = 8      # Below this: EasyOCR or Tesseract; no PaddleOCR/MiniCPM
+_RAM_COMFORTABLE = 16  # Below this: PaddleOCR OK but MiniCPM only with GPU
+
+#: VRAM thresholds (GB) for GPU-based engine selection.
+_VRAM_MINICPM_MIN = 6   # MiniCPM-V needs >=6GB VRAM
+_VRAM_PADDLE_GPU = 4    # PaddleOCR GPU mode needs >=4GB VRAM
+
+#: Disk space thresholds (GB) for engine selection.
+_DISK_MINICPM = 5   # MiniCPM model weights ~4GB
+_DISK_PADDLE = 4    # PaddleOCR packages ~3GB
+_DISK_EASYOCR = 2   # EasyOCR + torch ~500MB-1GB
+_DISK_TESSERACT = 1  # Tesseract ~50MB
+
+
+def _detect_hardware() -> dict:
+    """Detect hardware capabilities for OCR engine selection.
+
+    Returns a dict with:
+        has_gpu: bool — NVIDIA GPU with CUDA detected
+        vram_gb: float — GPU VRAM in GB (0 if no GPU)
+        ram_gb: float — system RAM in GB
+        disk_gb: float — free disk space on the system drive in GB
+        platform: str — operating system
+    """
+    import os as _os
+    import shutil as _shutil
+    import subprocess as _subprocess
+
+    hw = {
+        "has_gpu": False,
+        "vram_gb": 0.0,
+        "ram_gb": 0.0,
+        "disk_gb": 0.0,
+        "platform": _os.name,
+    }
+
+    # --- Detect GPU (NVIDIA CUDA) ---
+    try:
+        nvidia_smi = _shutil.which("nvidia-smi")
+        if nvidia_smi:
+            proc = _subprocess.run(
+                [nvidia_smi, "--query-gpu=memory.total", "--format=csv,noheader,nounits"],
+                capture_output=True, timeout=10,
+            )
+            if proc.returncode == 0:
+                output = proc.stdout.decode("utf-8", errors="replace").strip()
+                if output:
+                    # First line = first GPU's VRAM in MiB
+                    vram_mib = float(output.splitlines()[0].strip())
+                    hw["vram_gb"] = round(vram_mib / 1024, 1)
+                    hw["has_gpu"] = hw["vram_gb"] > 0
+    except Exception:
+        pass
+
+    # Also check via torch if available (catches CUDA without nvidia-smi)
+    if not hw["has_gpu"]:
+        try:
+            import torch  # noqa: F401
+            if torch.cuda.is_available():
+                props = torch.cuda.get_device_properties(0)
+                hw["vram_gb"] = round(props.total_mem / 1024**3, 1)
+                hw["has_gpu"] = True
+        except Exception:
+            pass
+
+    # --- Detect system RAM ---
+    try:
+        if _os.name == "nt":
+            # Windows: use ctypes to get memory status
+            import ctypes
+            class MEMORYSTATUSEX(ctypes.Structure):
+                _fields_ = [
+                    ("dwLength", ctypes.c_ulong),
+                    ("dwMemoryLoad", ctypes.c_ulong),
+                    ("ullTotalPhys", ctypes.c_ulonglong),
+                    ("ullAvailPhys", ctypes.c_ulonglong),
+                    ("ullTotalPageFile", ctypes.c_ulonglong),
+                    ("ullAvailPageFile", ctypes.c_ulonglong),
+                    ("ullTotalVirtual", ctypes.c_ulonglong),
+                    ("ullAvailVirtual", ctypes.c_ulonglong),
+                    ("sullAvailExtendedVirtual", ctypes.c_ulonglong),
+                ]
+            stat = MEMORYSTATUSEX()
+            stat.dwLength = ctypes.sizeof(stat)
+            ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(stat))
+            hw["ram_gb"] = round(stat.ullTotalPhys / 1024**3, 1)
+        else:
+            # Linux/macOS: read /proc/meminfo or use sysctl
+            if _os.path.exists("/proc/meminfo"):
+                with open("/proc/meminfo") as f:
+                    for line in f:
+                        if line.startswith("MemTotal:"):
+                            kb = int(line.split()[1])
+                            hw["ram_gb"] = round(kb / 1024**2, 1)
+                            break
+            else:
+                proc = _subprocess.run(
+                    ["sysctl", "-n", "hw.memsize"],
+                    capture_output=True, timeout=5,
+                )
+                if proc.returncode == 0:
+                    bytes_val = int(proc.stdout.decode().strip())
+                    hw["ram_gb"] = round(bytes_val / 1024**3, 1)
+    except Exception:
+        pass
+
+    # --- Detect free disk space on system drive ---
+    try:
+        if _os.name == "nt":
+            import ctypes
+            free_bytes = ctypes.c_ulonglong(0)
+            ctypes.windll.kernel32.GetDiskFreeSpaceExW(
+                ctypes.c_wchar_p(_os.path.abspath("\\")),
+                None, None, ctypes.byref(free_bytes),
+            )
+            hw["disk_gb"] = round(free_bytes.value / 1024**3, 1)
+        else:
+            statvfs = _os.statvfs("/")
+            hw["disk_gb"] = round(statvfs.f_bavail * statvfs.f_frsize / 1024**3, 1)
+    except Exception:
+        pass
+
+    logger.info(
+        "Hardware detected: GPU=%s VRAM=%.1fGB RAM=%.1fGB Disk=%.1fGB",
+        hw["has_gpu"], hw["vram_gb"], hw["ram_gb"], hw["disk_gb"],
+    )
+    return hw
+
+
+def _select_engine_for_hardware(hw: dict) -> list[tuple[str, list[str], bool]]:
+    """Select the best OCR engine install order based on hardware.
+
+    Returns a list of (engine_name, pip_packages, needs_tesseract_binary)
+    tuples sorted by priority for the detected hardware.
+
+    Engine profiles:
+      - MiniCPM-V: best accuracy, needs GPU (VRAM≥6GB) + disk≥5GB + RAM≥8GB
+      - PaddleOCR: high accuracy, CPU-capable, disk≥4GB + RAM≥8GB (4GB GPU)
+      - EasyOCR:   medium accuracy, needs torch, disk≥2GB + RAM≥4GB
+      - Tesseract: low CJK accuracy, lightweight, any hardware
+
+    Priority logic:
+      - With GPU (VRAM≥6GB): MiniCPM > PaddleOCR > EasyOCR > Tesseract
+      - With GPU (VRAM≥4GB): PaddleOCR > EasyOCR > Tesseract
+      - No GPU, RAM≥8GB:     EasyOCR > PaddleOCR > Tesseract
+        (EasyOCR is lighter and faster to install than PaddleOCR;
+         PaddleOCR has better CJK accuracy but ~3GB install)
+      - No GPU, RAM≥4GB:     EasyOCR > Tesseract
+      - Low-resource:         Tesseract
+    """
+    has_gpu = hw["has_gpu"]
+    vram = hw["vram_gb"]
+    ram = hw["ram_gb"]
+    disk = hw["disk_gb"]
+
+    candidates: list[tuple[str, list[str], bool, int]] = []
+    # (engine_name, pip_packages, needs_tess_binary, priority_score)
+    # Higher priority_score = try first
+
+    # --- MiniCPM-V: best accuracy, GPU strongly recommended ---
+    if has_gpu and vram >= _VRAM_MINICPM_MIN and disk >= _DISK_MINICPM and ram >= _RAM_MODERATE:
+        candidates.append((
+            "minicpm",
+            ["torch", "torchvision", "transformers", "accelerate", "Pillow"],
+            False,
+            100,  # Highest priority when GPU is available
+        ))
+
+    # --- PaddleOCR: best Chinese accuracy ---
+    # Only recommend when RAM≥8GB and disk≥4GB (it's a heavyweight install)
+    if disk >= _DISK_PADDLE and ram >= _RAM_MODERATE:
+        # With GPU (VRAM≥4GB): high priority
+        # Without GPU but enough RAM: medium priority (CPU mode works but slower)
+        priority = 90 if (has_gpu and vram >= _VRAM_PADDLE_GPU) else 50
+        candidates.append((
+            "paddleocr",
+            ["paddlepaddle", "paddleocr", "paddlex"],
+            False,
+            priority,
+        ))
+
+    # --- EasyOCR: good balance of accuracy and install size ---
+    # Lighter than PaddleOCR (~1GB vs ~3GB), good multilingual support.
+    # Without GPU: higher priority than PaddleOCR (faster install, less disk).
+    if disk >= _DISK_EASYOCR and ram >= _RAM_MINIMAL:
+        if has_gpu and vram >= _VRAM_PADDLE_GPU:
+            priority = 80  # GPU available but PaddleOCR is better for CJK
+        else:
+            priority = 70  # No GPU: EasyOCR is the best bang-for-buck
+        candidates.append((
+            "easyocr",
+            ["easyocr"],
+            False,
+            priority,
+        ))
+
+    # --- Tesseract: lightweight, always viable as last resort ---
+    candidates.append((
+        "tesseract",
+        ["pytesseract", "pdf2image", "Pillow"],
+        True,  # needs_tess_binary on Windows
+        10,  # Lowest priority
+    ))
+
+    # Sort by priority descending
+    candidates.sort(key=lambda c: c[3], reverse=True)
+
+    # Return without the priority score
+    return [(name, pkgs, tess) for name, pkgs, tess, _ in candidates]
+
+
+def _detect_china_network() -> bool:
+    """Detect if the user is likely in China (for pip mirror selection).
+
+    Reuses the same logic as ``document_tools.py:_detect_china_network``.
+    """
+    import os as _os
+
+    lang = (
+        _os.environ.get("LANG", "")
+        + _os.environ.get("LC_ALL", "")
+        + _os.environ.get("LC_CTYPE", "")
+    )
+    if "zh_CN" in lang or "zh_HK" in lang or "zh_TW" in lang:
+        return True
+
+    region = _os.environ.get("AIARB_REGION", "").lower()
+    if region in ("cn", "china", "prc"):
+        return True
+    if region in ("us", "eu", "global"):
+        return False
+
+    try:
+        import urllib.request
+        req = urllib.request.Request(
+            "https://ipapi.co/country/",
+            headers={"User-Agent": "Mozilla/5.0"},
+        )
+        with urllib.request.urlopen(req, timeout=5) as resp:
+            country = resp.read().decode("utf-8", errors="replace").strip().upper()
+            if country in ("CN", "HK", "TW", "MO"):
+                return True
+    except Exception:
+        pass
+
+    return False
+
+
+def _auto_install_ocr_engine() -> dict:
+    """Auto-install the best OCR engine based on hardware detection.
+
+    Detects the user's hardware (GPU VRAM, system RAM, disk space) and
+    selects the best engine to install:
+      - NVIDIA GPU (VRAM≥6GB): MiniCPM-V → PaddleOCR → EasyOCR → Tesseract
+      - NVIDIA GPU (VRAM≥4GB): PaddleOCR → EasyOCR → Tesseract
+      - No GPU, RAM≥8GB:       PaddleOCR(CPU) → EasyOCR → Tesseract
+      - Low-resource:          Tesseract
+
+    Tries engines in priority order; returns immediately after the
+    first successful install.
+
+    Returns a dict with:
+        success: bool
+        engine: str (which engine was installed)
+        stderr_tail: str (last 500 chars of stderr, for debugging)
+    """
+    import shutil
+    import subprocess
+    import sys as _sys
+
+    # Detect hardware and select engine priority
+    hw = _detect_hardware()
+    install_order = _select_engine_for_hardware(hw)
+
+    engine_names = [e[0] for e in install_order]
+    logger.info(
+        "OCR auto-install priority based on hardware: %s",
+        " → ".join(engine_names),
+    )
+
+    use_mirror = _detect_china_network()
+
+    for engine_name, pip_packages, need_tess_binary in install_order:
+        logger.info(
+            "Attempting to install OCR engine '%s' (packages: %s)",
+            engine_name, pip_packages,
+        )
+
+        # Build pip command
+        pip_exe = shutil.which("pip") or shutil.which("pip3")
+        if pip_exe:
+            cmd = [pip_exe, "install", "--disable-pip-version-check", "--no-input"]
+        else:
+            cmd = [_sys.executable, "-m", "pip", "install", "--disable-pip-version-check", "--no-input"]
+
+        if use_mirror:
+            cmd += [
+                "-i", "https://mirrors.aliyun.com/pypi/simple/",
+                "--trusted-host", "mirrors.aliyun.com",
+            ]
+        cmd += pip_packages
+
+        logger.info("Running: %s", " ".join(cmd))
+
+        try:
+            proc = subprocess.run(
+                cmd,
+                capture_output=True,
+                timeout=_OCR_INSTALL_TIMEOUT,
+            )
+        except subprocess.TimeoutExpired:
+            logger.warning(
+                "pip install timed out for '%s' after %ds",
+                engine_name, _OCR_INSTALL_TIMEOUT,
+            )
+            continue
+        except Exception as exc:
+            logger.warning("pip install failed for '%s': %s", engine_name, exc)
+            continue
+
+        if proc.returncode != 0:
+            stderr_tail = proc.stderr.decode("utf-8", errors="replace")[-500:] if proc.stderr else ""
+            logger.warning(
+                "pip install failed for '%s' (exit %d): %s",
+                engine_name, proc.returncode, stderr_tail,
+            )
+            continue
+
+        # pip install succeeded — handle Tesseract binary on Windows
+        if need_tess_binary and _sys.platform == "win32":
+            tess_result = _install_tesseract_binary_windows_sync()
+            if not tess_result["success"]:
+                logger.warning(
+                    "Tesseract pip packages installed but binary install failed: %s",
+                    tess_result.get("message", ""),
+                )
+                # Still consider it a partial success — pytesseract is
+                # installed, user just needs the binary.  But try next engine.
+                continue
+
+        logger.info(
+            "OCR engine '%s' installed successfully", engine_name,
+        )
+        return {
+            "success": True,
+            "engine": engine_name,
+            "stderr_tail": "",
+        }
+
+    # All engines failed
+    return {
+        "success": False,
+        "engine": "",
+        "stderr_tail": "All OCR engine installation attempts failed",
+    }
+
+
+def _install_tesseract_binary_windows_sync() -> dict:
+    """Download and install Tesseract OCR binary on Windows (sync version).
+
+    This is a synchronous wrapper around the async version in
+    ``document_tools.py``, reused for the ``read_file`` code path
+    which runs in a thread pool.
+    """
+    import os as _os
+    import urllib.request
+
+    tess_url = (
+        "https://github.com/UB-Mannheim/tesseract/releases/download/"
+        "v5.4.0.20240606/tesseract-ocr-w64-setup-v5.4.0.20240606.exe"
+    )
+    tess_install_dir = _os.environ.get(
+        "TESSERACT_HOME",
+        _os.path.join(
+            _os.environ.get("PROGRAMFILES", r"C:\Program Files"),
+            "Tesseract-OCR",
+        ),
+    )
+    tess_exe = _os.path.join(tess_install_dir, "tesseract.exe")
+
+    if _os.path.exists(tess_exe):
+        return {"success": True, "message": "Already installed", "tesseract_path": tess_exe}
+
+    import tempfile
+    installer_path = _os.path.join(tempfile.gettempdir(), "tesseract-ocr-installer.exe")
+
+    try:
+        req = urllib.request.Request(tess_url, headers={"User-Agent": "Mozilla/5.0"})
+        with urllib.request.urlopen(req, timeout=120) as resp:
+            with open(installer_path, "wb") as f:
+                while True:
+                    chunk = resp.read(65536)
+                    if not chunk:
+                        break
+                    f.write(chunk)
+    except Exception as e:
+        return {"success": False, "message": f"Download failed: {e}", "tesseract_path": ""}
+
+    import subprocess
+    try:
+        proc = subprocess.run(
+            [installer_path, "/S", f"/D={tess_install_dir}"],
+            capture_output=True,
+            timeout=120,
+        )
+    except Exception as e:
+        return {"success": False, "message": f"Installer failed: {e}", "tesseract_path": ""}
+
+    try:
+        _os.remove(installer_path)
+    except OSError:
+        pass
+
+    if _os.path.exists(tess_exe):
+        return {"success": True, "message": "Installed", "tesseract_path": tess_exe}
+    else:
+        return {"success": False, "message": "Binary not found after install", "tesseract_path": ""}
+
+
+def _get_pdf_page_count(path: Path) -> int:
+    """Return the number of pages in a PDF file (0 on failure).
+
+    Tries PyMuPDF first, then pypdf as fallback.
+    """
+    # Try PyMuPDF
+    try:
+        import fitz  # PyMuPDF
+        doc = fitz.open(str(path))
+        count = len(doc)
+        doc.close()
+        return count
+    except Exception:
+        pass
+
+    # Try pypdf
+    try:
+        from pypdf import PdfReader
+        reader = PdfReader(str(path))
+        return len(reader.pages)
+    except Exception:
+        pass
+
+    # Try pdfplumber
+    try:
+        import pdfplumber
+        with pdfplumber.open(str(path)) as pdf:
+            return len(pdf.pages)
+    except Exception:
+        pass
+
+    logger.debug("Failed to get PDF page count for %s", path, exc_info=True)
+    return 0
+
+
+def _build_ocr_disabled_hint(path: Path) -> str:
+    """Hint when OCR is explicitly disabled in config."""
+    return (
+        f"[文件 {path.name} 是扫描版 PDF（无文本层），"
+        f"但 OCR 已在配置中禁用。\n"
+        f"请在设置 → OCR 配置中启用 OCR 后重试。]"
+    )
+
+
+def _build_install_failed_hint(path: Path, stderr_tail: str) -> str:
+    """Hint when all OCR engine auto-install attempts failed."""
+    return (
+        f"[文件 {path.name} 是扫描版 PDF（无文本层），"
+        f"系统已检测硬件配置并尝试自动安装 OCR 引擎，但安装失败。\n"
+        f"错误信息: {stderr_tail[-300:] if stderr_tail else '未知错误'}\n"
+        f"\n请手动安装 OCR 引擎（推荐顺序）:\n"
+        f"  1. pip install easyocr  （轻量级，安装快，中文识别良好）\n"
+        f"  2. pip install paddlepaddle paddleocr paddlex  "
+        f"（中文精度最高，但安装包约3GB）\n"
+        f"  3. pip install pytesseract pdf2image Pillow  "
+        f"（最轻量，但需另装 Tesseract 二进制）\n"
+        f"\nWindows 安装 Tesseract 二进制:\n"
+        f"  winget install --id UB-Mannheim.TesseractOCR\n"
+        f"  下载中文语言包 chi_sim.traineddata 到 tessdata 目录\n"
+        f"\n有 NVIDIA GPU (VRAM≥6GB) 可安装 MiniCPM 获得最高精度:\n"
+        f"  pip install torch transformers accelerate\n"
+        f"  或通过 Ollama: ollama pull minicpm-v\n"
+        f"\n安装后重新上传文件即可自动提取。]"
+    )
+
+
+def _build_ocr_failed_hint(
+    path: Path,
+    engines_tried: list[str] | None = None,
+) -> str:
+    """Hint when OCR was attempted but produced no usable text."""
+    engines_str = ", ".join(engines_tried) if engines_tried else "unknown"
+    return (
+        f"[文件 {path.name} 的 OCR 提取完成但结果质量较低。\n"
+        f"使用的引擎: {engines_str}\n"
+        f"可能原因：图片质量低、分辨率不足、中文语言包缺失。\n"
+        f"\n提升识别质量的建议:\n"
+        f"  1. 安装更强大的 OCR 引擎: pip install paddlepaddle paddleocr\n"
+        f"  2. 有 GPU 可安装: pip install torch transformers accelerate\n"
+        f"  3. Tesseract 用户请确保已安装 chi_sim 中文语言包\n"
+        f"  4. 在设置 → OCR 配置中切换引擎或配置云端 OCR API\n"
+        f"\n已提取的文本虽不完美，仍可用于大致内容了解。]"
+    )
+
+
+def _build_ocr_error_hint(path: Path, error_detail: str = "") -> str:
+    """Hint when an unexpected error occurred during OCR processing."""
+    detail_line = f"\n错误详情: {error_detail[:400]}" if error_detail else ""
+    return (
+        f"[文件 {path.name} 的 OCR 处理过程中发生错误。{detail_line}\n"
+        f"\n可能原因及解决方案:\n"
+        f"  • MiniCPM: 模型为受限仓库，需在 HuggingFace 申请访问权限\n"
+        f"    或通过 Ollama 使用: ollama pull minicpm-v\n"
+        f"  • Tesseract: 请确保已安装中文语言包 chi_sim\n"
+        f"  • 网络问题: 模型下载超时，请检查网络或设置 HF_ENDPOINT 镜像\n"
+        f"\n请检查 OCR 引擎配置或尝试其他引擎。]"
+    )
+
+
+def _build_extraction_failed_hint(path: Path) -> str:
+    """Generic hint when all extraction methods fail for a binary doc."""
+    return (
+        f"[文件 {path.name} 无法提取文本。\n"
+        f"可能原因：文件损坏、格式不支持、或缺少必要的解析库。\n"
+        f"\n建议:\n"
+        f"  1. 安装 PyMuPDF（PDF 解析核心依赖）: pip install pymupdf\n"
+        f"  2. 安装 markitdown: pip install markitdown\n"
+        f"  3. 尝试用其他格式提供（如 .txt 或 .docx）\n"
+        f"  4. 如果是扫描件，请确保 OCR 引擎已安装（参考错误提示中的指引）]"
+    )
 
 
 def _extract_docx_stdlib(path: Path) -> str | None:
@@ -640,10 +1351,11 @@ def _read_file_safe_sync(
     file_path: str,
     max_bytes: int,
 ) -> str:
-    """Read one byte snapshot from a single opened file handle.
+    """Read one byte snapshot and normalize newlines to LF.
 
     Binary document formats (.docx, .pdf, .xlsx, etc.) are
-    automatically extracted to text via ``markitdown`` when available.
+    automatically extracted to text.  For PDFs this includes
+    OCR fallback when the text layer is empty (scanned docs).
     """
     path = Path(file_path)
     if not path.exists():
@@ -653,22 +1365,15 @@ def _read_file_safe_sync(
 
     # Try binary document extraction first — if the file is a .docx,
     # .pdf, .xlsx, etc., raw byte decoding produces unusable garbage.
+    # For PDFs this now includes OCR fallback for scanned documents.
     extracted = _try_extract_binary_doc(path)
     if extracted is not None:
-        return extracted
+        return extracted.replace("\r\n", "\n").replace("\r", "\n")
 
     with path.open("rb") as file:
         read_size = min(os.fstat(file.fileno()).st_size, max_bytes)
-        return file.read(read_size)
-
-
-def _read_file_safe_sync(
-    file_path: str,
-    max_bytes: int,
-) -> str:
-    """Read one byte snapshot and normalize newlines to LF."""
-    content = _read_file_bytes_sync(file_path, max_bytes)
-    text = _decode_text_bytes(content)
+        raw = file.read(read_size)
+    text = raw.decode("utf-8", errors="replace")
     return text.replace("\r\n", "\n").replace("\r", "\n")
 
 
@@ -677,8 +1382,21 @@ def _read_file_native_sync(
     max_bytes: int,
 ) -> str:
     """Read one byte snapshot and keep ``\\n``, ``\\r\\n``, and ``\\r``."""
-    content = _read_file_bytes_sync(file_path, max_bytes)
-    return _decode_text_bytes(content)
+    path = Path(file_path)
+    if not path.exists():
+        raise FileNotFoundError(file_path)
+    if not path.is_file():
+        raise IsADirectoryError(file_path)
+
+    # Try binary document extraction (returns text with native newlines)
+    extracted = _try_extract_binary_doc(path)
+    if extracted is not None:
+        return extracted
+
+    with path.open("rb") as file:
+        read_size = min(os.fstat(file.fileno()).st_size, max_bytes)
+        raw = file.read(read_size)
+    return raw.decode("utf-8", errors="replace")
 
 
 async def read_file_safe(
