@@ -163,7 +163,7 @@ describe("getPoolBuiltinStatusTone", () => {
 
 describe("deriveInstalledFromLabel", () => {
   it("maps known install origins to display labels", () => {
-    expect(deriveInstalledFromLabel("qwenpaw")).toBe("QwenPaw");
+    expect(deriveInstalledFromLabel("AIArb")).toBe("AIArb");
     expect(deriveInstalledFromLabel("skills-sh")).toBe("skills.sh");
     expect(deriveInstalledFromLabel("github")).toBe("GitHub");
   });
@@ -185,7 +185,7 @@ describe("deriveInstalledFromLabel", () => {
         "github",
         "lobehub",
         "modelscope",
-        "qwenpaw",
+        "AIArb",
         "skills-sh",
         "skillsmp",
         "url",

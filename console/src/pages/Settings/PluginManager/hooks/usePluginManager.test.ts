@@ -369,7 +369,7 @@ describe("usePluginManager", () => {
   it("detects community updates by package ID and author", async () => {
     const plugin = {
       ...makePlugin(),
-      id: "qwenpaw-thinking-collapse",
+      id: "AIArb-thinking-collapse",
       author: "erickcharles",
       version: "2.8.0",
     };
@@ -377,7 +377,7 @@ describe("usePluginManager", () => {
     hoisted.fetchMarketPluginsMock.mockResolvedValue({
       plugins: [
         {
-          id: "@erickcharles/qwenpaw-thinking-collapse",
+          id: "@erickcharles/AIArb-thinking-collapse",
           display_name: "Thinking Collapse",
           developer: "erickcharles",
           owner: "erickcharles",
@@ -403,16 +403,16 @@ describe("usePluginManager", () => {
     // matching never fires and "Update All" skipped third-party plugins.
     const plugin = {
       ...makePlugin(),
-      id: "qwenpaw-plugin-tool-wait_agent_task",
+      id: "AIArb-plugin-tool-wait_agent_task",
       author: "onesixth",
       version: "1.1.0",
-      market_id: "@onesix/qwenpaw-plugin-tool-wait_agent_task",
+      market_id: "@onesix/AIArb-plugin-tool-wait_agent_task",
     };
     hoisted.pluginsData = [plugin];
     hoisted.fetchMarketPluginsMock.mockResolvedValue({
       plugins: [
         {
-          id: "@onesix/qwenpaw-plugin-tool-wait_agent_task",
+          id: "@onesix/AIArb-plugin-tool-wait_agent_task",
           display_name: "Wait Agent Task",
           developer: "ONESIX",
           owner: "onesix",

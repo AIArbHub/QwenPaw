@@ -2594,7 +2594,7 @@ describe("useSkillPool — computed properties", () => {
     act(() => result.current.closeImportBuiltin());
 
     expect(result.current.hasBuiltinVersionUpdates).toBe(true);
-    localStorage.removeItem("qwenpaw.skill-pool.builtin-notice.ack");
+    localStorage.removeItem("AIArb.skill-pool.builtin-notice.ack");
   });
 
   it("clears the version reminder even when old removed skills remain", async () => {

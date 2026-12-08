@@ -27,7 +27,7 @@ function pendingInput(
   visit: string,
   value?: Pending | null,
 ): Pending | undefined {
-  const key = `qwenpaw-steer:${visit}`;
+  const key = `AIArb-steer:${visit}`;
   if (value === null) {
     sessionStorage.removeItem(key);
     return;

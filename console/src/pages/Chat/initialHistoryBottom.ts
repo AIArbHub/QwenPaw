@@ -4,7 +4,7 @@ export function followInitialHistoryPosition(
   position: () => void,
 ): () => void {
   const surface =
-    scroll.closest<HTMLElement>(".qwenpaw-chat-anywhere-layout-right") ??
+    scroll.closest<HTMLElement>(".AIArb-chat-anywhere-layout-right") ??
     scroll;
   let active = true;
   const align = () => {

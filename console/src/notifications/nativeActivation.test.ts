@@ -23,7 +23,7 @@ describe("native notification activation", () => {
     const open = vi.fn();
     const dispose = await subscribeNativeActivation(
       "approval",
-      "qwenpaw:open-approval",
+      "AIArb:open-approval",
       open,
     );
     await vi.waitFor(() => expect(open).toHaveBeenCalledWith(target));
@@ -41,7 +41,7 @@ describe("native notification activation", () => {
     const open = vi.fn();
     const dispose = await subscribeNativeActivation(
       "event",
-      "qwenpaw:open-notification",
+      "AIArb:open-notification",
       open,
     );
     const callback = mocks.listen.mock.calls[0][1] as () => void;
@@ -65,7 +65,7 @@ describe("native notification activation", () => {
     );
     const dispose = await subscribeNativeActivation(
       "approval",
-      "qwenpaw:open-approval",
+      "AIArb:open-approval",
       open,
     );
     dispose();

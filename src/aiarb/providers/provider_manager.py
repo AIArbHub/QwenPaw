@@ -13,7 +13,7 @@ from typing import Any, Callable, Dict, List, get_args
 
 from agentscope.model import ChatModelBase
 
-from qwenpaw.exceptions import ModelNotFoundException
+from aiarb.exceptions import ModelNotFoundException
 
 from ..config.config import ModelSlotConfig, ModelType
 from ..constant import EnvVarLoader, SECRET_DIR

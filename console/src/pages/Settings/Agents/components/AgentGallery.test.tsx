@@ -18,7 +18,7 @@ describe("AgentGallery", () => {
             description: "Description",
             workspace_dir: "/workspace",
             enabled: true,
-            backend: "qwenpaw",
+            backend: "AIArb",
             startup_status: "running",
           } as AgentSummary,
         ]}
@@ -56,7 +56,7 @@ describe("AgentGallery", () => {
     renderWithProviders(
       <AgentGallery
         agents={[
-          { id: "native", name: "Native", backend: "qwenpaw", pinned: false },
+          { id: "native", name: "Native", backend: "AIArb", pinned: false },
           { id: "external", name: "External", backend: "codex", pinned: true },
         ].map(
           (agent) =>
@@ -77,7 +77,7 @@ describe("AgentGallery", () => {
         onReorder={vi.fn()}
       />,
     );
-    expect(screen.getByText("QwenPaw")).toBeVisible();
+    expect(screen.getByText("AIArb")).toBeVisible();
     expect(screen.getAllByText("codex").length).toBeGreaterThan(0);
     fireEvent.click(screen.getByRole("button", { name: "agent.pinAgent" }));
     expect(onPin).toHaveBeenLastCalledWith("native", false);
@@ -94,7 +94,7 @@ describe("AgentGallery", () => {
       description: "",
       workspace_dir: "/sample",
       enabled: true,
-      backend: "qwenpaw",
+      backend: "AIArb",
     } as AgentSummary;
     const props = {
       agents: [agent],
@@ -135,7 +135,7 @@ describe("AgentGallery", () => {
           ...agent,
           description: "",
           workspace_dir: "",
-          backend: "qwenpaw",
+          backend: "AIArb",
         }) as AgentSummary,
     );
 

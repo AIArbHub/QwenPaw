@@ -403,7 +403,7 @@ describe("AppMarket", () => {
   it("matches official apps when the local author differs from the market owner", async () => {
     hoisted.fetchMarketPlugins.mockResolvedValue({
       plugins: [
-        makeEntry("@agentscope/qwenpaw-creator", {
+        makeEntry("@agentscope/AIArb-creator", {
           owner: "agentscope",
           developer: "ScopeMaster",
           version: "1.2.0",
@@ -415,11 +415,11 @@ describe("AppMarket", () => {
     render(
       <AppMarket
         channel="official"
-        installedAppVersions={new Map([["qwenpaw-creator", "1.2.0"]])}
+        installedAppVersions={new Map([["AIArb-creator", "1.2.0"]])}
         installedApps={[
           {
-            id: "qwenpaw-creator",
-            author: "QwenPaw Creator Team",
+            id: "AIArb-creator",
+            author: "AIArb Creator Team",
             version: "1.2.0",
           },
         ]}
@@ -450,7 +450,7 @@ describe("AppMarket", () => {
       <AppMarket
         installedAppVersions={new Map([["agent-kanban", "0.1.1"]])}
         installedApps={[
-          { id: "agent-kanban", author: "QwenPaw Team", version: "0.1.1" },
+          { id: "agent-kanban", author: "AIArb Team", version: "0.1.1" },
         ]}
         onInstalled={vi.fn()}
       />,
@@ -466,7 +466,7 @@ describe("AppMarket", () => {
   it("offers an update for an official app when versions differ", async () => {
     hoisted.fetchMarketPlugins.mockResolvedValue({
       plugins: [
-        makeEntry("@agentscope/qwenpaw-creator", {
+        makeEntry("@agentscope/AIArb-creator", {
           owner: "agentscope",
           developer: "ScopeMaster",
           version: "1.3.0",
@@ -478,11 +478,11 @@ describe("AppMarket", () => {
     render(
       <AppMarket
         channel="official"
-        installedAppVersions={new Map([["qwenpaw-creator", "1.2.0"]])}
+        installedAppVersions={new Map([["AIArb-creator", "1.2.0"]])}
         installedApps={[
           {
-            id: "qwenpaw-creator",
-            author: "QwenPaw Creator Team",
+            id: "AIArb-creator",
+            author: "AIArb Creator Team",
             version: "1.2.0",
           },
         ]}

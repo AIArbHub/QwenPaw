@@ -31,7 +31,7 @@ from pydantic import (
     model_validator,
 )
 import shortuuid
-from qwenpaw.exceptions import (
+from aiarb.exceptions import (
     AgentConfigConflictError,
     ConfigurationException,
 )

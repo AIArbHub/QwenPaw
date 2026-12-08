@@ -5,7 +5,7 @@ import {
   setSidebarCollapsedPreference,
 } from "./sidebarCollapsedPreference";
 
-const STORAGE_KEY = "qwenpaw_sidebar_collapsed";
+const STORAGE_KEY = "AIArb_sidebar_collapsed";
 
 describe("sidebarCollapsedPreference", () => {
   beforeEach(() => {

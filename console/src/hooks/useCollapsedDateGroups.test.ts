@@ -8,7 +8,7 @@
  * those are exactly the paths where a silent regression is invisible to a
  * user until the next reload.
  *
- * Persisted key: `qwenpaw_collapsed_date_groups_v1` (STORAGE_KEY at :3).
+ * Persisted key: `AIArb_collapsed_date_groups_v1` (STORAGE_KEY at :3).
  * Harness follows the sibling precedent
  * `src/hooks/useCollapsedChatGroups.test.ts:1-6` verbatim in shape
  * (renderHook + act + localStorage.clear), no mocks needed.
@@ -17,7 +17,7 @@ import { act, renderHook } from "@testing-library/react";
 import { beforeEach, describe, expect, it } from "vitest";
 import { useCollapsedDateGroups } from "./useCollapsedDateGroups";
 
-const STORAGE_KEY = "qwenpaw_collapsed_date_groups_v1";
+const STORAGE_KEY = "AIArb_collapsed_date_groups_v1";
 
 /** Read the persisted payload back and hand over the raw string too. */
 function readStored(): { raw: string | null; parsed: unknown } {

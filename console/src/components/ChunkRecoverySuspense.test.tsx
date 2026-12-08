@@ -5,7 +5,7 @@ import { getFrontendBuildId } from "../utils/chunkRecovery";
 import { ChunkRecoverySuspense } from "./ChunkRecoverySuspense";
 
 describe("committed page recovery", () => {
-  const reloadKey = "qwenpaw:chunk-reload-build";
+  const reloadKey = "AIArb:chunk-reload-build";
   let guard: string;
 
   beforeEach(() => {

@@ -527,12 +527,12 @@ describe("InboxPage", () => {
   });
 
   it("selects community in an already open Inbox when an OS notification is clicked", async () => {
-    localStorage.setItem("qwenpaw.inbox.activeTab", "approvals");
+    localStorage.setItem("AIArb.inbox.activeTab", "approvals");
     makeInboxData([]);
     renderWithProviders(<InboxPage />);
     act(() =>
       window.dispatchEvent(
-        new CustomEvent("qwenpaw:inbox-open", {
+        new CustomEvent("AIArb:inbox-open", {
           detail: { tab: "messages", sourceType: "community" },
         }),
       ),
@@ -632,7 +632,7 @@ describe("InboxPage", () => {
   });
 
   it("persists the active tab to localStorage and restores it", async () => {
-    localStorage.setItem("qwenpaw.inbox.activeTab", "approvals");
+    localStorage.setItem("AIArb.inbox.activeTab", "approvals");
     makeInboxData([]);
     mocks.approvals = [{ request_id: "r1" }];
     renderWithProviders(<InboxPage />);
@@ -645,7 +645,7 @@ describe("InboxPage", () => {
   });
 
   it("opens approvals from the notification link over the stored tab", () => {
-    localStorage.setItem("qwenpaw.inbox.activeTab", "messages");
+    localStorage.setItem("AIArb.inbox.activeTab", "messages");
     makeInboxData([]);
     mocks.approvals = [{ request_id: "r1" }];
 
@@ -693,7 +693,7 @@ describe("InboxPage", () => {
     });
     fireEvent.click(screen.getByTestId("inbox-tab-approvals"));
     await waitFor(() => {
-      expect(localStorage.getItem("qwenpaw.inbox.activeTab")).toBe("approvals");
+      expect(localStorage.getItem("AIArb.inbox.activeTab")).toBe("approvals");
     });
   });
 

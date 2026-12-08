@@ -79,8 +79,8 @@ describe("ChatSessionInitializer", () => {
     });
 
     act(() => {
-      window.dispatchEvent(new CustomEvent("qwenpaw:sidebar-new-chat"));
-      window.dispatchEvent(new CustomEvent("qwenpaw:sidebar-new-chat"));
+      window.dispatchEvent(new CustomEvent("AIArb:sidebar-new-chat"));
+      window.dispatchEvent(new CustomEvent("AIArb:sidebar-new-chat"));
     });
 
     expect(mockCreateSession).not.toHaveBeenCalled();

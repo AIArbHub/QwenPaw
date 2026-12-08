@@ -4,7 +4,7 @@
  * (barrel import) rendered at `:606`, with `open={!!modelsModalProvider}` and
  * `onProviderUpdated={(p) => setModelsModalProvider(p)}`.
  *
- * The whole component is one decision - `provider.id === "qwenpaw-local"` - so
+ * The whole component is one decision - `provider.id === "AIArb-local"` - so
  * the value here is in pinning BOTH branches plus what each branch receives.
  * Two things are worth locking down, and neither is visible from a
  * render-only test of either child:
@@ -13,8 +13,8 @@
  *      else (including other local-flavoured providers) goes to
  *      RemoteModelManageModal. Routing by `id` string rather than by the
  *      `is_local` boolean is deliberate: `index.tsx:152` treats BOTH
- *      `qwenpaw-local` and `copaw-local` as "embedded", while this router only
- *      special-cases `qwenpaw-local`. So a provider with `is_local: true` that
+ *      `AIArb-local` and `copaw-local` as "embedded", while this router only
+ *      special-cases `AIArb-local`. So a provider with `is_local: true` that
  *      is not the embedded one must still land in the remote modal - asserted
  *      explicitly below, because that is the case a refactor to
  *      `if (provider.is_local)` would silently flip.
@@ -115,20 +115,20 @@ function renderRouter(
 }
 
 describe("ModelManageModal - routing to the embedded local modal", () => {
-  it("renders LocalModelManageModal for the qwenpaw-local provider", () => {
-    const { container } = renderRouter(makeProvider("qwenpaw-local"));
+  it("renders LocalModelManageModal for the AIArb-local provider", () => {
+    const { container } = renderRouter(makeProvider("AIArb-local"));
     expect(container.querySelector(LOCAL_STUB)).toBeTruthy();
     expect(container.querySelector(REMOTE_STUB)).toBeNull();
   });
 
   it("never mounts the remote modal on the local branch", () => {
-    renderRouter(makeProvider("qwenpaw-local"));
+    renderRouter(makeProvider("AIArb-local"));
     expect(remoteCalls.list.length).toBe(0);
     expect(localCalls.list.length).toBe(1);
   });
 
   it("forwards provider, open, onClose and onSaved to the local modal", () => {
-    const provider = makeProvider("qwenpaw-local");
+    const provider = makeProvider("AIArb-local");
     const onClose = vi.fn();
     const onSaved = vi.fn();
     renderRouter(provider, { open: true, onClose, onSaved });
@@ -141,13 +141,13 @@ describe("ModelManageModal - routing to the embedded local modal", () => {
   });
 
   it("passes the open flag through as false when the caller closes it", () => {
-    renderRouter(makeProvider("qwenpaw-local"), { open: false });
+    renderRouter(makeProvider("AIArb-local"), { open: false });
     const props = localCalls.list[0] as Record<string, unknown>;
     expect(props.open).toBe(false);
   });
 
   it("does NOT forward onProviderUpdated, which the local modal has no prop for", () => {
-    renderRouter(makeProvider("qwenpaw-local"));
+    renderRouter(makeProvider("AIArb-local"));
     const props = localCalls.list[0] as Record<string, unknown>;
     // LocalModelManageModalProps declares no such field; wiring it would be
     // dead code that hides a future refactor mistake.
@@ -174,7 +174,7 @@ describe("ModelManageModal - routing to the remote modal", () => {
     expect(localCalls.list.length).toBe(0);
   });
 
-  it("routes copaw-local to the REMOTE modal, because only qwenpaw-local is special-cased", () => {
+  it("routes copaw-local to the REMOTE modal, because only AIArb-local is special-cased", () => {
     // `index.tsx:152` counts copaw-local as embedded for list grouping, but
     // this router's condition is a literal id check. Pinning that keeps a
     // well-meaning "make it consistent" refactor from silently changing which
@@ -243,7 +243,7 @@ describe("ModelManageModal - switching providers re-routes", () => {
     );
     expect(container.querySelector(REMOTE_STUB)).toBeTruthy();
 
-    const local = makeProvider("qwenpaw-local");
+    const local = makeProvider("AIArb-local");
     rerender(
       <ModelManageModal
         provider={local}

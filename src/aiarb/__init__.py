@@ -1,7 +1,19 @@
 # -*- coding: utf-8 -*-
 import logging
 import os
+import sys
 import time
+
+# ---- qwenpaw → aiarb compatibility shim ---------------------------------
+# Some modules and installed plugins may still use ``from aiarb.xxx
+# import ...``.  We alias ``qwenpaw`` to the current ``aiarb`` package
+# so those imports resolve here instead of an old site-packages install.
+# All canonical code under src/aiarb/ has been migrated to relative or
+# ``aiarb.``-prefixed imports; this alias is kept as a safety net.
+import pathlib as _pathlib  # noqa: F401
+
+sys.modules.setdefault("qwenpaw", sys.modules[__name__])
+# ---- end compatibility shim --------------------------------------------
 
 # Acquire environment custody before compatibility shims or third-party imports.
 # The lazy plugins package and this module are stdlib-only and PYZ compatible.

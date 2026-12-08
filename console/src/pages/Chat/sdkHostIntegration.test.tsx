@@ -66,7 +66,7 @@ const {
   mockOwnershipState,
   mockCopyText,
   mockBeginLoopModeSubmission,
-  mockRequiresQwenPawModel,
+  mockRequiresAIArbModel,
   mockSdkInput,
   mockResolveChat,
   mockUnknownRoutes,
@@ -94,7 +94,7 @@ const {
   mockOwnershipState: { acquire: true },
   mockCopyText: vi.fn().mockResolvedValue(undefined),
   mockBeginLoopModeSubmission: vi.fn((text: string) => text),
-  mockRequiresQwenPawModel: vi.fn(() => true),
+  mockRequiresAIArbModel: vi.fn(() => true),
   mockSdkInput: { loading: false, setSessionLoading: vi.fn() },
   mockResolveChat: vi.fn(),
   mockUnknownRoutes: new Set<string>(),
@@ -283,7 +283,7 @@ vi.mock("@/stores/agentStore", () => {
   const makeState = () => ({
     selectedAgent: mockSelectedAgent(),
     setSelectedAgent: mockSetSelectedAgent,
-    agents: [{ id: "default", name: "Default", backend: "qwenpaw" }],
+    agents: [{ id: "default", name: "Default", backend: "AIArb" }],
     setLastChatId,
     getLastChatId,
     removeLastChatId,
@@ -534,7 +534,7 @@ vi.mock("@/stores/messageQueueStore", async (importOriginal) => ({
 }));
 
 vi.mock("@/utils/agentBackend", () => ({
-  requiresQwenPawModel: mockRequiresQwenPawModel,
+  requiresAIArbModel: mockRequiresAIArbModel,
   supportsAgentAttachments: vi.fn(() => true),
   useBackendCapabilities: vi.fn(() => undefined),
 }));
@@ -752,8 +752,8 @@ describe("ChatPage coverage", () => {
     mockCopyText.mockClear();
     mockBeginLoopModeSubmission.mockReset();
     mockBeginLoopModeSubmission.mockImplementation((text: string) => text);
-    mockRequiresQwenPawModel.mockReset();
-    mockRequiresQwenPawModel.mockReturnValue(true);
+    mockRequiresAIArbModel.mockReset();
+    mockRequiresAIArbModel.mockReturnValue(true);
     mockListProviders.mockResolvedValue([
       {
         id: "openai",
@@ -824,7 +824,7 @@ describe("ChatPage coverage", () => {
     const surface = await screen.findByTestId("chat-ui");
     const scroller = document.createElement("div");
     scroller.className =
-      "qwenpaw-chat-anywhere-message-list-bubble-scroll bubble-list-order-desc";
+      "AIArb-chat-anywhere-message-list-bubble-scroll bubble-list-order-desc";
     scroller.scrollTop = -400;
     surface.append(scroller);
     const anchor = document.createElement("div");
@@ -1335,7 +1335,7 @@ describe("ChatPage coverage", () => {
           object: "response",
           status: "completed",
           metadata: {
-            qwenpaw_model_fallbacks: [
+            AIArb_model_fallbacks: [
               {
                 type: "model_fallback",
                 from_provider_id: "openai",
@@ -1365,7 +1365,7 @@ describe("ChatPage coverage", () => {
           object: "response",
           status: "completed",
           metadata: {
-            qwenpaw_media_omitted: {
+            AIArb_media_omitted: {
               count: 2,
               reason: "provider media limit",
             },
@@ -2433,14 +2433,14 @@ describe("ChatPage coverage", () => {
     expect(mockQueueEnqueue).not.toHaveBeenCalled();
   });
 
-  it("leaves the query unchanged for a non-QwenPaw backend", async () => {
+  it("leaves the query unchanged for a non-AIArb backend", async () => {
     const { holdOwnershipLock } = await import("@/stores/messageQueueStore");
     let acquireOwnership: (() => void) | undefined;
     vi.mocked(holdOwnershipLock).mockImplementationOnce((_key, onAcquired) => {
       acquireOwnership = onAcquired;
       return Promise.resolve();
     });
-    mockRequiresQwenPawModel.mockReturnValue(false);
+    mockRequiresAIArbModel.mockReturnValue(false);
     mockBeginLoopModeSubmission.mockImplementation(
       (text: string) => `/goal ${text}`,
     );
@@ -3095,8 +3095,8 @@ describe("ChatPage coverage", () => {
     });
   });
 
-  // ── qwenpaw:open-file-preview event ────────────────────────────────────
-  it("handles qwenpaw:open-file-preview custom event", async () => {
+  // ── AIArb:open-file-preview event ────────────────────────────────────
+  it("handles AIArb:open-file-preview custom event", async () => {
     renderWithProviders(<ChatPage />, {
       initialEntries: ["/chat/test-session"],
     });
@@ -3105,7 +3105,7 @@ describe("ChatPage coverage", () => {
     // Dispatch the file preview event
     act(() => {
       window.dispatchEvent(
-        new CustomEvent("qwenpaw:open-file-preview", {
+        new CustomEvent("AIArb:open-file-preview", {
           detail: {
             target: { source: "workspace", path: "/test/file.txt" },
             trigger: null,
@@ -3619,7 +3619,7 @@ describe("ChatPage coverage", () => {
 
   it("does not restore a legacy per-agent draft into a new chat", async () => {
     localStorage.clear();
-    const legacy = "qwenpaw_chat_input_draft_default";
+    const legacy = "AIArb_chat_input_draft_default";
     localStorage.setItem(
       legacy,
       JSON.stringify({
@@ -3654,7 +3654,7 @@ describe("ChatPage coverage", () => {
     const pending = getDraftStorageKey("default");
     expect(localStorage.getItem(pending)).toContain("follow up");
 
-    const legacy = "qwenpaw_chat_input_draft_default";
+    const legacy = "AIArb_chat_input_draft_default";
     if (legacy !== pending) {
       localStorage.setItem(
         legacy,

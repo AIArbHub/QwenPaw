@@ -33,7 +33,7 @@ export function TurnForkAction({
   const [available, setAvailable] = useState<string>();
   const status = (data as { status?: string }).status;
   const history =
-    Boolean(data.metadata?.qwenpaw_history) &&
+    Boolean(data.metadata?.AIArb_history) &&
     data.metadata?.fork_capability_status !== "in_progress";
   const key = `${agentId}:${chatId}:${turnId}:${status}`;
   useEffect(() => {

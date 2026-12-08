@@ -10,7 +10,7 @@ import os
 from collections.abc import AsyncIterator
 from typing import Any, Awaitable, Callable
 
-from qwenpaw.plugins import SDKError
+from aiarb.plugins import SDKError
 
 from .io_helpers import finish, run_io, stop_process
 from .discovery import (

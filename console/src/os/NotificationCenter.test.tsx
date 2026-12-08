@@ -53,7 +53,7 @@ import { useOsNotify, type OsNotifyItem } from "./osNotifyStore";
 import { useOsWindows } from "./osWindowStore";
 import { useOsRoute } from "./osRouteStore";
 
-const INBOX_TAB_KEY = "qwenpaw.inbox.activeTab";
+const INBOX_TAB_KEY = "AIArb.inbox.activeTab";
 
 function makeItem(overrides: Partial<OsNotifyItem> = {}): OsNotifyItem {
   return {

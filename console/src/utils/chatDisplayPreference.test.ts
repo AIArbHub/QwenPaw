@@ -12,10 +12,10 @@ import {
 
 describe("chatDisplayPreference", () => {
   beforeEach(() => {
-    localStorage.removeItem("qwenpaw_tool_calls_default_expanded");
-    localStorage.removeItem("qwenpaw_tool_display_mode");
-    localStorage.removeItem("qwenpaw_assistant_message_display_mode");
-    localStorage.removeItem("qwenpaw_show_thinking");
+    localStorage.removeItem("AIArb_tool_calls_default_expanded");
+    localStorage.removeItem("AIArb_tool_display_mode");
+    localStorage.removeItem("AIArb_assistant_message_display_mode");
+    localStorage.removeItem("AIArb_show_thinking");
     vi.restoreAllMocks();
   });
 
@@ -28,11 +28,11 @@ describe("chatDisplayPreference", () => {
   it("persists hidden thinking and clears the preference when shown", () => {
     setShowThinkingPreference(false);
     expect(getShowThinkingPreference()).toBe(false);
-    expect(localStorage.getItem("qwenpaw_show_thinking")).toBe("false");
+    expect(localStorage.getItem("AIArb_show_thinking")).toBe("false");
 
     setShowThinkingPreference(true);
     expect(getShowThinkingPreference()).toBe(true);
-    expect(localStorage.getItem("qwenpaw_show_thinking")).toBeNull();
+    expect(localStorage.getItem("AIArb_show_thinking")).toBeNull();
   });
 
   it("notifies subscribers when a display preference changes", () => {
@@ -51,16 +51,16 @@ describe("chatDisplayPreference", () => {
 
     setToolDisplayPreference("current");
     expect(getToolDisplayPreference()).toBe("current");
-    expect(localStorage.getItem("qwenpaw_tool_display_mode")).toBeNull();
+    expect(localStorage.getItem("AIArb_tool_display_mode")).toBeNull();
   });
 
   it("clears the superseded tool expansion preference", () => {
-    localStorage.setItem("qwenpaw_tool_calls_default_expanded", "true");
+    localStorage.setItem("AIArb_tool_calls_default_expanded", "true");
 
     setToolDisplayPreference("raw-input-output");
 
     expect(
-      localStorage.getItem("qwenpaw_tool_calls_default_expanded"),
+      localStorage.getItem("AIArb_tool_calls_default_expanded"),
     ).toBeNull();
   });
 
@@ -78,12 +78,12 @@ describe("chatDisplayPreference", () => {
 
     expect(getAssistantMessageDisplayPreference()).toBe("result-collapsed");
     expect(
-      localStorage.getItem("qwenpaw_assistant_message_display_mode"),
+      localStorage.getItem("AIArb_assistant_message_display_mode"),
     ).toBeNull();
   });
 
   it("ignores an invalid stored assistant display mode", () => {
-    localStorage.setItem("qwenpaw_assistant_message_display_mode", "invalid");
+    localStorage.setItem("AIArb_assistant_message_display_mode", "invalid");
 
     expect(getAssistantMessageDisplayPreference()).toBe("result-collapsed");
   });

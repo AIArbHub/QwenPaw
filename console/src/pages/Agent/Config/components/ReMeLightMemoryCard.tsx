@@ -266,7 +266,7 @@ export function ReMeLightMemoryCard() {
                 </a>
                 <i />
                 <a
-                  href="https://qwenpaw.agentscope.io/docs/memory"
+                  href="https://AIArb.agentscope.io/docs/memory"
                   target="_blank"
                   rel="noreferrer"
                 >
@@ -462,7 +462,7 @@ export function ReMeLightMemoryCard() {
               </button>
               <div className={styles.memorySourceActions}>
                 <a
-                  href="https://qwenpaw.agentscope.io/docs/memory"
+                  href="https://AIArb.agentscope.io/docs/memory"
                   target="_blank"
                   rel="noreferrer"
                 >
@@ -605,7 +605,7 @@ export function ReMeLightMemoryCard() {
               </button>
               <div className={styles.memorySourceActions}>
                 <a
-                  href="https://qwenpaw.agentscope.io/docs/memory"
+                  href="https://AIArb.agentscope.io/docs/memory"
                   target="_blank"
                   rel="noreferrer"
                 >

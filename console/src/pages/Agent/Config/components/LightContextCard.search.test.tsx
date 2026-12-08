@@ -36,7 +36,7 @@ describe("context settings search", () => {
     vi.spyOn(HTMLElement.prototype, "getClientRects").mockImplementation(
       function (this: HTMLElement) {
         return (this.closest(
-          ".ant-collapse-content-hidden,.qwenpaw-collapse-content-hidden,[hidden]",
+          ".ant-collapse-content-hidden,.AIArb-collapse-content-hidden,[hidden]",
         )
           ? []
           : [{}]) as unknown as DOMRectList;
@@ -72,7 +72,7 @@ describe("context settings search", () => {
     const { container } = render(<Fixture />);
     await waitFor(() =>
       expect(
-        screen.getByText(key).closest(".ant-form-item,.qwenpaw-form-item"),
+        screen.getByText(key).closest(".ant-form-item,.AIArb-form-item"),
       ).toHaveAttribute("data-search-highlight", "true"),
     );
     const headers = {
@@ -83,7 +83,7 @@ describe("context settings search", () => {
     for (const [id, label] of Object.entries(headers)) {
       const disclosure = screen
         .getByText(label)
-        .closest(".ant-collapse-item,.qwenpaw-collapse-item");
+        .closest(".ant-collapse-item,.AIArb-collapse-item");
       expect(
         disclosure?.querySelector(':scope > [role="button"]'),
       ).toHaveAttribute("aria-expanded", String(id === section));

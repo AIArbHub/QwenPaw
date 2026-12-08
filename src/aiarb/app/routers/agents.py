@@ -16,7 +16,7 @@ from fastapi import APIRouter, Body, HTTPException, Query, Request
 from fastapi import Path as PathParam
 from pydantic import BaseModel, Field, field_validator, model_validator
 
-from qwenpaw.exceptions import (
+from aiarb.exceptions import (
     AppBaseException,
 )
 
@@ -104,7 +104,7 @@ async def list_backends(request: Request) -> dict:
 @router.get("/memory/backends")
 async def list_memory_backends() -> list[dict[str, Any]]:
     """Describe memory backends registered by core and preloaded plugins."""
-    from qwenpaw.memory import memory_registry
+    from aiarb.memory import memory_registry
 
     return memory_registry.describe()
 

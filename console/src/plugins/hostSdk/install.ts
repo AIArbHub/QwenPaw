@@ -1,6 +1,6 @@
 /**
- * hostSdk/install.ts — attach `window.QwenPaw.chat`, `window.QwenPaw.host.*`
- * (hooks + fetch), and `window.QwenPaw.audit` to the global namespace.
+ * hostSdk/install.ts — attach `window.AIArb.chat`, `window.AIArb.host.*`
+ * (hooks + fetch), and `window.AIArb.audit` to the global namespace.
  *
  * Call AFTER `installHostExternals()` from main.tsx.
  *
@@ -49,7 +49,7 @@ import { submitChat } from "./chatSubmit";
 import { composer } from "./composer";
 import { selectAgent } from "./selectAgent";
 import { openExternalLink } from "../../utils/openExternalLink";
-import type { ChatCodeBlockProps, ChatSubmitInput } from "../types/qwenpaw";
+import type { ChatCodeBlockProps, ChatSubmitInput } from "../types/AIArb";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Plugin-facing API surface
@@ -93,7 +93,7 @@ function validateThemeTokens(
   for (const [key, value] of Object.entries(tokens)) {
     if (!THEME_TOKEN_KEYS.has(key)) {
       throw new Error(
-        `[QwenPaw] chat.theme.overrideTokens: unknown token "${key}" from plugin "${pluginId}". ` +
+        `[AIArb] chat.theme.overrideTokens: unknown token "${key}" from plugin "${pluginId}". ` +
           `Allowed tokens: ${Array.from(THEME_TOKEN_KEYS).join(", ")}.`,
       );
     }
@@ -106,7 +106,7 @@ function validateThemeTokens(
       dark === ""
     ) {
       throw new Error(
-        `[QwenPaw] chat.theme.overrideTokens: token "${key}" from plugin "${pluginId}" ` +
+        `[AIArb] chat.theme.overrideTokens: token "${key}" from plugin "${pluginId}" ` +
           `must provide both "light" and "dark" values.`,
       );
     }
@@ -125,7 +125,7 @@ interface ResponsePartial {
   nick?: ChatScalarValues["welcome.nick"];
 }
 
-export interface QwenPawChatNamespace {
+export interface AIArbChatNamespace {
   composer: typeof composer;
   codeBlock(
     pluginId: string,
@@ -232,7 +232,7 @@ export interface QwenPawChatNamespace {
   disposeAll(pluginId: string): void;
 }
 
-export interface QwenPawAuditNamespace {
+export interface AIArbAuditNamespace {
   overrides(): OverrideRecord[];
 }
 
@@ -283,7 +283,7 @@ function normalizeWelcomeRender(value: WelcomeRenderValue): WelcomeRenderFn {
 // Build the namespace
 // ─────────────────────────────────────────────────────────────────────────────
 
-function makeChatNamespace(): QwenPawChatNamespace {
+function makeChatNamespace(): AIArbChatNamespace {
   let anonSeq = 0;
   const anonId = (kind: string) => {
     anonSeq += 1;
@@ -447,7 +447,7 @@ function makeChatNamespace(): QwenPawChatNamespace {
 export function installHostSdk(): void {
   if (typeof window === "undefined") return;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const ns = (window.QwenPaw as any) ?? ((window as any).QwenPaw = {});
+  const ns = (window.AIArb as any) ?? ((window as any).AIArb = {});
   ns.harnesses = harnessNamespace;
 
   if (!ns.chat) {
@@ -455,13 +455,13 @@ export function installHostSdk(): void {
   }
 
   if (!ns.audit) {
-    const auditNamespace: QwenPawAuditNamespace = {
+    const auditNamespace: AIArbAuditNamespace = {
       overrides: () => auditStore.overrides(),
     };
     ns.audit = auditNamespace;
   }
 
-  // Extend window.QwenPaw.host with hooks + fetch.
+  // Extend window.AIArb.host with hooks + fetch.
   // hostExternals.ts attaches host first; we add new fields without
   // overwriting React / antd / antdIcons / getApiUrl / getApiToken.
   const host = ns.host ?? (ns.host = {});

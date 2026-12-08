@@ -9,7 +9,7 @@ export function requiresAIARBModel(backend: AgentBackend): boolean {
 
 export function supportsPortabilityImport(agent?: AgentSummary): boolean {
   return (
-    agent?.backend === "qwenpaw" &&
+    agent?.backend === "AIArb" &&
     agent.backend_capabilities?.workspace_ui !== false
   );
 }
@@ -30,7 +30,7 @@ export function useBackendCapabilities(
     harnessRegistry.getSnapshot,
     harnessRegistry.getSnapshot,
   );
-  if (!agent || agent.backend === "qwenpaw") return agent?.backend_capabilities;
+  if (!agent || agent.backend === "AIArb") return agent?.backend_capabilities;
   const descriptor = catalog.find((row) => row.id === agent.backend);
   return descriptor?.status === "available"
     ? (descriptor.capabilities as Partial<HarnessCapabilities>)

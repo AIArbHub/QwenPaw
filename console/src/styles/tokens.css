@@ -12,7 +12,7 @@
  *   - Modules consume `var(--app-*)` and MUST NOT re-declare colours inside a
  *     `.dark-mode` block; only structural or third-party-specific exceptions
  *     (Monaco, login backdrop, vendor overrides) stay in modules.
- *   - Historical `--color*`, `--ant-color-*`, and `--qwenpaw-color-*`
+ *   - Historical `--color*`, `--ant-color-*`, and `--AIArb-color-*`
  *     aliases have been removed. Project modules use `--app-*` directly.
  *
  * Values are the palette already in effect (antd default algorithm surfaces

@@ -8,7 +8,7 @@ import json
 import re
 from dataclasses import dataclass, field
 
-from qwenpaw.plugins.harnesses import HarnessRuntimeCapabilities
+from aiarb.plugins.harnesses import HarnessRuntimeCapabilities
 
 _ENV_KEY_PATTERN = re.compile(r"[^A-Za-z0-9_]")
 _CONFIG_KEY_PATTERN = re.compile(r"^[A-Za-z0-9_-]+$")

@@ -11,9 +11,9 @@
  */
 export type SessionGroupMode = "date" | "source" | "none";
 
-const SESSION_GROUP_MODE_STORAGE_KEY = "qwenpaw_session_group_mode";
+const SESSION_GROUP_MODE_STORAGE_KEY = "AIArb_session_group_mode";
 export const SESSION_GROUP_MODE_CHANGE_EVENT =
-  "qwenpaw:session-group-mode-change";
+  "AIArb:session-group-mode-change";
 
 const DEFAULT_SESSION_GROUP_MODE: SessionGroupMode = "source";
 

@@ -1,4 +1,4 @@
-const STORAGE_KEY = "qwenpaw-terminal-groups";
+const STORAGE_KEY = "AIArb-terminal-groups";
 let groups: Record<string, string> | undefined;
 
 function readGroups(): Record<string, string> {

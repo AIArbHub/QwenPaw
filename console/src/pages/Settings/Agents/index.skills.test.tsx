@@ -13,7 +13,7 @@ const mocks = vi.hoisted(() => ({
     description: "Existing description",
     workspace_dir: "/workspace/existing-agent",
     enabled: true,
-    backend: "qwenpaw",
+    backend: "AIArb",
   },
   getAgent: vi.fn(),
   createAgent: vi.fn(),
@@ -58,7 +58,7 @@ vi.mock("./components/AgentBackendFields", () => ({
     <Form.Item name="backend">
       <Radio.Group
         options={[
-          { label: "Native backend", value: "qwenpaw" },
+          { label: "Native backend", value: "AIArb" },
           { label: "External backend", value: "codex" },
         ]}
       />
@@ -118,7 +118,7 @@ describe("agent skill creation workflow", () => {
       expect(mocks.createAgent).toHaveBeenCalledWith(
         expect.objectContaining({
           name: "New Agent",
-          backend: "qwenpaw",
+          backend: "AIArb",
           skill_names: ["custom-skill"],
         }),
       );

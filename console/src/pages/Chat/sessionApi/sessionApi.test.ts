@@ -204,7 +204,7 @@ describe("createSession owner-epoch singleflight", () => {
           {
             ...legacy,
             metadata: {
-              qwenpaw_transcript_position: {
+              AIArb_transcript_position: {
                 turn_id: "legacy:1",
                 turn_seq: 1,
                 ordinal: 0,
@@ -641,7 +641,7 @@ describe("durable transcript pagination", () => {
       msg({
         id: "target-user",
         metadata: {
-          qwenpaw_history_fragment: {
+          AIArb_history_fragment: {
             content_start: contentStart,
             content_end: contentStart + 1,
             content_total: 3,
@@ -715,7 +715,7 @@ describe("durable transcript pagination", () => {
         msg({
           id: "target-user",
           metadata: {
-            qwenpaw_history_fragment: {
+            AIArb_history_fragment: {
               content_start: 0,
               content_end: 1,
               content_total: 1,
@@ -1019,7 +1019,7 @@ describe("durable transcript pagination", () => {
         role: "assistant",
         content: `part ${ordinal}`,
         metadata: {
-          qwenpaw_transcript_position: {
+          AIArb_transcript_position: {
             turn_id: "turn-1",
             turn_seq: 1,
             ordinal,
@@ -1053,12 +1053,12 @@ describe("durable transcript pagination", () => {
           role,
           content: labels.map((text) => ({ type: "text", text })),
           metadata: {
-            qwenpaw_transcript_position: {
+            AIArb_transcript_position: {
               turn_id: "turn-fragment",
               turn_seq: 1,
               ordinal: role === "user" ? 0 : 1,
             },
-            qwenpaw_history_fragment: {
+            AIArb_history_fragment: {
               content_start: start,
               content_end: end,
               content_total: 3,
@@ -1091,12 +1091,12 @@ describe("durable transcript pagination", () => {
         role: "assistant",
         content: [{ type: "text", text }],
         metadata: {
-          qwenpaw_transcript_position: {
+          AIArb_transcript_position: {
             turn_id: "turn-fragment",
             turn_seq: 1,
             ordinal: 1,
           },
-          qwenpaw_history_fragment: {
+          AIArb_history_fragment: {
             content_start: 0,
             content_end: 1,
             content_total: 1,
@@ -1119,7 +1119,7 @@ describe("durable transcript pagination", () => {
       }>;
     };
     expect(data.output?.[0]?.content[0]?.text).toBe("hello world");
-    expect(data.output?.[0]?.metadata?.qwenpaw_history_fragment).toEqual({
+    expect(data.output?.[0]?.metadata?.AIArb_history_fragment).toEqual({
       content_start: 0,
       content_end: 1,
       content_total: 1,
@@ -1143,12 +1143,12 @@ describe("durable transcript pagination", () => {
         role: "assistant",
         content: [],
         metadata: {
-          qwenpaw_transcript_position: {
+          AIArb_transcript_position: {
             turn_id: "turn-fragment",
             turn_seq: 1,
             ordinal: 1,
           },
-          qwenpaw_history_fragment: {
+          AIArb_history_fragment: {
             content_start: 0,
             content_end: 1,
             content_total: 1,
@@ -1167,14 +1167,14 @@ describe("durable transcript pagination", () => {
     const partialData = partial[0].cards?.[0]?.data as {
       output?: Array<{
         metadata?: {
-          qwenpaw_history_fragment?: {
+          AIArb_history_fragment?: {
             serialized_fragments?: string[];
           };
         };
       }>;
     };
     expect(
-      partialData.output?.[0]?.metadata?.qwenpaw_history_fragment
+      partialData.output?.[0]?.metadata?.AIArb_history_fragment
         ?.serialized_fragments,
     ).toEqual([block.slice(firstSplit, secondSplit), block.slice(secondSplit)]);
 
@@ -1187,7 +1187,7 @@ describe("durable transcript pagination", () => {
       }>;
     };
     expect(data.output?.[0]?.content).toEqual([JSON.parse(block)]);
-    expect(data.output?.[0]?.metadata?.qwenpaw_history_fragment).toEqual({
+    expect(data.output?.[0]?.metadata?.AIArb_history_fragment).toEqual({
       content_start: 0,
       content_end: 1,
       content_total: 1,
@@ -1200,12 +1200,12 @@ describe("durable transcript pagination", () => {
         msg({
           id: "active-user",
           metadata: {
-            qwenpaw_transcript_position: {
+            AIArb_transcript_position: {
               turn_id: "active-turn",
               turn_seq: 1,
               ordinal: 0,
             },
-            qwenpaw_turn_state: { status: "running" },
+            AIArb_turn_state: { status: "running" },
           },
         }),
       ],
@@ -1225,7 +1225,7 @@ describe("durable transcript pagination", () => {
         msg({
           metadata: {
             timestamp: "2026-10-26T04:40:18+00:00",
-            qwenpaw_turn_state: {
+            AIArb_turn_state: {
               status,
               finished_at: "2026-10-26T04:40:31+00:00",
             },
@@ -1236,7 +1236,7 @@ describe("durable transcript pagination", () => {
         ?.data;
       expect(first).toMatchObject({
         output: [],
-        metadata: { steer_scope: "empty-scope", qwenpaw_history: true },
+        metadata: { steer_scope: "empty-scope", AIArb_history: true },
       });
       const now = vi.spyOn(Date, "now").mockReturnValue(2000000000000);
       try {
@@ -1267,8 +1267,8 @@ describe("durable transcript pagination", () => {
         msg({
           id: "terminal-user",
           metadata: {
-            qwenpaw_transcript_position: transcriptPosition(0),
-            qwenpaw_turn_state: {
+            AIArb_transcript_position: transcriptPosition(0),
+            AIArb_turn_state: {
               status,
               error: status === "failed" ? { message: "boom" } : null,
             },
@@ -1281,7 +1281,7 @@ describe("durable transcript pagination", () => {
           role: "assistant",
           content: "partial response",
           metadata: {
-            qwenpaw_transcript_position: transcriptPosition(1),
+            AIArb_transcript_position: transcriptPosition(1),
           },
         }),
       ]);
@@ -1440,7 +1440,7 @@ describe("history bubble identity", () => {
         id,
         metadata: {
           original_id: "legacy-user",
-          qwenpaw_transcript_position: {
+          AIArb_transcript_position: {
             turn_id: "legacy:1",
             turn_seq: 1,
             ordinal,
@@ -1732,7 +1732,7 @@ describe("visible session usage ownership", () => {
           role: "assistant",
           content: [{ type: "text", text: "old turn" }],
           metadata: {
-            qwenpaw_turn_usage: {
+            AIArb_turn_usage: {
               context_usage: {
                 estimated_tokens: 500,
                 max_input_length: 100000,
@@ -1774,7 +1774,7 @@ describe("visible session usage ownership", () => {
             role: "assistant",
             content: [{ type: "text", text: "done" }],
             metadata: {
-              qwenpaw_turn_usage: {
+              AIArb_turn_usage: {
                 usage: { total_tokens: tokens },
                 context_usage: {
                   estimated_tokens: tokens,
@@ -1814,7 +1814,7 @@ describe("visible session usage ownership", () => {
           role: "assistant",
           content: [{ type: "text", text: "done" }],
           metadata: {
-            qwenpaw_turn_usage: {
+            AIArb_turn_usage: {
               context_usage: {
                 estimated_tokens: 500,
                 max_input_length: 100000,
@@ -1846,12 +1846,12 @@ it.each(["running", "canceled", "failed", "completed"])(
           id: `steer-${ordinal}`,
           role,
           metadata: {
-            qwenpaw_transcript_position: {
+            AIArb_transcript_position: {
               turn_id: "steered-turn",
               turn_seq: 1,
               ordinal,
             },
-            qwenpaw_turn_state: { status },
+            AIArb_turn_state: { status },
             input_kind: ordinal === 2 ? "steer" : undefined,
             client_message_id: ordinal === 2 ? "c1" : undefined,
             after_user_message_id: ordinal === 3 ? "steer-2" : "steer-0",

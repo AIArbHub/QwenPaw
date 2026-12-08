@@ -299,8 +299,8 @@ describe("useSkills", () => {
       .mockReturnValueOnce(agentARequest.promise)
       .mockReturnValueOnce(agentBRequest.promise);
     agentState.agents = [
-      { id: "agent-1", backend: "qwenpaw" },
-      { id: "agent-2", backend: "qwenpaw" },
+      { id: "agent-1", backend: "AIArb" },
+      { id: "agent-2", backend: "AIArb" },
     ];
 
     const { result, rerender } = renderSkillsHook();
@@ -328,8 +328,8 @@ describe("useSkills", () => {
       .mockReturnValueOnce(agentARequest.promise)
       .mockResolvedValueOnce([makeSkill({ name: "agent-b" })]);
     agentState.agents = [
-      { id: "agent-1", backend: "qwenpaw" },
-      { id: "agent-2", backend: "qwenpaw" },
+      { id: "agent-1", backend: "AIArb" },
+      { id: "agent-2", backend: "AIArb" },
     ];
     const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
 
@@ -354,8 +354,8 @@ describe("useSkills", () => {
       .mockRejectedValueOnce(new Error("agent A failed"))
       .mockReturnValueOnce(agentBRequest.promise);
     agentState.agents = [
-      { id: "agent-1", backend: "qwenpaw" },
-      { id: "agent-2", backend: "qwenpaw" },
+      { id: "agent-1", backend: "AIArb" },
+      { id: "agent-2", backend: "AIArb" },
     ];
     vi.spyOn(console, "error").mockImplementation(() => {});
     const { result, rerender } = renderSkillsHook();
@@ -395,8 +395,8 @@ describe("useSkills", () => {
 
   it("blocks stale agent A mutation callbacks after agent B loads", async () => {
     agentState.agents = [
-      { id: "agent-1", backend: "qwenpaw" },
-      { id: "agent-2", backend: "qwenpaw" },
+      { id: "agent-1", backend: "AIArb" },
+      { id: "agent-2", backend: "AIArb" },
     ];
     apiMocks.listSkills.mockResolvedValue([]);
     const { result, rerender } = renderSkillsHook();
@@ -435,8 +435,8 @@ describe("useSkills", () => {
     "does not publish a late agent A %s result into agent B",
     async (actionName) => {
       agentState.agents = [
-        { id: "agent-1", backend: "qwenpaw" },
-        { id: "agent-2", backend: "qwenpaw" },
+        { id: "agent-1", backend: "AIArb" },
+        { id: "agent-2", backend: "AIArb" },
       ];
       apiMocks.listSkills.mockResolvedValue([]);
       const operation = deferred<unknown>();
@@ -498,8 +498,8 @@ describe("useSkills", () => {
 
   it("does not publish a late agent A mutation rejection into agent B", async () => {
     agentState.agents = [
-      { id: "agent-1", backend: "qwenpaw" },
-      { id: "agent-2", backend: "qwenpaw" },
+      { id: "agent-1", backend: "AIArb" },
+      { id: "agent-2", backend: "AIArb" },
     ];
     apiMocks.listSkills.mockResolvedValue([]);
     const operation = deferred<unknown>();
@@ -532,8 +532,8 @@ describe("useSkills", () => {
     "does not show a stale scan warning after %s",
     async (_label, switchBackToA) => {
       agentState.agents = [
-        { id: "agent-1", backend: "qwenpaw" },
-        { id: "agent-2", backend: "qwenpaw" },
+        { id: "agent-1", backend: "AIArb" },
+        { id: "agent-2", backend: "AIArb" },
       ];
       apiMocks.listSkills.mockResolvedValue([]);
       apiMocks.createSkill.mockResolvedValue({
@@ -576,7 +576,7 @@ describe("useSkills", () => {
 
   it("shows a scan warning for the current agent mutation", async () => {
     agentState.selectedAgent = "agent-2";
-    agentState.agents = [{ id: "agent-2", backend: "qwenpaw" }];
+    agentState.agents = [{ id: "agent-2", backend: "AIArb" }];
     apiMocks.listSkills.mockResolvedValue([]);
     apiMocks.createSkill.mockResolvedValue({
       created: true,
@@ -846,8 +846,8 @@ describe("useSkills", () => {
 
   it("does not poll agent B when agent A hub start resolves late", async () => {
     agentState.agents = [
-      { id: "agent-1", backend: "qwenpaw" },
-      { id: "agent-2", backend: "qwenpaw" },
+      { id: "agent-1", backend: "AIArb" },
+      { id: "agent-2", backend: "AIArb" },
     ];
     apiMocks.listSkills.mockResolvedValue([]);
     const start = deferred<Record<string, unknown>>();
@@ -877,8 +877,8 @@ describe("useSkills", () => {
 
   it("keeps agent A hub polling and cancellation out of agent B", async () => {
     agentState.agents = [
-      { id: "agent-1", backend: "qwenpaw" },
-      { id: "agent-2", backend: "qwenpaw" },
+      { id: "agent-1", backend: "AIArb" },
+      { id: "agent-2", backend: "AIArb" },
     ];
     apiMocks.listSkills.mockResolvedValue([]);
     apiMocks.startHubSkillInstall.mockResolvedValue({
@@ -1009,8 +1009,8 @@ describe("useSkills", () => {
 
   it("does not delete agent B from an agent A confirmation", async () => {
     agentState.agents = [
-      { id: "agent-1", backend: "qwenpaw" },
-      { id: "agent-2", backend: "qwenpaw" },
+      { id: "agent-1", backend: "AIArb" },
+      { id: "agent-2", backend: "AIArb" },
     ];
     let confirm: { onOk: () => void } | undefined;
     modalConfirmMock.mockImplementation((options) => {

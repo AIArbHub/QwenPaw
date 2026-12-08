@@ -86,8 +86,8 @@ describe("SettingsCenter", () => {
     registry.pluginLoading = false;
     useAgentStore.setState({
       selectedAgent: "native",
-      agents: ["qwenpaw", "codex", "qoder"].map((backend) => ({
-        id: backend === "qwenpaw" ? "native" : backend,
+      agents: ["AIArb", "codex", "qoder"].map((backend) => ({
+        id: backend === "AIArb" ? "native" : backend,
         name: `${backend} target`,
         description: "",
         workspace_dir: "",
@@ -95,12 +95,12 @@ describe("SettingsCenter", () => {
         backend,
       })),
     });
-    localStorage.removeItem("qwenpaw_chat_wide_mode");
-    localStorage.removeItem("qwenpaw_tool_calls_default_expanded");
-    localStorage.removeItem("qwenpaw_tool_display_mode");
-    localStorage.removeItem("qwenpaw_assistant_message_display_mode");
-    localStorage.removeItem("qwenpaw_show_thinking");
-    localStorage.removeItem("qwenpaw-theme");
+    localStorage.removeItem("AIArb_chat_wide_mode");
+    localStorage.removeItem("AIArb_tool_calls_default_expanded");
+    localStorage.removeItem("AIArb_tool_display_mode");
+    localStorage.removeItem("AIArb_assistant_message_display_mode");
+    localStorage.removeItem("AIArb_show_thinking");
+    localStorage.removeItem("AIArb-theme");
     useSidebarStore.setState({
       focusItemIds: DEFAULT_FOCUS_ITEM_IDS,
       hiddenPluginItemIds: [],
@@ -283,7 +283,7 @@ describe("SettingsCenter", () => {
   });
 
   it("uses dark preset swatches when dark theme is active", async () => {
-    localStorage.setItem("qwenpaw-theme", "dark");
+    localStorage.setItem("AIArb-theme", "dark");
 
     const { container } = renderWithProviders(
       <ThemeProvider>
@@ -375,11 +375,11 @@ describe("SettingsCenter", () => {
 
     await userEvent.click(wide);
 
-    expect(localStorage.getItem("qwenpaw_chat_wide_mode")).toBe("true");
+    expect(localStorage.getItem("AIArb_chat_wide_mode")).toBe("true");
 
     await userEvent.click(standard);
 
-    expect(localStorage.getItem("qwenpaw_chat_wide_mode")).toBeNull();
+    expect(localStorage.getItem("AIArb_chat_wide_mode")).toBeNull();
   });
 
   it("offers color palettes without font controls", async () => {
@@ -404,7 +404,7 @@ describe("SettingsCenter", () => {
     ).toBe(true);
 
     for (const name of [
-      "QwenPaw",
+      "AIArb",
       "Codex",
       "Ayu",
       "Catppuccin",
@@ -440,12 +440,12 @@ describe("SettingsCenter", () => {
 
     await userEvent.click(screen.getByText("Collapse process"));
 
-    expect(localStorage.getItem("qwenpaw_tool_display_mode")).toBe(
+    expect(localStorage.getItem("AIArb_tool_display_mode")).toBe(
       "raw-input-output",
     );
-    expect(localStorage.getItem("qwenpaw_show_thinking")).toBe("false");
+    expect(localStorage.getItem("AIArb_show_thinking")).toBe("false");
     const storedMode = localStorage.getItem(
-      "qwenpaw_assistant_message_display_mode",
+      "AIArb_assistant_message_display_mode",
     );
     expect(storedMode).toBe("process-collapsed");
   });
@@ -719,7 +719,7 @@ describe("SettingsCenter", () => {
   });
 
   it.each(["codex", "qoder"])(
-    "hides Import for %s while preserving the route and restoring it for QwenPaw",
+    "hides Import for %s while preserving the route and restoring it for AIArb",
     async (backend) => {
       registry.routes = [
         { id: "core.acp", path: "/acp", Component: () => null },

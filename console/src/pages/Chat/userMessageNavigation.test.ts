@@ -68,7 +68,7 @@ describe("Chat user directory", () => {
                   {
                     metadata: {
                       metadata: {
-                        qwenpaw_client_message_id: clientMessageId,
+                        AIArb_client_message_id: clientMessageId,
                       },
                     },
                     content: [{ text: "same input" }],
@@ -100,7 +100,7 @@ describe("Chat user directory", () => {
             created_at: 1700000000,
             input: [
               {
-                metadata: { qwenpaw_client_message_id: "client-1" },
+                metadata: { AIArb_client_message_id: "client-1" },
                 content: [{ text: "a".repeat(1000) }],
               },
             ],

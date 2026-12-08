@@ -29,7 +29,7 @@ import {
   runtime,
 } from "../../test/hubFixtures";
 
-vi.hoisted(() => vi.stubEnv("VITE_CONSOLE_BASENAME", "/qwenpaw"));
+vi.hoisted(() => vi.stubEnv("VITE_CONSOLE_BASENAME", "/AIArb"));
 afterAll(() => vi.unstubAllEnvs());
 
 vi.mock("../../api/modules/hubGovernance", () => ({
@@ -133,7 +133,7 @@ describe("HubPage", () => {
 
     it.each([
       ["/hub", "/login"],
-      ["/qwenpaw/hub", "/qwenpaw/login"],
+      ["/AIArb/hub", "/AIArb/login"],
     ])(
       "logs out from %s without losing the deployment prefix",
       async (pathname, target) => {
@@ -142,13 +142,13 @@ describe("HubPage", () => {
           configurable: true,
           value: { pathname, assign },
         });
-        localStorage.setItem("qwenpaw_auth_token", "hub-token");
+        localStorage.setItem("AIArb_auth_token", "hub-token");
         renderHubPage();
         await screen.findByText("hub.overview.title");
 
         fireEvent.click(screen.getByRole("button", { name: "login.logout" }));
 
-        expect(localStorage.getItem("qwenpaw_auth_token")).toBeNull();
+        expect(localStorage.getItem("AIArb_auth_token")).toBeNull();
         expect(assign).toHaveBeenCalledWith(target);
       },
     );

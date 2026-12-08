@@ -53,7 +53,7 @@ describe("openExternalLink", () => {
     isTauri.mockReturnValue(true);
 
     const popup = reserveExternalPopup(
-      "qwenpaw-platform",
+      "AIArb-platform",
       "popup,width=760,height=760",
     );
     await openExternalAuthorization(
@@ -75,7 +75,7 @@ describe("openExternalLink", () => {
     } as typeof window.pywebview;
 
     const popup = reserveExternalPopup(
-      "qwenpaw-platform",
+      "AIArb-platform",
       "popup,width=760,height=760",
     );
     await openExternalAuthorization(
@@ -99,7 +99,7 @@ describe("openExternalLink", () => {
     windowOpen.mockReturnValue(popup);
 
     const reserved = reserveExternalPopup(
-      "qwenpaw-platform",
+      "AIArb-platform",
       "popup,width=760,height=760",
     );
     await openExternalAuthorization(
@@ -109,7 +109,7 @@ describe("openExternalLink", () => {
 
     expect(windowOpen).toHaveBeenCalledWith(
       "about:blank",
-      "qwenpaw-platform",
+      "AIArb-platform",
       "popup,width=760,height=760",
     );
     expect(popup.opener).toBeNull();
@@ -128,7 +128,7 @@ describe("openExternalLink", () => {
 
   it("reports browser popup blocking before starting authorization", () => {
     expect(() =>
-      reserveExternalPopup("qwenpaw-platform", "popup,width=760,height=760"),
+      reserveExternalPopup("AIArb-platform", "popup,width=760,height=760"),
     ).toThrow("popup_blocked");
   });
 
@@ -199,10 +199,10 @@ describe("openExternalLink", () => {
   it("uses the Tauri external link command in the Tauri desktop app", () => {
     isTauri.mockReturnValue(true);
 
-    openExternalLink("https://qwenpaw.agentscope.io/docs/intro?lang=zh");
+    openExternalLink("https://AIArb.agentscope.io/docs/intro?lang=zh");
 
     expect(invoke).toHaveBeenCalledWith("open_external_link", {
-      url: "https://qwenpaw.agentscope.io/docs/intro?lang=zh",
+      url: "https://AIArb.agentscope.io/docs/intro?lang=zh",
     });
     expect(windowOpen).not.toHaveBeenCalled();
   });
@@ -234,10 +234,10 @@ describe("openExternalLink", () => {
   });
 
   it("falls back to window.open in the web console", () => {
-    openExternalLink("https://qwenpaw.agentscope.io/docs/intro?lang=en");
+    openExternalLink("https://AIArb.agentscope.io/docs/intro?lang=en");
 
     expect(windowOpen).toHaveBeenCalledWith(
-      "https://qwenpaw.agentscope.io/docs/intro?lang=en",
+      "https://AIArb.agentscope.io/docs/intro?lang=en",
       "_blank",
       "noopener,noreferrer",
     );

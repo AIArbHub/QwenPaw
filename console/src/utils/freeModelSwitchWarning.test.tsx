@@ -15,7 +15,7 @@ vi.mock("@agentscope-ai/design", () => ({
 
 import { confirmFreeModelSwitch } from "./freeModelSwitchWarning";
 
-const WARNING_KEY = "qwenpaw_free_model_switch_warning_disabled";
+const WARNING_KEY = "AIArb_free_model_switch_warning_disabled";
 
 const t = ((key: string) => key) as any;
 const freeModel = { is_free: true };

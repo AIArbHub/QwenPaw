@@ -12,14 +12,14 @@ from collections.abc import Sequence
 
 import click
 
-from qwenpaw.shutdown import HTTP_DRAIN_SECONDS
-from qwenpaw.tauri.backend_guard import BackendInstance
-from qwenpaw.tauri.env import (
+from aiarb.shutdown import HTTP_DRAIN_SECONDS
+from aiarb.tauri.backend_guard import BackendInstance
+from aiarb.tauri.env import (
     DESKTOP_APP_ENV,
     DESKTOP_CORS_ORIGINS_ENV,
     ensure_desktop_cors_origins,
 )
-from qwenpaw.tauri.sidecar_logging import install_sidecar_logging
+from aiarb.tauri.sidecar_logging import install_sidecar_logging
 
 logger = logging.getLogger(__name__)
 
@@ -163,7 +163,7 @@ def _install_subprocess_guard() -> None:
         return
     import subprocess
 
-    if getattr(subprocess.Popen, "_qwenpaw_guarded", False):
+    if getattr(subprocess.Popen, "_aiarb_guarded", False):
         return
 
     is_windows = os.name == "nt"
@@ -188,18 +188,18 @@ def _install_subprocess_guard() -> None:
         return original_init(self, args, *rest, **kwargs)
 
     subprocess.Popen.__init__ = _init  # type: ignore[method-assign]
-    setattr(subprocess.Popen, "_qwenpaw_guarded", True)
+    setattr(subprocess.Popen, "_aiarb_guarded", True)
 
 
-def _ensure_qwenpaw_app_not_loaded() -> None:
-    if "qwenpaw.app._app" in sys.modules:
+def _ensure_aiarb_app_not_loaded() -> None:
+    if "aiarb.app._app" in sys.modules:
         raise RuntimeError(
-            "qwenpaw app imported before desktop CORS origins were set",
+            "aiarb app imported before desktop CORS origins were set",
         )
 
 
-def _sync_loaded_qwenpaw_constant_cors_origins() -> None:
-    constant_module = sys.modules.get("qwenpaw.constant")
+def _sync_loaded_aiarb_constant_cors_origins() -> None:
+    constant_module = sys.modules.get("aiarb.constant")
     if constant_module is not None:
         constant_module.CORS_ORIGINS = os.environ.get(
             DESKTOP_CORS_ORIGINS_ENV,
@@ -246,11 +246,11 @@ def _install_certifi_env() -> None:
 def _install_desktop_runtime() -> None:
     os.environ.setdefault(DESKTOP_APP_ENV, "1")
     # Must run before importing the FastAPI app: it applies CORS middleware
-    # from qwenpaw.constant.CORS_ORIGINS at import time.
-    _ensure_qwenpaw_app_not_loaded()
+    # from aiarb.constant.CORS_ORIGINS at import time.
+    _ensure_aiarb_app_not_loaded()
     ensure_desktop_cors_origins()
-    _sync_loaded_qwenpaw_constant_cors_origins()
-    from qwenpaw.browser.runtime.managed_playwright import (
+    _sync_loaded_aiarb_constant_cors_origins()
+    from aiarb.browser.runtime.managed_playwright import (
         configure_desktop_playwright_cache,
     )
 
@@ -286,16 +286,16 @@ def _run_backend_server(
 ) -> None:
     import uvicorn
 
-    from qwenpaw.browser.control_link.chrome.protocol import (
+    from aiarb.browser.control_link.chrome.protocol import (
         NM_MAX_INBOUND_BYTES,
     )
-    from qwenpaw.config.utils import write_last_api
-    from qwenpaw.constant import LOG_LEVEL_ENV, WORKING_DIR
-    from qwenpaw.utils.logging import (
+    from aiarb.config.utils import write_last_api
+    from aiarb.constant import LOG_LEVEL_ENV, WORKING_DIR
+    from aiarb.utils.logging import (
         SuppressPathAccessLogFilter,
         setup_logger,
     )
-    from qwenpaw.utils.port import get_stable_port, write_port_file
+    from aiarb.utils.port import get_stable_port, write_port_file
 
     host = "127.0.0.1"
     normalized_log_level = log_level.lower()
@@ -314,7 +314,7 @@ def _run_backend_server(
     setup_logger(normalized_log_level)
 
     if normalized_log_level in ("debug", "trace"):
-        from qwenpaw.cli.main import log_init_timings
+        from aiarb.cli.main import log_init_timings
 
         log_init_timings()
 
@@ -329,7 +329,7 @@ def _run_backend_server(
 
     # Import the app instance (instead of the import string) so the desktop
     # shutdown endpoint can reach the uvicorn server via app.state.
-    from qwenpaw.app._app import app as fastapi_app
+    from aiarb.app._app import app as fastapi_app
 
     config = uvicorn.Config(
         fastapi_app,
@@ -354,7 +354,7 @@ def _run_backend_server(
 
     try:
         port = _socket_port(backend_socket)
-        from qwenpaw.app.server_context import set_server_port
+        from aiarb.app.server_context import set_server_port
 
         set_server_port(port, app=fastapi_app)
         write_port_file(port_file, port)
@@ -388,7 +388,7 @@ def main() -> None:
     if sys.argv[1:2] == ["--internal-dependency-continue"]:
         if len(sys.argv) != 4:
             raise RuntimeError("DEPENDENCY_APPROVAL_REQUIRED")
-        from qwenpaw.plugins.dependency_upgrade import run_native_continuation
+        from aiarb.plugins.dependency_upgrade import run_native_continuation
 
         run_native_continuation(sys.argv[2], sys.argv[3])
         return
@@ -399,7 +399,7 @@ def main() -> None:
     _install_subprocess_guard()
     _install_desktop_runtime()
 
-    from qwenpaw.constant import WORKING_DIR
+    from aiarb.constant import WORKING_DIR
 
     os.environ["QWENPAW_RUNTIME_MODE"] = "shared"
     with BackendInstance(WORKING_DIR, "shared") as instance:
@@ -409,7 +409,7 @@ def main() -> None:
 def _run_initialized_backend(
     instance: BackendInstance,
 ) -> None:
-    from qwenpaw.constant import LOG_LEVEL_ENV, WORKING_DIR
+    from aiarb.constant import LOG_LEVEL_ENV, WORKING_DIR
 
     install_sidecar_logging(WORKING_DIR / "desktop.log")
     _install_certifi_env()
@@ -417,7 +417,7 @@ def _run_initialized_backend(
     # Auto-initialize if no config exists
     config_path = WORKING_DIR / "config.json"
     if not config_path.exists():
-        from qwenpaw.cli.init_cmd import init_cmd
+        from aiarb.cli.init_cmd import init_cmd
 
         _run_click_command(
             init_cmd,
@@ -427,7 +427,7 @@ def _run_initialized_backend(
 
     # On Windows without admin, warn that sandbox runs in unelevated mode
     # with limited isolation (mirrors the same guard in cli/app_cmd.py).
-    from qwenpaw.utils.platform import warn_unelevated_sandbox
+    from aiarb.utils.platform import warn_unelevated_sandbox
 
     warn_unelevated_sandbox()
 

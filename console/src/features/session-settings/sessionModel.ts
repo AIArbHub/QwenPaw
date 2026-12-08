@@ -12,7 +12,7 @@ export interface SessionModel {
   model: string;
 }
 const key = (agent: string, session: string) =>
-  `qwenpaw-session-model:${agent}:${session}`;
+  `AIArb-session-model:${agent}:${session}`;
 type PendingModelSettings = Partial<SessionModel>;
 function readPendingSettings(
   agent: string,

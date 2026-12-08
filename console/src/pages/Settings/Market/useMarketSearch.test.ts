@@ -29,11 +29,11 @@ vi.mock("../../../api/modules/market", () => ({
 import { useMarketSearch } from "./useMarketSearch";
 import { notifyPluginChange } from "../../../utils/pluginChangeEvents";
 
-const PROVIDERS_KEY = "qwenpaw-market-providers";
+const PROVIDERS_KEY = "AIArb-market-providers";
 
 const emptyResponse = { by_provider: {}, results: [], errors: [] };
 
-const qwenpaw = { key: "qwenpaw", name: "QwenPaw", available: true };
+const AIArb = { key: "AIArb", name: "AIArb", available: true };
 const github = { key: "github", name: "GitHub", available: true };
 
 async function flush() {
@@ -53,7 +53,7 @@ describe("useMarketSearch", () => {
   beforeEach(() => {
     vi.useFakeTimers();
     localStorage.clear();
-    mocks.listMarketProviders.mockReset().mockResolvedValue([qwenpaw, github]);
+    mocks.listMarketProviders.mockReset().mockResolvedValue([AIArb, github]);
     mocks.listMarketCategories.mockReset().mockResolvedValue([]);
     mocks.searchMarket.mockReset().mockResolvedValue(emptyResponse);
   });
@@ -62,10 +62,10 @@ describe("useMarketSearch", () => {
     vi.useRealTimers();
   });
 
-  it("loads providers on mount and falls back to qwenpaw selection", async () => {
+  it("loads providers on mount and falls back to AIArb selection", async () => {
     const { result } = await mount();
-    expect(result.current.providers).toEqual([qwenpaw, github]);
-    expect([...result.current.selectedProviderKeys]).toEqual(["qwenpaw"]);
+    expect(result.current.providers).toEqual([AIArb, github]);
+    expect([...result.current.selectedProviderKeys]).toEqual(["AIArb"]);
   });
 
   it("waits for the catalog before searching a persisted source", async () => {
@@ -78,11 +78,11 @@ describe("useMarketSearch", () => {
     );
     const { result } = await mount();
     expect(mocks.searchMarket).not.toHaveBeenCalled();
-    await act(async () => resolve([qwenpaw]));
-    expect([...result.current.selectedProviderKeys]).toEqual(["qwenpaw"]);
+    await act(async () => resolve([AIArb]));
+    expect([...result.current.selectedProviderKeys]).toEqual(["AIArb"]);
     expect(mocks.searchMarket).toHaveBeenCalledTimes(1);
     expect(mocks.searchMarket.mock.calls[0][0].provider_pages).toEqual({
-      qwenpaw: 1,
+      AIArb: 1,
     });
   });
 
@@ -95,19 +95,19 @@ describe("useMarketSearch", () => {
     expect(first.result.current.providers).toEqual([github]);
     expect(second.result.current.providers).toEqual([github]);
     expect([...first.result.current.selectedProviderKeys]).toEqual(["github"]);
-    mocks.listMarketProviders.mockResolvedValue([qwenpaw, github]);
+    mocks.listMarketProviders.mockResolvedValue([AIArb, github]);
     act(() => notifyPluginChange());
     await flush();
-    expect(first.result.current.providers).toEqual([qwenpaw, github]);
-    expect(second.result.current.providers).toEqual([qwenpaw, github]);
+    expect(first.result.current.providers).toEqual([AIArb, github]);
+    expect(second.result.current.providers).toEqual([AIArb, github]);
   });
 
   it("discards late pagination responses after the last Hub is unloaded", async () => {
-    mocks.listMarketProviders.mockResolvedValue([qwenpaw]);
+    mocks.listMarketProviders.mockResolvedValue([AIArb]);
     mocks.searchMarket.mockResolvedValueOnce({
-      results: [{ source: "qwenpaw", slug: "first" }],
+      results: [{ source: "AIArb", slug: "first" }],
       errors: [],
-      by_provider: { qwenpaw: { has_more: true, total: 8 } },
+      by_provider: { AIArb: { has_more: true, total: 8 } },
     });
     const { result } = await mount();
     expect(result.current.results).toHaveLength(1);
@@ -123,9 +123,9 @@ describe("useMarketSearch", () => {
     await flush();
     await act(async () =>
       resolve({
-        results: [{ source: "qwenpaw", slug: "late" }],
-        errors: [{ provider: "qwenpaw", message: "late error" }],
-        by_provider: { qwenpaw: { has_more: true, total: 99 } },
+        results: [{ source: "AIArb", slug: "late" }],
+        errors: [{ provider: "AIArb", message: "late error" }],
+        by_provider: { AIArb: { has_more: true, total: 99 } },
       }),
     );
     expect(result.current.results).toEqual([]);
@@ -151,10 +151,10 @@ describe("useMarketSearch", () => {
     async (event) => {
       mocks.searchMarket.mockImplementation(async (body) => ({
         results: [
-          { source: "qwenpaw", slug: `page-${body.provider_pages.qwenpaw}` },
+          { source: "AIArb", slug: `page-${body.provider_pages.AIArb}` },
         ],
         errors: [],
-        by_provider: { qwenpaw: { has_more: true, total: 8 } },
+        by_provider: { AIArb: { has_more: true, total: 8 } },
       }));
       const { result } = await mount();
       act(() => result.current.loadMore());
@@ -175,16 +175,16 @@ describe("useMarketSearch", () => {
       act(() => result.current.loadMore());
       await flush();
       expect(mocks.searchMarket).toHaveBeenLastCalledWith(
-        expect.objectContaining({ provider_pages: { qwenpaw: 3 } }),
+        expect.objectContaining({ provider_pages: { AIArb: 3 } }),
       );
     },
   );
 
   it("keeps an in-flight page and loading state during a background catalog check", async () => {
     mocks.searchMarket.mockResolvedValueOnce({
-      results: [{ source: "qwenpaw", slug: "first" }],
+      results: [{ source: "AIArb", slug: "first" }],
       errors: [],
-      by_provider: { qwenpaw: { has_more: true, total: 8 } },
+      by_provider: { AIArb: { has_more: true, total: 8 } },
     });
     const { result } = await mount();
     let resolve!: (response: unknown) => void;
@@ -202,9 +202,9 @@ describe("useMarketSearch", () => {
     expect(mocks.searchMarket).toHaveBeenCalledTimes(calls);
     await act(async () =>
       resolve({
-        results: [{ source: "qwenpaw", slug: "second" }],
+        results: [{ source: "AIArb", slug: "second" }],
         errors: [],
-        by_provider: { qwenpaw: { has_more: false, total: 8 } },
+        by_provider: { AIArb: { has_more: false, total: 8 } },
       }),
     );
     expect(result.current.results).toHaveLength(2);
@@ -213,9 +213,9 @@ describe("useMarketSearch", () => {
 
   it("keeps search results and errors if a background catalog check fails", async () => {
     mocks.searchMarket.mockResolvedValue({
-      results: [{ source: "qwenpaw", slug: "first" }],
+      results: [{ source: "AIArb", slug: "first" }],
       errors: [{ provider: "github", message: "timeout" }],
-      by_provider: { qwenpaw: { has_more: true, total: 8 } },
+      by_provider: { AIArb: { has_more: true, total: 8 } },
     });
     const { result } = await mount();
     mocks.listMarketProviders.mockRejectedValueOnce(new Error("offline"));
@@ -237,7 +237,7 @@ describe("useMarketSearch", () => {
     await flush();
     expect(mocks.searchMarket).toHaveBeenCalledTimes(1);
     expect(mocks.searchMarket).toHaveBeenCalledWith(
-      expect.objectContaining({ provider_pages: { qwenpaw: 1 } }),
+      expect.objectContaining({ provider_pages: { AIArb: 1 } }),
     );
   });
 
@@ -250,14 +250,14 @@ describe("useMarketSearch", () => {
   it("drops restored providers that are no longer available", async () => {
     localStorage.setItem(PROVIDERS_KEY, JSON.stringify(["stale-key"]));
     const { result } = await mount();
-    // stale-key not enabled → fallback to qwenpaw
-    expect([...result.current.selectedProviderKeys]).toEqual(["qwenpaw"]);
+    // stale-key not enabled → fallback to AIArb
+    expect([...result.current.selectedProviderKeys]).toEqual(["AIArb"]);
   });
 
-  it("falls back to the first enabled provider when qwenpaw is unavailable", async () => {
+  it("falls back to the first enabled provider when AIArb is unavailable", async () => {
     mocks.listMarketProviders.mockResolvedValue([
       { key: "aliyun", name: "Aliyun", available: true },
-      { key: "qwenpaw", name: "QwenPaw", available: false },
+      { key: "AIArb", name: "AIArb", available: false },
     ]);
     const { result } = await mount();
     expect([...result.current.selectedProviderKeys]).toEqual(["aliyun"]);
@@ -284,8 +284,8 @@ describe("useMarketSearch", () => {
   it("ignores corrupted localStorage selection gracefully", async () => {
     localStorage.setItem(PROVIDERS_KEY, "{not json");
     const { result } = await mount();
-    // Falls back to qwenpaw without throwing
-    expect([...result.current.selectedProviderKeys]).toEqual(["qwenpaw"]);
+    // Falls back to AIArb without throwing
+    expect([...result.current.selectedProviderKeys]).toEqual(["AIArb"]);
   });
 
   it("loads categories for the current language", async () => {
@@ -302,7 +302,7 @@ describe("useMarketSearch", () => {
     expect(mocks.searchMarket).toHaveBeenCalledWith(
       expect.objectContaining({
         query: "",
-        provider_pages: { qwenpaw: 1 },
+        provider_pages: { AIArb: 1 },
         limit: 10,
         lang: "en",
         category: undefined,
@@ -335,11 +335,11 @@ describe("useMarketSearch", () => {
   });
 
   it("replaces results on a new search and sums provider totals", async () => {
-    mocks.listMarketProviders.mockResolvedValue([qwenpaw, github]);
-    localStorage.setItem(PROVIDERS_KEY, JSON.stringify(["qwenpaw", "github"]));
+    mocks.listMarketProviders.mockResolvedValue([AIArb, github]);
+    localStorage.setItem(PROVIDERS_KEY, JSON.stringify(["AIArb", "github"]));
     mocks.searchMarket.mockResolvedValue({
       by_provider: {
-        qwenpaw: { has_more: true, total: 25 },
+        AIArb: { has_more: true, total: 25 },
         github: { has_more: false, total: 10 },
       },
       results: [{ id: "r1" }],
@@ -355,12 +355,12 @@ describe("useMarketSearch", () => {
   it("appends results on loadMore and exhausts when has_more is false", async () => {
     mocks.searchMarket
       .mockResolvedValueOnce({
-        by_provider: { qwenpaw: { has_more: true, total: 20 } },
+        by_provider: { AIArb: { has_more: true, total: 20 } },
         results: [{ id: "page1" }],
         errors: [],
       })
       .mockResolvedValueOnce({
-        by_provider: { qwenpaw: { has_more: false, total: 20 } },
+        by_provider: { AIArb: { has_more: false, total: 20 } },
         results: [{ id: "page2" }],
         errors: [],
       });
@@ -375,16 +375,16 @@ describe("useMarketSearch", () => {
     expect(result.current.results).toEqual([{ id: "page1" }, { id: "page2" }]);
     // Second request asks for page 2
     expect(mocks.searchMarket).toHaveBeenLastCalledWith(
-      expect.objectContaining({ provider_pages: { qwenpaw: 2 } }),
+      expect.objectContaining({ provider_pages: { AIArb: 2 } }),
     );
     expect(result.current.hasMore).toBe(false);
   });
 
   it("blocks auto-loading after a batch with provider errors", async () => {
     mocks.searchMarket.mockResolvedValue({
-      by_provider: { qwenpaw: { has_more: true, total: 5 } },
+      by_provider: { AIArb: { has_more: true, total: 5 } },
       results: [{ id: "r1" }],
-      errors: [{ provider: "qwenpaw", error: "timeout" }],
+      errors: [{ provider: "AIArb", error: "timeout" }],
     });
     const { result } = await mount();
     await flush();
@@ -404,7 +404,7 @@ describe("useMarketSearch", () => {
     // Real timers here: waitFor polls via real timers and deadlocks under fake timers.
     vi.useRealTimers();
     mocks.searchMarket.mockResolvedValue({
-      by_provider: { qwenpaw: { has_more: false, total: 0 } },
+      by_provider: { AIArb: { has_more: false, total: 0 } },
       results: [],
       errors: [],
     });
@@ -425,12 +425,12 @@ describe("useMarketSearch", () => {
   it("manual loadMore re-arms auto-loading after an error block", async () => {
     mocks.searchMarket
       .mockResolvedValueOnce({
-        by_provider: { qwenpaw: { has_more: true, total: 9 } },
+        by_provider: { AIArb: { has_more: true, total: 9 } },
         results: [],
-        errors: [{ provider: "qwenpaw", error: "x" }],
+        errors: [{ provider: "AIArb", error: "x" }],
       })
       .mockResolvedValueOnce({
-        by_provider: { qwenpaw: { has_more: false, total: 9 } },
+        by_provider: { AIArb: { has_more: false, total: 9 } },
         results: [{ id: "recovered" }],
         errors: [],
       });
@@ -497,7 +497,7 @@ describe("useMarketSearch", () => {
   it("retry refetches providers when none were loaded", async () => {
     mocks.listMarketProviders
       .mockRejectedValueOnce(new Error("down"))
-      .mockResolvedValueOnce([qwenpaw]);
+      .mockResolvedValueOnce([AIArb]);
     const { result } = await mount();
     await flush();
     expect(result.current.globalError).toBe("down");
@@ -507,7 +507,7 @@ describe("useMarketSearch", () => {
     });
     await flush();
     expect(mocks.listMarketProviders).toHaveBeenCalledTimes(2);
-    expect(result.current.providers).toEqual([qwenpaw]);
+    expect(result.current.providers).toEqual([AIArb]);
   });
 
   it("refresh resets cursors and refetches from page 1", async () => {
@@ -520,7 +520,7 @@ describe("useMarketSearch", () => {
     });
     await flush();
     expect(mocks.searchMarket).toHaveBeenCalledWith(
-      expect.objectContaining({ provider_pages: { qwenpaw: 1 } }),
+      expect.objectContaining({ provider_pages: { AIArb: 1 } }),
     );
   });
 });

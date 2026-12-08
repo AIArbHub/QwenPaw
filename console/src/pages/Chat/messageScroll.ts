@@ -9,7 +9,7 @@ const MESSAGE_CONTROL_SELECTOR =
 const LINE_HEIGHT_PX = 16;
 const SCROLL_TOLERANCE_PX = 1;
 const BOTTOM_TOLERANCE_PX = 2;
-const SCROLL_TO_LATEST_EVENT = "qwenpaw:chat-scroll-to-latest";
+const SCROLL_TO_LATEST_EVENT = "AIArb:chat-scroll-to-latest";
 
 function clampReverseScroll(scroller: HTMLElement, scrollTop: number): number {
   return Math.min(
@@ -150,8 +150,8 @@ export function getMessageScroller(root: HTMLElement): HTMLElement | null {
 export function focusMessageScrollerOnClick(event: MouseEvent<HTMLDivElement>) {
   const { target, currentTarget, defaultPrevented, detail } = event;
   if (defaultPrevented || detail !== 1 || !(target instanceof Element)) return;
-  const content = target.closest(".qwenpaw-bubble-content");
-  const scroller = content?.closest<HTMLElement>(".qwenpaw-bubble-list-scroll");
+  const content = target.closest(".AIArb-bubble-content");
+  const scroller = content?.closest<HTMLElement>(".AIArb-bubble-list-scroll");
   if (!scroller || !currentTarget.contains(scroller)) return;
 
   const control = target.closest(MESSAGE_CONTROL_SELECTOR);

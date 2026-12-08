@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { waitForChunkServerReady } from "./chunkServerReadiness";
 
 const originalUrl = location.href;
-const reloadKey = "qwenpaw:chunk-reload-build";
+const reloadKey = "AIArb:chunk-reload-build";
 let caller: AbortController;
 
 function serverResponse(input: RequestInfo | URL): Response {

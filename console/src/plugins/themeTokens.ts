@@ -29,7 +29,7 @@ import type { ChatThemeTokenSnapshot } from "./registry/chatExtensions";
 import { ThemeTokens } from "./registry/slotKeys";
 import type { ThemeTokenKey } from "./registry/slotKeys";
 
-export const THEME_TOKEN_STYLE_ID = "qwenpaw-plugin-theme-tokens";
+export const THEME_TOKEN_STYLE_ID = "AIArb-plugin-theme-tokens";
 
 /** Declaration order is fixed so the emitted CSS is stable across renders. */
 const ORDERED_TOKENS = Object.values(ThemeTokens) as ThemeTokenKey[];

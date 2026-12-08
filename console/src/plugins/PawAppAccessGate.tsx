@@ -33,10 +33,10 @@ export function PawAppAccessGate({
   useEffect(() => {
     const changed = () => setToken(getApiToken());
     window.addEventListener("storage", changed);
-    window.addEventListener("qwenpaw:auth-changed", changed);
+    window.addEventListener("AIArb:auth-changed", changed);
     return () => {
       window.removeEventListener("storage", changed);
-      window.removeEventListener("qwenpaw:auth-changed", changed);
+      window.removeEventListener("AIArb:auth-changed", changed);
     };
   }, []);
 

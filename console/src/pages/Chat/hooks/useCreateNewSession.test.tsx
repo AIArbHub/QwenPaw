@@ -78,9 +78,9 @@ describe("useCreateNewSession", () => {
       provider_id: "dashscope",
       model: "deepseek",
     });
-    sessionStorage.setItem(`qwenpaw-session-model:${agent}:new`, model);
-    sessionStorage.setItem(`qwenpaw-session-model:${agent}:existing`, model);
-    sessionStorage.setItem("qwenpaw-session-model:other-agent:new", model);
+    sessionStorage.setItem(`AIArb-session-model:${agent}:new`, model);
+    sessionStorage.setItem(`AIArb-session-model:${agent}:existing`, model);
+    sessionStorage.setItem("AIArb-session-model:other-agent:new", model);
     setPendingThinking(
       agent,
       "new",
@@ -99,13 +99,13 @@ describe("useCreateNewSession", () => {
     expect(withPendingModel({}, agent, "new")).toEqual({});
     expect(withPendingThinking({}, agent, "new")).toEqual({});
     expect(
-      sessionStorage.getItem(`qwenpaw-thinking:${agent}:new:active`),
+      sessionStorage.getItem(`AIArb-thinking:${agent}:new:active`),
     ).toBeNull();
     expect(
-      sessionStorage.getItem(`qwenpaw-session-model:${agent}:existing`),
+      sessionStorage.getItem(`AIArb-session-model:${agent}:existing`),
     ).toBe(model);
     expect(
-      sessionStorage.getItem("qwenpaw-session-model:other-agent:new"),
+      sessionStorage.getItem("AIArb-session-model:other-agent:new"),
     ).toBe(model);
     expect(changed).toHaveBeenCalledOnce();
     const event = changed.mock.calls[0][0] as CustomEvent<{
@@ -134,7 +134,7 @@ describe("useCreateNewSession", () => {
 
     expect(getDraftStorageKey(agent)).not.toBe(previous);
     expect(
-      previous.startsWith(`qwenpaw_chat_input_draft_${agent}_pending_`),
+      previous.startsWith(`AIArb_chat_input_draft_${agent}_pending_`),
     ).toBe(true);
   });
 });

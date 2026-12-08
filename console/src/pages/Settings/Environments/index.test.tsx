@@ -64,12 +64,12 @@ vi.mock("@agentscope-ai/design", async () => {
 import EnvironmentsPage from "./index";
 
 const timeoutSpec = {
-  key: "QWENPAW_LLM_STREAM_IDLE_TIMEOUT",
+  key: "AIArb_LLM_STREAM_IDLE_TIMEOUT",
   default: "30",
   effective_value: "30",
   source: "default" as const,
   description_key:
-    "environments.variableDescriptions.QWENPAW_LLM_STREAM_IDLE_TIMEOUT",
+    "environments.variableDescriptions.AIArb_LLM_STREAM_IDLE_TIMEOUT",
   editable: true,
   value_type: "float" as const,
   readonly_reason_code: null,
@@ -92,13 +92,13 @@ beforeEach(() => {
 describe("EnvironmentsPage", () => {
   it("shows known defaults and custom child-process variables", async () => {
     mockApi.listEnvs.mockResolvedValue([
-      { key: "QWENPAW_LLM_STREAM_IDLE_TIMEOUT", value: "30" },
+      { key: "AIArb_LLM_STREAM_IDLE_TIMEOUT", value: "30" },
       { key: "TAVILY_API_KEY", value: "secret" },
     ]);
     renderWithProviders(<EnvironmentsPage />);
 
     expect(
-      await screen.findByText("QWENPAW_LLM_STREAM_IDLE_TIMEOUT"),
+      await screen.findByText("AIArb_LLM_STREAM_IDLE_TIMEOUT"),
     ).toBeTruthy();
     expect(screen.getByText("TAVILY_API_KEY")).toBeTruthy();
     expect(screen.getByText("environments.source.default")).toBeTruthy();
@@ -117,7 +117,7 @@ describe("EnvironmentsPage", () => {
 
   it("adds one custom variable with incremental PATCH", async () => {
     renderWithProviders(<EnvironmentsPage />);
-    await screen.findByText("QWENPAW_LLM_STREAM_IDLE_TIMEOUT");
+    await screen.findByText("AIArb_LLM_STREAM_IDLE_TIMEOUT");
 
     fireEvent.click(screen.getByText("environments.addVariable"));
     fireEvent.change(screen.getByPlaceholderText("VARIABLE_NAME"), {
@@ -194,7 +194,7 @@ describe("EnvironmentsPage", () => {
     mockApi.listEnvCatalog.mockResolvedValue([
       {
         ...timeoutSpec,
-        key: "QWENPAW_WORKING_DIR",
+        key: "AIArb_WORKING_DIR",
         editable: false,
         mutability: "startup_only",
         readonly_reason_code: "startup",
@@ -202,7 +202,7 @@ describe("EnvironmentsPage", () => {
     ]);
     renderWithProviders(<EnvironmentsPage />);
 
-    await screen.findByText("QWENPAW_WORKING_DIR");
+    await screen.findByText("AIArb_WORKING_DIR");
     expect(screen.getByText("environments.startupOnly")).toBeTruthy();
     expect(screen.queryByLabelText("common.edit")).toBeNull();
   });
@@ -242,14 +242,14 @@ describe("EnvironmentsPage", () => {
       { ...timeoutSpec, source: "user", configured: true },
     ]);
     renderWithProviders(<EnvironmentsPage />);
-    await screen.findByText("QWENPAW_LLM_STREAM_IDLE_TIMEOUT");
+    await screen.findByText("AIArb_LLM_STREAM_IDLE_TIMEOUT");
 
     fireEvent.click(screen.getByLabelText("common.reset"));
     const options = mockConfirm.mock.calls[0][0];
     await options.onOk();
 
     expect(mockApi.resetEnv).toHaveBeenCalledWith(
-      "QWENPAW_LLM_STREAM_IDLE_TIMEOUT",
+      "AIArb_LLM_STREAM_IDLE_TIMEOUT",
     );
     expect(mockApi.deleteEnv).not.toHaveBeenCalled();
   });

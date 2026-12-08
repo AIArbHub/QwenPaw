@@ -1720,7 +1720,7 @@ const useOsStylesBase = createStyles(({ css }, { p }: { p: OsPalette }) => ({
       .aiarb-btn-icon-only {
         min-width: 44px;
       }
-      .qwenpaw-select-selector {
+      .AIArb-select-selector {
         min-height: 44px !important;
       }
     }

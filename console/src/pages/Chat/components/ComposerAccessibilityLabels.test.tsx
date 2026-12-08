@@ -24,28 +24,28 @@ vi.mock("react-i18next", () => ({
 
 function Harness({ showMarker = true }: { showMarker?: boolean }) {
   return (
-    <div className="shell qwenpaw-chat-anywhere-layout layout-extra">
-      <div className="qwenpaw-chat-anywhere-layout-right right-extra">
-        <div className="qwenpaw-chat-anywhere-layout-right-header header-extra">
+    <div className="shell AIArb-chat-anywhere-layout layout-extra">
+      <div className="AIArb-chat-anywhere-layout-right right-extra">
+        <div className="AIArb-chat-anywhere-layout-right-header header-extra">
           {showMarker ? <ComposerAccessibilityLabels /> : null}
         </div>
-        <div className="qwenpaw-chat-anywhere-chat-sender sender-shell-extra">
-          <div className="qwenpaw-sender sender-extra">
-            <div className="qwenpaw-sender-prefix prefix-extra">
+        <div className="AIArb-chat-anywhere-chat-sender sender-shell-extra">
+          <div className="AIArb-sender sender-extra">
+            <div className="AIArb-sender-prefix prefix-extra">
               <button
                 type="button"
-                className="qwenpaw-sender-actions-btn spark-button"
+                className="AIArb-sender-actions-btn spark-button"
               >
                 <svg aria-label="spark-mic-line" />
               </button>
             </div>
-            <div className="qwenpaw-sender-actions-list actions-extra">
+            <div className="AIArb-sender-actions-list actions-extra">
               <button type="button" className="attachment-action">
                 Attach file
               </button>
               <button
                 type="button"
-                className="qwenpaw-sender-actions-btn spark-button"
+                className="AIArb-sender-actions-btn spark-button"
               >
                 <svg aria-label="arrow-up" />
               </button>
@@ -69,9 +69,9 @@ describe("ComposerAccessibilityLabels", () => {
     });
     const attachment = screen.getByRole("button", { name: "Attach file" });
     const send = screen.getByRole("button", { name: "Send message" });
-    expect(microphone).not.toHaveAttribute("data-qwenpaw-composer-submit");
-    expect(attachment).not.toHaveAttribute("data-qwenpaw-composer-submit");
-    expect(send).toHaveAttribute("data-qwenpaw-composer-submit", "true");
+    expect(microphone).not.toHaveAttribute("data-AIArb-composer-submit");
+    expect(attachment).not.toHaveAttribute("data-AIArb-composer-submit");
+    expect(send).toHaveAttribute("data-AIArb-composer-submit", "true");
 
     inputState.loading = true;
     view.rerender(<Harness />);
@@ -79,18 +79,18 @@ describe("ComposerAccessibilityLabels", () => {
       screen.getByRole("button", { name: "Start voice recording" }),
     ).toBeTruthy();
     const stop = screen.getByRole("button", { name: "Stop generating" });
-    expect(stop).toHaveAttribute("data-qwenpaw-composer-submit", "true");
-    expect(microphone).not.toHaveAttribute("data-qwenpaw-composer-submit");
-    expect(attachment).not.toHaveAttribute("data-qwenpaw-composer-submit");
+    expect(stop).toHaveAttribute("data-AIArb-composer-submit", "true");
+    expect(microphone).not.toHaveAttribute("data-AIArb-composer-submit");
+    expect(attachment).not.toHaveAttribute("data-AIArb-composer-submit");
   });
 
   it("labels replaced SDK actions and disconnects its local observer", async () => {
     const view = render(<Harness />);
     const actions = view.container.querySelector<HTMLElement>(
-      ".qwenpaw-sender-actions-list",
+      ".AIArb-sender-actions-list",
     )!;
     actions.innerHTML = `
-      <button class="spark-button qwenpaw-sender-actions-btn" type="button">
+      <button class="spark-button AIArb-sender-actions-btn" type="button">
         <svg aria-label="arrow-up"></svg>
       </button>
     `;
@@ -101,7 +101,7 @@ describe("ComposerAccessibilityLabels", () => {
 
     view.rerender(<Harness showMarker={false} />);
     actions.innerHTML = `
-      <button class="qwenpaw-sender-actions-btn spark-button" type="button">
+      <button class="AIArb-sender-actions-btn spark-button" type="button">
         <svg aria-label="arrow-up"></svg>
       </button>
     `;

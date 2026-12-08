@@ -18,7 +18,7 @@ const terminal = new Set([
   "failed",
   "interrupted",
 ]);
-const ACTIVE_JOBS = "qwenpaw.portability.activeImports";
+const ACTIVE_JOBS = "AIArb.portability.activeImports";
 const RECONNECT_INITIAL_MS = 750;
 const RECONNECT_MAX_MS = 15_000;
 

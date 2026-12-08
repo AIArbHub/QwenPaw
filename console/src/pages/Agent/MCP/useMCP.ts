@@ -38,7 +38,7 @@ export function useMCP() {
     null,
   );
   const selectedAgentInfo = agents.find((item) => item.id === selectedAgent);
-  const selectedBackend = selectedAgentInfo?.backend ?? "qwenpaw";
+  const selectedBackend = selectedAgentInfo?.backend ?? "AIArb";
   const capabilities = useBackendCapabilities(selectedAgentInfo);
   const canDiscoverProviderMCP = Boolean(capabilities?.provider_mcp_discovery);
   const [clients, setClients] = useState<MCPClientInfo[]>([]);
@@ -91,7 +91,7 @@ export function useMCP() {
       if (!isCurrentRequest()) return;
       let discoveredServers: HarnessDiscoveredMCPServer[] = [];
       let discoveryWarning = "";
-      if (selectedBackend !== "qwenpaw" && canDiscoverProviderMCP) {
+      if (selectedBackend !== "AIArb" && canDiscoverProviderMCP) {
         try {
           const discovered = await harnessApi.listMCP(selectedBackend);
           discoveredServers = discovered.servers;

@@ -115,7 +115,7 @@ describe("ConsolePollService", () => {
     mocks.subscribeDesktop.mockReset();
     mocks.setApprovals.mockReset();
     mocks.getPushMessages.mockResolvedValue(respond([]));
-    document.title = "QwenPaw";
+    document.title = "AIArb";
     setHidden(false);
   });
 
@@ -187,7 +187,7 @@ describe("ConsolePollService", () => {
       .mockReturnValueOnce(first.promise)
       .mockResolvedValueOnce(newDisconnect);
     const view = render(<ConsolePollService />);
-    act(() => window.dispatchEvent(new Event("qwenpaw:auth-changed")));
+    act(() => window.dispatchEvent(new Event("AIArb:auth-changed")));
     await poll(0);
     await act(async () => first.resolve(oldDisconnect));
     expect(oldDisconnect).toHaveBeenCalledOnce();
@@ -586,20 +586,20 @@ describe("ConsolePollService", () => {
     render(<ConsolePollService />);
     await poll(0);
     act(() => {
-      document.title = "• Project plan · QwenPaw";
+      document.title = "• Project plan · AIArb";
       document.dispatchEvent(
-        new CustomEvent("qwenpaw:document-title-change", {
+        new CustomEvent("AIArb:document-title-change", {
           detail: document.title,
         }),
       );
     });
 
     await poll(800);
-    expect(document.title).toBe("• Project plan · QwenPaw");
+    expect(document.title).toBe("• Project plan · AIArb");
     await poll(800);
-    expect(document.title).toBe("• Project plan · QwenPaw");
+    expect(document.title).toBe("• Project plan · AIArb");
     await poll(AUTO_DISMISS_MS);
-    expect(document.title).toBe("• Project plan · QwenPaw");
+    expect(document.title).toBe("• Project plan · AIArb");
   });
 
   it("does not blink the title while the tab is visible", async () => {
@@ -611,7 +611,7 @@ describe("ConsolePollService", () => {
       await vi.advanceTimersByTimeAsync(3000);
     });
 
-    expect(document.title).toBe("QwenPaw");
+    expect(document.title).toBe("AIArb");
   });
 
   it("blinks the title while a bubble is shown and the tab is hidden", async () => {
@@ -623,12 +623,12 @@ describe("ConsolePollService", () => {
     await act(async () => {
       await vi.advanceTimersByTimeAsync(800);
     });
-    expect(document.title).toBe(`${TITLE_BLINK_PREFIX}QwenPaw`);
+    expect(document.title).toBe(`${TITLE_BLINK_PREFIX}AIArb`);
 
     await act(async () => {
       await vi.advanceTimersByTimeAsync(800);
     });
-    expect(document.title).toBe("QwenPaw");
+    expect(document.title).toBe("AIArb");
   });
 
   it("restores the title once the last bubble disappears", async () => {
@@ -641,7 +641,7 @@ describe("ConsolePollService", () => {
       await vi.advanceTimersByTimeAsync(AUTO_DISMISS_MS + 1000);
     });
 
-    expect(document.title).toBe("QwenPaw");
+    expect(document.title).toBe("AIArb");
   });
 
   it("restores the title when the tab becomes visible again", async () => {
@@ -653,12 +653,12 @@ describe("ConsolePollService", () => {
     await act(async () => {
       await vi.advanceTimersByTimeAsync(800);
     });
-    expect(document.title).toBe(`${TITLE_BLINK_PREFIX}QwenPaw`);
+    expect(document.title).toBe(`${TITLE_BLINK_PREFIX}AIArb`);
 
     setHidden(false);
     fireVisibility("visible");
 
-    expect(document.title).toBe("QwenPaw");
+    expect(document.title).toBe("AIArb");
   });
 
   it("ignores a visibilitychange to hidden", async () => {
@@ -705,11 +705,11 @@ describe("ConsolePollService", () => {
     await act(async () => {
       await vi.advanceTimersByTimeAsync(800);
     });
-    expect(document.title).toBe(`${TITLE_BLINK_PREFIX}QwenPaw`);
+    expect(document.title).toBe(`${TITLE_BLINK_PREFIX}AIArb`);
 
     unmount();
 
-    expect(document.title).toBe("QwenPaw");
+    expect(document.title).toBe("AIArb");
   });
 
   it("captures the title that was present at mount", async () => {
@@ -726,7 +726,7 @@ describe("ConsolePollService", () => {
     expect(document.title).toBe(`${TITLE_BLINK_PREFIX}Original Page`);
   });
 
-  it.each(["Models · QwenPaw", "Project plan · QwenPaw"])(
+  it.each(["Models · AIArb", "Project plan · AIArb"])(
     "blinks the latest page or session title (%s)",
     async (title) => {
       mocks.getPushMessages.mockResolvedValue(respond([]));
@@ -736,7 +736,7 @@ describe("ConsolePollService", () => {
       act(() => {
         document.title = title;
         document.dispatchEvent(
-          new CustomEvent("qwenpaw:document-title-change", {
+          new CustomEvent("AIArb:document-title-change", {
             detail: document.title,
           }),
         );
@@ -755,7 +755,7 @@ describe("ConsolePollService", () => {
     },
   );
 
-  it.each(["Models · QwenPaw", "Renamed conversation · QwenPaw"])(
+  it.each(["Models · AIArb", "Renamed conversation · AIArb"])(
     "adopts the latest title while blinking is active (%s)",
     async (title) => {
       setHidden(true);
@@ -763,12 +763,12 @@ describe("ConsolePollService", () => {
       render(<ConsolePollService />);
       await poll(0);
       await poll(800);
-      expect(document.title).toBe(`${TITLE_BLINK_PREFIX}QwenPaw`);
+      expect(document.title).toBe(`${TITLE_BLINK_PREFIX}AIArb`);
 
       act(() => {
         document.title = title;
         document.dispatchEvent(
-          new CustomEvent("qwenpaw:document-title-change", {
+          new CustomEvent("AIArb:document-title-change", {
             detail: document.title,
           }),
         );

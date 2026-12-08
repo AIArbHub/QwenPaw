@@ -87,11 +87,11 @@ describe("dockerReferenceParts", () => {
 });
 
 it("matches Docker Hub aliases without conflating registries or tags", () => {
-  const key = dockerReferenceKey("agentscope/qwenpaw:latest");
-  expect(dockerReferenceKey("docker.io/agentscope/qwenpaw:latest")).toBe(key);
-  expect(dockerReferenceKey("index.docker.io/agentscope/qwenpaw")).toBe(key);
+  const key = dockerReferenceKey("agentscope/AIArb:latest");
+  expect(dockerReferenceKey("docker.io/agentscope/AIArb:latest")).toBe(key);
+  expect(dockerReferenceKey("index.docker.io/agentscope/AIArb")).toBe(key);
   expect(
-    dockerReferenceKey("registry.example.com/agentscope/qwenpaw"),
+    dockerReferenceKey("registry.example.com/agentscope/AIArb"),
   ).not.toBe(key);
-  expect(dockerReferenceKey("agentscope/qwenpaw:v2")).not.toBe(key);
+  expect(dockerReferenceKey("agentscope/AIArb:v2")).not.toBe(key);
 });

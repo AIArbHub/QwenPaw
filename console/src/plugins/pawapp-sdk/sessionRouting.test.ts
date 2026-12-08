@@ -27,11 +27,11 @@ vi.mock("@agentscope-ai/chat", () => ({
 const deployments = [
   { name: "root", basename: "/", prefix: "" },
   { name: "default console", basename: undefined, prefix: "/console" },
-  { name: "custom prefix", basename: "/qwenpaw", prefix: "/qwenpaw" },
+  { name: "custom prefix", basename: "/AIArb", prefix: "/AIArb" },
   {
     name: "nested prefix",
-    basename: "/apps/qwenpaw",
-    prefix: "/apps/qwenpaw",
+    basename: "/apps/AIArb",
+    prefix: "/apps/AIArb",
   },
   { name: "apps prefix", basename: "/apps", prefix: "/apps" },
   { name: "chat prefix", basename: "/chat", prefix: "/chat" },
@@ -72,7 +72,7 @@ describe.each(deployments)(
             headers: { "content-type": "application/json" },
           }),
       );
-      vi.stubGlobal("QwenPaw", {
+      vi.stubGlobal("AIArb", {
         host: {
           getSelectedAgentId: () => "default",
           getCurrentSessionId: hooks.getCurrentSessionId,

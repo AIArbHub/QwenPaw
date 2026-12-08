@@ -10,7 +10,7 @@ export function PressFeedback() {
     const target = (event: Event) =>
       event.target instanceof Element
         ? event.target.closest<HTMLElement>(
-            ".ant-btn-primary, .qwenpaw-btn-primary, button[data-press]",
+            ".ant-btn-primary, .AIArb-btn-primary, button[data-press]",
           )
         : null;
     const settle = (element: HTMLElement, scale: number) => {

@@ -11,9 +11,9 @@ export const PUSH_MESSAGE_SOURCES = [
   "community",
 ] as const;
 
-export const INBOX_CHANGED_EVENT = "qwenpaw:inbox-changed";
-export const INBOX_OPEN_EVENT = "qwenpaw:inbox-open";
-export const INBOX_SOURCE_STORAGE_KEY = "qwenpaw.inbox.sourceType";
+export const INBOX_CHANGED_EVENT = "AIArb:inbox-changed";
+export const INBOX_OPEN_EVENT = "AIArb:inbox-open";
+export const INBOX_SOURCE_STORAGE_KEY = "AIArb.inbox.sourceType";
 
 export interface InboxChange {
   readIds?: string[];

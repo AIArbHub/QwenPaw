@@ -49,14 +49,14 @@ describe("officialPluginVersions", () => {
 
   it("groups same-name releases even when their package IDs changed", () => {
     const groups = groupOfficialPlugins([
-      makeEntry("qwenpaw-data", "0.1.1", { name: "QwenPaw-Data" }),
-      makeEntry("datapaw", "0.2.0", { name: "QwenPaw-Data" }),
+      makeEntry("AIArb-data", "0.1.1", { name: "AIArb-Data" }),
+      makeEntry("datapaw", "0.2.0", { name: "AIArb-Data" }),
     ]);
 
     expect(groups).toHaveLength(1);
     expect(groups[0].versions.map((entry) => entry.plugin_id)).toEqual([
       "datapaw",
-      "qwenpaw-data",
+      "AIArb-data",
     ]);
     expect(groups[0].defaultVersion.version).toBe("0.2.0");
   });

@@ -15,7 +15,7 @@ from typing import Any, Optional
 
 import httpx
 
-from qwenpaw.plugins import SDKError
+from aiarb.plugins import SDKError
 
 from . import hardware as system_info
 from .model_types import (

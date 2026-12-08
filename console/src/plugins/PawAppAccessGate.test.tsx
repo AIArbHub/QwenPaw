@@ -111,7 +111,7 @@ describe("PawApp mount authentication", () => {
     mocks.prepare.mockReturnValue(new Promise(() => {}));
     await act(async () => {
       mocks.token = "user-b";
-      window.dispatchEvent(new Event("qwenpaw:auth-changed"));
+      window.dispatchEvent(new Event("AIArb:auth-changed"));
     });
     expect(screen.queryByText("app content")).toBeNull();
   });

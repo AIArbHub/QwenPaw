@@ -66,7 +66,7 @@
   color: var(--app-text);
 
   :global {
-    .qwenpaw-space-item {
+    .AIArb-space-item {
       display: flex;
       align-items: center;
       justify-content: center;
@@ -156,7 +156,7 @@
     padding: 4px;
 
     :global {
-      .qwenpaw-menu {
+      .AIArb-menu {
         background: transparent !important;
       }
     }
@@ -181,7 +181,7 @@
     // agentScopedSection / sessionArea / collapseToggleContainer become flex
     // items and only the session area scrolls.
     :global {
-      .qwenpaw-layout-sider-children {
+      .AIArb-layout-sider-children {
         flex: 1;
         display: flex;
         flex-direction: column;
@@ -196,7 +196,7 @@
     flex-direction: column;
     padding: 0 8px;
 
-    :global(.qwenpaw-layout-sider-children) {
+    :global(.AIArb-layout-sider-children) {
       height: 100%;
       min-height: 0;
       display: flex;
@@ -221,8 +221,8 @@
 
     :global {
       /* Center icon in collapsed menu items */
-      .qwenpaw-menu-item,
-      .qwenpaw-menu-submenu .qwenpaw-menu-item {
+      .AIArb-menu-item,
+      .AIArb-menu-submenu .AIArb-menu-item {
         padding-left: 0 !important;
         padding-right: 0 !important;
         display: flex !important;
@@ -232,32 +232,32 @@
       }
 
       /* Ensure icon container allows badge overflow */
-      .qwenpaw-menu-item-icon,
-      .qwenpaw-menu-item :is(.anticon, .lucide) {
+      .AIArb-menu-item-icon,
+      .AIArb-menu-item :is(.anticon, .lucide) {
         overflow: visible !important;
       }
 
       /* Hide label text in collapsed mode */
-      .qwenpaw-menu-title-content,
-      .qwenpaw-menu-item > span:not([role]):not(.qwenpaw-badge),
-      .qwenpaw-menu-item-only-child > span:not(.qwenpaw-badge) {
+      .AIArb-menu-title-content,
+      .AIArb-menu-item > span:not([role]):not(.AIArb-badge),
+      .AIArb-menu-item-only-child > span:not(.AIArb-badge) {
         display: none !important;
       }
 
       /* Hide group labels */
-      .qwenpaw-menu-submenu-title {
+      .AIArb-menu-submenu-title {
         display: none !important;
       }
     }
   }
 
   :global {
-    .qwenpaw-menu {
+    .AIArb-menu {
       border-inline-end: 0 !important;
     }
 
     /* Group title (一级菜单分组) */
-    .qwenpaw-menu-submenu-title {
+    .AIArb-menu-submenu-title {
       font-family: "PingFang SC", sans-serif !important;
       font-size: 12px !important;
       font-weight: 500 !important;
@@ -274,36 +274,36 @@
     }
 
     /* Hide submenu arrow */
-    .qwenpaw-menu-submenu-arrow {
+    .AIArb-menu-submenu-arrow {
       display: none !important;
     }
 
     /* Always expand submenus */
-    .qwenpaw-menu-submenu {
-      > .qwenpaw-menu {
+    .AIArb-menu-submenu {
+      > .AIArb-menu {
         display: block !important;
       }
     }
 
     /* Menu item padding - align all items */
-    .qwenpaw-menu-item {
+    .AIArb-menu-item {
       padding-left: 8px !important;
     }
 
     /* Remove submenu indent - align with parent */
-    .qwenpaw-menu-submenu .qwenpaw-menu-item {
+    .AIArb-menu-submenu .AIArb-menu-item {
       padding-left: 8px !important;
     }
 
     /* Selected item */
-    .qwenpaw-menu-item-selected {
+    .AIArb-menu-item-selected {
       background: var(--app-nav-selected-bg) !important;
       color: var(--app-nav-selected-text) !important;
       display: flex !important;
       align-items: center !important;
       justify-content: center !important;
 
-      .qwenpaw-menu-title-content {
+      .AIArb-menu-title-content {
         display: flex !important;
         align-items: center !important;
       }
@@ -315,7 +315,7 @@
     }
 
     /* Selected submenu item - keep text color unchanged */
-    .qwenpaw-menu-submenu .qwenpaw-menu-item-selected {
+    .AIArb-menu-submenu .AIArb-menu-item-selected {
       color: var(--app-nav-selected-text) !important;
     }
   }
@@ -342,13 +342,13 @@
   }
 
   :global {
-    .qwenpaw-menu {
+    .AIArb-menu {
       background: var(--app-shell-bg) !important;
       border-inline-end: 0 !important;
     }
 
     /* Group title (sub-menu label) */
-    .qwenpaw-menu-submenu-title {
+    .AIArb-menu-submenu-title {
       color: rgba(255, 255, 255, 0.45) !important;
 
       /* No hover effect for group titles in dark mode */
@@ -359,18 +359,18 @@
     }
 
     /* Regular menu item */
-    .qwenpaw-menu-item {
+    .AIArb-menu-item {
       color: rgba(255, 255, 255, 0.75) !important;
     }
 
     /* Hover state - only for menu items, not group titles */
-    .qwenpaw-menu-item:hover {
+    .AIArb-menu-item:hover {
       background: rgba(255, 255, 255, 0.1) !important;
       color: rgba(255, 255, 255, 0.95) !important;
     }
 
     /* Selected item */
-    .qwenpaw-menu-item-selected {
+    .AIArb-menu-item-selected {
       background: color-mix(
         in srgb,
         var(--app-accent) 50%,
@@ -743,7 +743,7 @@
 
 .quickSettingsPopover {
   :global(.ant-popover-inner),
-  :global(.qwenpaw-popover-inner) {
+  :global(.AIArb-popover-inner) {
     padding: 0 !important;
     overflow: hidden;
     border: 0;
@@ -753,13 +753,13 @@
   }
 
   :global(.ant-popover-inner-content),
-  :global(.qwenpaw-popover-inner-content) {
+  :global(.AIArb-popover-inner-content) {
     overflow: hidden;
     border-radius: inherit;
   }
 
   :global(.ant-popover-arrow),
-  :global(.qwenpaw-popover-arrow) {
+  :global(.AIArb-popover-arrow) {
     display: none;
   }
 }
@@ -767,7 +767,7 @@
 .collapsedHistoryPopover,
 .collapsedAgentPopover {
   :global(.ant-popover-inner),
-  :global(.qwenpaw-popover-inner) {
+  :global(.AIArb-popover-inner) {
     padding: 0 !important;
     overflow: hidden;
     border: 1px solid rgba(26, 23, 22, 0.08);
@@ -777,7 +777,7 @@
   }
 
   :global(.ant-popover-inner-content),
-  :global(.qwenpaw-popover-inner-content) {
+  :global(.AIArb-popover-inner-content) {
     height: 100%;
   }
 }
@@ -1207,7 +1207,7 @@
 
 // ─── Update Modal ─────────────────────────────────────────────────────────────
 .updateModal {
-  :global(.qwenpaw-modal-content) {
+  :global(.AIArb-modal-content) {
     padding: 0 !important;
     border-radius: 12px !important;
     overflow: visible !important;
@@ -1215,26 +1215,26 @@
     border: none !important;
   }
 
-  :global(.qwenpaw-modal-body) {
+  :global(.AIArb-modal-body) {
     padding: 0 !important;
   }
 
-  :global(.qwenpaw-modal-footer) {
+  :global(.AIArb-modal-footer) {
     padding: 12px 24px;
     margin-top: 0;
   }
 
-  :global(.qwenpaw-modal-header) {
+  :global(.AIArb-modal-header) {
     display: none !important;
   }
 
-  :global(.qwenpaw-modal-close) {
+  :global(.AIArb-modal-close) {
     display: none !important;
   }
 }
 
 .updateModalBanner {
-  background: url("/public/qwenpawBack.png") no-repeat center top;
+  background: url("/public/AIArbBack.png") no-repeat center top;
   background-size: contain;
   padding: 48px 28px 0px;
   display: flex;
@@ -1357,7 +1357,7 @@
     color: rgba(255, 255, 255, 0.85);
 
     /* Text buttons (Docs / FAQ / GitHub / Changelog) */
-    :global(.qwenpaw-btn-text),
+    :global(.AIArb-btn-text),
     :global(.ant-btn-text) {
       color: rgba(255, 255, 255, 0.75) !important;
 
@@ -1386,7 +1386,7 @@
   .collapsedHistoryPopover,
   .collapsedAgentPopover {
     :global(.ant-popover-inner),
-    :global(.qwenpaw-popover-inner) {
+    :global(.AIArb-popover-inner) {
       border-color: rgba(255, 255, 255, 0.1);
       background: var(--app-surface) !important;
       box-shadow: 0 12px 32px rgba(0, 0, 0, 0.42);

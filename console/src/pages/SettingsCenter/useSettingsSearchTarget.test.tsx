@@ -93,7 +93,7 @@ describe("settings search disclosure targeting", () => {
       );
       return (
         <div ref={root}>
-          <div className="qwenpaw-spark-title">By model</div>
+          <div className="AIArb-spark-title">By model</div>
         </div>
       );
     }

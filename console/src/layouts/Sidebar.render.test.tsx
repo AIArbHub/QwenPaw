@@ -25,7 +25,7 @@ import {
 
 // ---- Hoisted mocks ---------------------------------------------------------
 
-vi.hoisted(() => vi.stubEnv("VITE_CONSOLE_BASENAME", "/qwenpaw"));
+vi.hoisted(() => vi.stubEnv("VITE_CONSOLE_BASENAME", "/AIArb"));
 afterAll(() => vi.unstubAllEnvs());
 
 const mocks = vi.hoisted(() => ({
@@ -92,7 +92,7 @@ vi.mock("../stores/agentStore", () => ({
         id: "agent-1",
         name: "Primary",
         enabled: true,
-        backend: "qwenpaw",
+        backend: "AIArb",
         backend_capabilities: { workspace_ui: true },
       },
     ],
@@ -445,8 +445,8 @@ describe("Sidebar", () => {
 
   beforeEach(() => {
     mockMobileViewport(false);
-    localStorage.removeItem("qwenpaw_sidebar_collapsed");
-    localStorage.setItem("qwenpaw_sidebar_tools_mode", "2");
+    localStorage.removeItem("AIArb_sidebar_collapsed");
+    localStorage.setItem("AIArb_sidebar_tools_mode", "2");
     mocks.sidebar.focusItemIds = ["core.workspace", "core.models"];
     mocks.sidebar.hiddenPluginItemIds = [];
     mocks.menuItems = [workspaceItem, inboxItem, modelsItem];
@@ -508,7 +508,7 @@ describe("Sidebar", () => {
   });
 
   it("cycles collapsed, compact and detailed tools without folding on navigation", () => {
-    localStorage.removeItem("qwenpaw_sidebar_tools_mode");
+    localStorage.removeItem("AIArb_sidebar_tools_mode");
     renderSidebar();
     expect(
       screen.queryByRole("button", { name: "Workspace" }),
@@ -518,18 +518,18 @@ describe("Sidebar", () => {
     expect(
       screen.getByRole("button", { name: "Detailed tools" }),
     ).toHaveAttribute("aria-expanded", "true");
-    expect(localStorage.getItem("qwenpaw_sidebar_tools_mode")).toBe("1");
+    expect(localStorage.getItem("AIArb_sidebar_tools_mode")).toBe("1");
     fireEvent.click(screen.getByRole("button", { name: "Detailed tools" }));
-    expect(localStorage.getItem("qwenpaw_sidebar_tools_mode")).toBe("2");
+    expect(localStorage.getItem("AIArb_sidebar_tools_mode")).toBe("2");
     fireEvent.click(screen.getByTestId("tool-header-toggle"));
-    expect(localStorage.getItem("qwenpaw_sidebar_tools_mode")).toBe("0");
+    expect(localStorage.getItem("AIArb_sidebar_tools_mode")).toBe("0");
     expect(
       screen.queryByRole("button", { name: "Pin tools" }),
     ).not.toBeInTheDocument();
   });
 
   it("shows navigation labels as tooltips in compact tools mode", async () => {
-    localStorage.setItem("qwenpaw_sidebar_tools_mode", "1");
+    localStorage.setItem("AIArb_sidebar_tools_mode", "1");
     renderSidebar();
 
     fireEvent.mouseEnter(screen.getByRole("button", { name: "Workspace" }));
@@ -538,7 +538,7 @@ describe("Sidebar", () => {
   });
 
   it("keeps compact navigation tooltips from blocking adjacent items", async () => {
-    localStorage.setItem("qwenpaw_sidebar_tools_mode", "1");
+    localStorage.setItem("AIArb_sidebar_tools_mode", "1");
     mocks.sidebar.focusItemIds = ["core.marketplace", "core.inbox"];
     mocks.menuItems = [marketplaceItem, inboxItem, modelsItem];
     mocks.routes = [
@@ -559,12 +559,12 @@ describe("Sidebar", () => {
   });
 
   it("collapses tools when the open header blank area is clicked", async () => {
-    localStorage.setItem("qwenpaw_sidebar_tools_mode", "1");
+    localStorage.setItem("AIArb_sidebar_tools_mode", "1");
     renderSidebar();
 
     fireEvent.click(screen.getByTestId("tool-header-toggle"));
 
-    expect(localStorage.getItem("qwenpaw_sidebar_tools_mode")).toBe("0");
+    expect(localStorage.getItem("AIArb_sidebar_tools_mode")).toBe("0");
     await waitFor(() =>
       expect(
         screen.queryByRole("button", { name: "Workspace" }),
@@ -574,13 +574,13 @@ describe("Sidebar", () => {
   });
 
   it("restores the previous detailed mode after a header collapse", async () => {
-    localStorage.setItem("qwenpaw_sidebar_tools_mode", "2");
+    localStorage.setItem("AIArb_sidebar_tools_mode", "2");
     renderSidebar();
 
     fireEvent.click(screen.getByTestId("tool-header-toggle"));
 
-    expect(localStorage.getItem("qwenpaw_sidebar_tools_mode")).toBe("0");
-    expect(localStorage.getItem("qwenpaw_sidebar_tools_last_open_mode")).toBe(
+    expect(localStorage.getItem("AIArb_sidebar_tools_mode")).toBe("0");
+    expect(localStorage.getItem("AIArb_sidebar_tools_last_open_mode")).toBe(
       "2",
     );
     await waitFor(() =>
@@ -591,7 +591,7 @@ describe("Sidebar", () => {
 
     fireEvent.click(screen.getByTestId("tool-header-toggle"));
 
-    expect(localStorage.getItem("qwenpaw_sidebar_tools_mode")).toBe("2");
+    expect(localStorage.getItem("AIArb_sidebar_tools_mode")).toBe("2");
     await waitFor(() =>
       expect(screen.getByRole("button", { name: "Workspace" })).toBeVisible(),
     );
@@ -735,7 +735,7 @@ describe("Sidebar", () => {
       new DOMException("Identity changed", "AbortError"),
     );
     const onDone = vi.fn();
-    window.addEventListener("qwenpaw:sidebar-switch-done", onDone);
+    window.addEventListener("AIArb:sidebar-switch-done", onDone);
     renderSidebar();
     const pathBefore = screen.getByTestId("probe-path").textContent;
     fireEvent.click(await screen.findByTestId("sl-click"));
@@ -743,7 +743,7 @@ describe("Sidebar", () => {
     await waitFor(() => expect(onDone).toHaveBeenCalledOnce());
     expect(screen.getByTestId("probe-path").textContent).toBe(pathBefore);
     expect(mocks.finishSessionSwitch).toHaveBeenCalledOnce();
-    window.removeEventListener("qwenpaw:sidebar-switch-done", onDone);
+    window.removeEventListener("AIArb:sidebar-switch-done", onDone);
   });
 
   it("快速接管先清理提交意图时仍释放当前预加载的轮询锁", async () => {
@@ -852,10 +852,10 @@ describe("Sidebar", () => {
     const listener = () => {
       fired = true;
     };
-    window.addEventListener("qwenpaw:sidebar-new-chat", listener);
+    window.addEventListener("AIArb:sidebar-new-chat", listener);
     fireEvent.click(btns[0]);
     expect(fired).toBe(true);
-    window.removeEventListener("qwenpaw:sidebar-new-chat", listener);
+    window.removeEventListener("AIArb:sidebar-new-chat", listener);
   });
 
   it("cancels an in-flight sidebar switch before opening a new task", async () => {
@@ -871,7 +871,7 @@ describe("Sidebar", () => {
       mocks.isSessionSwitching = false;
     });
     const onDone = vi.fn();
-    window.addEventListener("qwenpaw:sidebar-switch-done", onDone);
+    window.addEventListener("AIArb:sidebar-switch-done", onDone);
     renderWithProviders(
       <>
         <Sidebar selectedKey="core.workspace" />
@@ -892,8 +892,8 @@ describe("Sidebar", () => {
       await pending;
     });
     expect(screen.getByTestId("probe-path").textContent).toBe("/chat");
-    window.removeEventListener("qwenpaw:sidebar-switch-done", onDone);
-    sessionStorage.removeItem("qwenpaw_pending_new_chat");
+    window.removeEventListener("AIArb:sidebar-switch-done", onDone);
+    sessionStorage.removeItem("AIArb_pending_new_chat");
   });
 
   it("collapses into the icon nav and expands back", async () => {
@@ -1059,7 +1059,7 @@ describe("Sidebar", () => {
     beforeEach(() => {
       mocks.authStatus = { enabled: true, mode: "normal" };
       vi.mocked(clearAuthToken).mockClear();
-      location = { pathname: "/qwenpaw/chat", href: "" };
+      location = { pathname: "/AIArb/chat", href: "" };
       Object.defineProperty(window, "location", {
         configurable: true,
         value: location,
@@ -1072,7 +1072,7 @@ describe("Sidebar", () => {
 
     it.each([
       ["/chat", "/login"],
-      ["/qwenpaw/chat", "/qwenpaw/login"],
+      ["/AIArb/chat", "/AIArb/login"],
     ])(
       "logs out from %s without losing the deployment prefix",
       async (pathname, target) => {
@@ -1107,7 +1107,7 @@ describe("Sidebar", () => {
         });
         fireEvent.click(screen.getByText("account.save"));
 
-        await waitFor(() => expect(location.href).toBe("/qwenpaw/login"));
+        await waitFor(() => expect(location.href).toBe("/AIArb/login"));
         expect(clearAuthToken).toHaveBeenCalledOnce();
         if (hubMode) {
           expect(mocks.changePassword).toHaveBeenCalledWith("new-password");
@@ -1277,7 +1277,7 @@ describe("Sidebar", () => {
     "opens the inbox destination (collapsed=$collapsed, pending=$pending)",
     async ({ collapsed, pending }) => {
       if (collapsed) {
-        localStorage.setItem("qwenpaw_sidebar_collapsed", "true");
+        localStorage.setItem("AIArb_sidebar_collapsed", "true");
       }
       mocks.approvals = pending ? [{ request_id: "req-1" }] : [];
       await act(async () => {
@@ -1309,7 +1309,7 @@ describe("Sidebar", () => {
       await waitFor(() => {
         expect(screen.queryByText("Workspace")).toBeNull();
       });
-      expect(localStorage.getItem("qwenpaw_sidebar_collapsed")).toBe("true");
+      expect(localStorage.getItem("AIArb_sidebar_collapsed")).toBe("true");
       view.unmount();
 
       // Remount simulates the reload: it must start collapsed (72px).
@@ -1320,7 +1320,7 @@ describe("Sidebar", () => {
     });
 
     it("restores the expanded state after a reload", async () => {
-      localStorage.setItem("qwenpaw_sidebar_collapsed", "true");
+      localStorage.setItem("AIArb_sidebar_collapsed", "true");
       const view = renderSidebar();
       expect(renderedSider()).toHaveStyle({ width: "72px", minWidth: "72px" });
 
@@ -1330,7 +1330,7 @@ describe("Sidebar", () => {
       await waitFor(() => {
         expect(screen.getByText("Workspace")).toBeTruthy();
       });
-      expect(localStorage.getItem("qwenpaw_sidebar_collapsed")).toBeNull();
+      expect(localStorage.getItem("AIArb_sidebar_collapsed")).toBeNull();
       view.unmount();
 
       // Remount simulates the reload: it must start expanded (280px).
@@ -1348,20 +1348,20 @@ describe("Sidebar", () => {
 
       expect(renderedSider()).toHaveStyle({ width: "56px", minWidth: "56px" });
       // A viewport-driven collapse must not write the user preference.
-      expect(localStorage.getItem("qwenpaw_sidebar_collapsed")).toBeNull();
+      expect(localStorage.getItem("AIArb_sidebar_collapsed")).toBeNull();
     });
 
     it("does not override the stored preference on mobile", async () => {
-      localStorage.setItem("qwenpaw_sidebar_collapsed", "true");
+      localStorage.setItem("AIArb_sidebar_collapsed", "true");
       mockMobileViewport(true);
       renderSidebar();
 
       expect(renderedSider()).toHaveStyle({ width: "56px", minWidth: "56px" });
-      expect(localStorage.getItem("qwenpaw_sidebar_collapsed")).toBe("true");
+      expect(localStorage.getItem("AIArb_sidebar_collapsed")).toBe("true");
     });
 
     it("restores the stored collapsed preference when back on desktop", async () => {
-      localStorage.setItem("qwenpaw_sidebar_collapsed", "true");
+      localStorage.setItem("AIArb_sidebar_collapsed", "true");
       renderSidebar();
       expect(renderedSider()).toHaveStyle({ width: "72px", minWidth: "72px" });
 
@@ -1397,7 +1397,7 @@ describe("Sidebar", () => {
         });
       });
       // The viewport override must stay transient.
-      expect(localStorage.getItem("qwenpaw_sidebar_collapsed")).toBeNull();
+      expect(localStorage.getItem("AIArb_sidebar_collapsed")).toBeNull();
 
       resizeViewport(false);
       await waitFor(() => {

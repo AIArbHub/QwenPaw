@@ -157,11 +157,11 @@ describe("original chunk diagnostics", () => {
       automaticReloadAttempted: true,
       resourceUrl: resource.replace(grant, "[redacted]"),
     });
-    expect(sessionStorage.getItem("qwenpaw:chunk-diagnostic")).not.toContain(
+    expect(sessionStorage.getItem("AIArb:chunk-diagnostic")).not.toContain(
       grant,
     );
     expect(
-      sessionStorage.getItem("qwenpaw:chunk-diagnostic-before-reload"),
+      sessionStorage.getItem("AIArb:chunk-diagnostic-before-reload"),
     ).not.toContain(grant);
   });
 
@@ -171,14 +171,14 @@ describe("original chunk diagnostics", () => {
     const legacyGrant = "fixture-legacy-grant";
     const path = `${location.origin}/console-frames/${legacyGrant}/assets/old.js`;
     sessionStorage.setItem(
-      "qwenpaw:chunk-diagnostic",
+      "AIArb:chunk-diagnostic",
       JSON.stringify({ ...previous, resourceUrl: path }),
     );
     previous.resourceUrl = path.replace(legacyGrant, "[redacted]");
     expect(readBeforeAutomaticReloadDiagnostic(previous.page)).toEqual(
       previous,
     );
-    expect(sessionStorage.getItem("qwenpaw:chunk-diagnostic")).not.toContain(
+    expect(sessionStorage.getItem("AIArb:chunk-diagnostic")).not.toContain(
       legacyGrant,
     );
     const current = captureChunkDiagnostic(new Error("Failure after refresh"));
@@ -205,7 +205,7 @@ describe("original chunk diagnostics", () => {
     const previous = captureChunkDiagnostic(new Error("Initial failure"));
     previous.automaticReloadAttempted = true;
     sessionStorage.setItem(
-      "qwenpaw:chunk-diagnostic",
+      "AIArb:chunk-diagnostic",
       JSON.stringify(previous),
     );
     const setItem = Storage.prototype.setItem;
@@ -214,7 +214,7 @@ describe("original chunk diagnostics", () => {
       key: string,
       value: string,
     ) {
-      if (key === "qwenpaw:chunk-diagnostic-before-reload") {
+      if (key === "AIArb:chunk-diagnostic-before-reload") {
         throw new DOMException("Storage full", "QuotaExceededError");
       }
       setItem.call(this, key, value);
@@ -225,9 +225,9 @@ describe("original chunk diagnostics", () => {
   });
 
   it("tolerates storage restrictions and malformed stored reports", () => {
-    sessionStorage.setItem("qwenpaw:chunk-diagnostic", "not-json");
+    sessionStorage.setItem("AIArb:chunk-diagnostic", "not-json");
     sessionStorage.setItem(
-      "qwenpaw:chunk-diagnostic-before-reload",
+      "AIArb:chunk-diagnostic-before-reload",
       "not-json",
     );
     expect(readChunkDiagnostic()).toBeNull();

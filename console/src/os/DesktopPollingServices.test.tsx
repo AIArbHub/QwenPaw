@@ -186,7 +186,7 @@ describe("DesktopPollingServices", () => {
     };
     vi.mocked(invoke).mockResolvedValueOnce({ kind: "approval", target });
     await act(async () => {
-      mocks.listeners.get("qwenpaw:open-approval")?.({ payload: target });
+      mocks.listeners.get("AIArb:open-approval")?.({ payload: target });
     });
     expect(invoke).toHaveBeenLastCalledWith("take_notification_target", {
       kind: "approval",
@@ -200,7 +200,7 @@ describe("DesktopPollingServices", () => {
 
     vi.mocked(invoke).mockResolvedValueOnce({ kind: "approval", target });
     await act(async () => {
-      mocks.listeners.get("qwenpaw:open-approval")?.({ payload: target });
+      mocks.listeners.get("AIArb:open-approval")?.({ payload: target });
     });
     expect(useOsRoute.getState().targets["core.chat"].nonce).toBe(2);
     view.unmount();
@@ -208,8 +208,8 @@ describe("DesktopPollingServices", () => {
   });
 
   it.each([
-    ["qwenpaw:open-approvals", undefined],
-    ["qwenpaw:open-approval", { requestId: "approval-1" }],
+    ["AIArb:open-approvals", undefined],
+    ["AIArb:open-approval", { requestId: "approval-1" }],
   ])(
     "opens Inbox approvals for %s without a source chat",
     async (name, target) => {

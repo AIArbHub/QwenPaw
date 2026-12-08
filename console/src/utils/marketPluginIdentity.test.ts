@@ -22,9 +22,9 @@ describe("marketPluginMatches", () => {
   it("matches a package short ID when its author owns the market entry", () => {
     expect(
       marketPluginMatches(
-        { id: "qwenpaw-thinking-collapse", author: "erickcharles" },
+        { id: "AIArb-thinking-collapse", author: "erickcharles" },
         entry({
-          id: "@erickcharles/qwenpaw-thinking-collapse",
+          id: "@erickcharles/AIArb-thinking-collapse",
           owner: "erickcharles",
           developer: "erickcharles",
         }),

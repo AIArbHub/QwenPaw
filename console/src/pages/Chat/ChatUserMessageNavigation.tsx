@@ -106,7 +106,7 @@ export function ChatUserMessageNavigation({
   useLayoutEffect(() => {
     setHost(
       marker.current?.closest<HTMLElement>(
-        ".qwenpaw-chat-anywhere-layout-right",
+        ".AIArb-chat-anywhere-layout-right",
       ) ?? null,
     );
   }, []);
@@ -123,7 +123,7 @@ export function ChatUserMessageNavigation({
     () =>
       host?.querySelector<HTMLElement>("[data-history-message-window]") ??
       host?.querySelector<HTMLElement>(
-        ".qwenpaw-chat-anywhere-message-list-bubble-scroll",
+        ".AIArb-chat-anywhere-message-list-bubble-scroll",
       ),
     [host],
   );
@@ -144,7 +144,7 @@ export function ChatUserMessageNavigation({
     if (!element) return false;
     const top = scroll.getBoundingClientRect().top;
     const header = host?.querySelector<HTMLElement>(
-      ".qwenpaw-chat-anywhere-layout-right-header",
+      ".AIArb-chat-anywhere-layout-right-header",
     );
     const inset = Math.max(
       0,
@@ -188,7 +188,7 @@ export function ChatUserMessageNavigation({
       const scroll = getScroll();
       if (!scroll) return;
       const header = host.querySelector<HTMLElement>(
-        ".qwenpaw-chat-anywhere-layout-right-header",
+        ".AIArb-chat-anywhere-layout-right-header",
       );
       const top =
         Math.max(

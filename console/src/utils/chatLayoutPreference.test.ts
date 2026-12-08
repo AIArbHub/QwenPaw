@@ -8,7 +8,7 @@ import {
 
 describe("chatLayoutPreference", () => {
   beforeEach(() => {
-    localStorage.removeItem("qwenpaw_chat_wide_mode");
+    localStorage.removeItem("AIArb_chat_wide_mode");
     vi.restoreAllMocks();
   });
 
@@ -22,7 +22,7 @@ describe("chatLayoutPreference", () => {
 
     setChatWideModePreference(false);
     expect(getChatWideModePreference()).toBe(false);
-    expect(localStorage.getItem("qwenpaw_chat_wide_mode")).toBeNull();
+    expect(localStorage.getItem("AIArb_chat_wide_mode")).toBeNull();
   });
 
   it("notifies the mounted chat when the preference changes", () => {

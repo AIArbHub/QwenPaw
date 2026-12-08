@@ -1,4 +1,4 @@
-const SIDEBAR_COLLAPSED_STORAGE_KEY = "qwenpaw_sidebar_collapsed";
+const SIDEBAR_COLLAPSED_STORAGE_KEY = "AIArb_sidebar_collapsed";
 
 /**
  * Read the persisted sidebar collapsed preference.

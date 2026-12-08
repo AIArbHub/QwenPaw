@@ -9,7 +9,7 @@
 }
 
 .rootDark {
-  /* Vendor overrides only: antd/qwenpaw internals do not consume
+  /* Vendor overrides only: antd/AIArb internals do not consume
    * `--app-*` tokens, so these dark-only tweaks stay here (the
    * exception allowed by tokens.css). Every token-driven rule lives
    * in the base styles and switches with `html.dark-mode` on its own. */
@@ -20,14 +20,14 @@
     background: var(--app-fill-faint);
 
     :global(.ant-segmented-item),
-    :global(.qwenpaw-segmented-item) {
+    :global(.AIArb-segmented-item) {
       color: var(--app-text-secondary);
     }
 
     :global(.ant-segmented-item-selected),
-    :global(.qwenpaw-segmented-item-selected),
+    :global(.AIArb-segmented-item-selected),
     :global(.ant-segmented-thumb),
-    :global(.qwenpaw-segmented-thumb) {
+    :global(.AIArb-segmented-thumb) {
       color: var(--app-text);
       background: var(--app-fill) !important;
       box-shadow: none !important;
@@ -36,14 +36,14 @@
 
   .settingRow {
     :global(.ant-btn-default),
-    :global(.qwenpaw-btn-default) {
+    :global(.AIArb-btn-default) {
       background: var(--app-surface-raised) !important;
     }
   }
 
   .sectionActions {
     :global(.ant-btn-text),
-    :global(.qwenpaw-btn-text) {
+    :global(.AIArb-btn-text) {
       color: var(--app-text-secondary);
 
       &:not(:disabled):hover {
@@ -59,7 +59,7 @@
 
   .fixedEntryList {
     :global(.ant-checkbox-wrapper-disabled),
-    :global(.qwenpaw-checkbox-wrapper-disabled) {
+    :global(.AIArb-checkbox-wrapper-disabled) {
       color: var(--app-text-tertiary);
     }
   }
@@ -337,14 +337,14 @@
   }
 
   :global(.ant-select),
-  :global(.qwenpaw-select),
+  :global(.AIArb-select),
   :global(.ant-input),
-  :global(.qwenpaw-input) {
+  :global(.AIArb-input) {
     width: 100%;
   }
 
   :global(.ant-input),
-  :global(.qwenpaw-input) {
+  :global(.AIArb-input) {
     height: auto;
     min-height: max(36px, calc(36px * var(--app-font-scale)));
     padding-inline: 12px;
@@ -370,13 +370,13 @@
   }
 
   :global(.ant-select),
-  :global(.qwenpaw-select) {
+  :global(.AIArb-select) {
     height: auto;
     min-height: max(36px, calc(36px * var(--app-font-scale)));
   }
 
   :global(.ant-select-selector),
-  :global(.qwenpaw-select-selector) {
+  :global(.AIArb-select-selector) {
     height: auto !important;
     min-height: max(36px, calc(36px * var(--app-font-scale)));
     padding: 0 12px !important;
@@ -387,12 +387,12 @@
   }
 
   :global(.ant-select-selection-item),
-  :global(.qwenpaw-select-selection-item) {
+  :global(.AIArb-select-selection-item) {
     line-height: max(34px, calc(34px * var(--app-font-scale))) !important;
   }
 
   :global(.ant-color-picker-trigger),
-  :global(.qwenpaw-color-picker-trigger) {
+  :global(.AIArb-color-picker-trigger) {
     display: flex;
     align-items: center;
     justify-content: flex-start;
@@ -423,14 +423,14 @@
   }
 
   :global(.ant-color-picker-color-block),
-  :global(.qwenpaw-color-picker-color-block) {
+  :global(.AIArb-color-picker-color-block) {
     width: 24px;
     height: 24px;
     border-radius: 6px;
   }
 
   :global(.ant-slider),
-  :global(.qwenpaw-slider) {
+  :global(.AIArb-slider) {
     margin: 7px 0 5px;
   }
 }
@@ -675,7 +675,7 @@
 }
 .content[data-core-settings="true"] {
   :global(.ant-btn-icon),
-  :global(.qwenpaw-btn-icon) {
+  :global(.AIArb-btn-icon) {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -686,28 +686,28 @@
     }
   }
   :global(.ant-alert-info),
-  :global(.qwenpaw-alert-info) {
+  :global(.AIArb-alert-info) {
     background: var(--app-fill-subtle);
     border: 1px solid var(--app-border-subtle);
     border-radius: 14px;
     color: var(--app-text-secondary);
     :global(.ant-alert-icon),
-    :global(.qwenpaw-alert-icon) {
+    :global(.AIArb-alert-icon) {
       color: var(--app-accent);
     }
   }
   :global(.ant-card),
-  :global(.qwenpaw-card) {
+  :global(.AIArb-card) {
     border-radius: 20px;
     border-color: var(--app-border-subtle);
     background: var(--app-surface);
   }
   :global(.ant-table),
-  :global(.qwenpaw-table) {
+  :global(.AIArb-table) {
     background: var(--app-surface);
   }
   :global(.ant-btn),
-  :global(.qwenpaw-btn) {
+  :global(.AIArb-btn) {
     border-radius: 10px;
   }
 }
@@ -741,7 +741,7 @@
       height: var(--app-hit-touch);
     }
     > :global(.ant-select),
-    > :global(.qwenpaw-select) {
+    > :global(.AIArb-select) {
       flex: 1;
       min-width: 160px;
     }

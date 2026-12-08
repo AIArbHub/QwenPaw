@@ -33,7 +33,7 @@ describe("useCollapsedChatGroups", () => {
 
   it("upgrades the legacy default so new group defaults can apply", () => {
     localStorage.setItem(
-      "qwenpaw_collapsed_chat_groups_v3",
+      "AIArb_collapsed_chat_groups_v3",
       JSON.stringify(["cron", "subagents"]),
     );
     const { result } = renderHook(() => useCollapsedChatGroups());
@@ -41,6 +41,6 @@ describe("useCollapsedChatGroups", () => {
     act(() => result.current.initializeCollapsedGroups(new Set(["older"])));
 
     expect(result.current.collapsedGroups.has("older")).toBe(true);
-    expect(localStorage.getItem("qwenpaw_collapsed_chat_groups_v3")).toBeNull();
+    expect(localStorage.getItem("AIArb_collapsed_chat_groups_v3")).toBeNull();
   });
 });

@@ -40,7 +40,7 @@ export default function TerminalDock({
   const panelRef = usePanelRef();
   const [height] = useState(() => {
     try {
-      return Number(sessionStorage.getItem("qwenpaw-terminal-height")) || 250;
+      return Number(sessionStorage.getItem("AIArb-terminal-height")) || 250;
     } catch {
       return 250;
     }
@@ -79,7 +79,7 @@ export default function TerminalDock({
             heightRef.current = size.inPixels;
             try {
               sessionStorage.setItem(
-                "qwenpaw-terminal-height",
+                "AIArb-terminal-height",
                 String(size.inPixels),
               );
             } catch {
@@ -127,7 +127,7 @@ function Dock({
   const [tabs, setTabs] = useState<TerminalInfo[]>([]);
   const [active, setActive] = useState(() => {
     try {
-      return sessionStorage.getItem(`qwenpaw-terminal-active:${group}`) || "";
+      return sessionStorage.getItem(`AIArb-terminal-active:${group}`) || "";
     } catch {
       return "";
     }
@@ -168,7 +168,7 @@ function Dock({
   useEffect(() => {
     if (selected) {
       try {
-        sessionStorage.setItem(`qwenpaw-terminal-active:${group}`, selected.id);
+        sessionStorage.setItem(`AIArb-terminal-active:${group}`, selected.id);
       } catch {
         /* Optional preference. */
       }

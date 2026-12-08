@@ -157,7 +157,7 @@ describe("extractTranscriptTurnId", () => {
         output: [
           {
             metadata: {
-              qwenpaw_transcript_position: { turn_id: "turn-3" },
+              AIArb_transcript_position: { turn_id: "turn-3" },
             },
           },
         ],

@@ -5,7 +5,7 @@ import { preserveLiveBubbleIds } from "./chatHistoryRefresh";
 type Bubble = IAgentScopeRuntimeWebUIMessage;
 
 function user(id: string, receipt: string, fromHistory = false): Bubble {
-  const metadata = { qwenpaw_client_message_id: receipt };
+  const metadata = { AIArb_client_message_id: receipt };
   return {
     id,
     role: "user",

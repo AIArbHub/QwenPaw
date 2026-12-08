@@ -12,7 +12,7 @@ import {
   UI_FONT_SIZE_MIN,
 } from "./uiFontSizePreference";
 
-const STORAGE_KEY = "qwenpaw_ui_font_size";
+const STORAGE_KEY = "AIArb_ui_font_size";
 
 function expectedPercent(size: number): string {
   const percent = Math.round((size / UI_FONT_SIZE_DEFAULT) * 100 * 1000) / 1000;

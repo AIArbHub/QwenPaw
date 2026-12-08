@@ -43,14 +43,14 @@ function state(overrides = {}) {
         source: "codex",
         name: "Codex",
         detected: true,
-        plugin_id: "qwenpaw-harness-codex",
+        plugin_id: "AIArb-harness-codex",
         plugin_state: "available",
       },
       {
         source: "qoder",
         name: "Qoder",
         detected: true,
-        plugin_id: "qwenpaw-harness-qoder",
+        plugin_id: "AIArb-harness-qoder",
         plugin_state: "available",
       },
     ],
@@ -97,8 +97,8 @@ describe("ImportPage", () => {
     vi.clearAllMocks();
     useAgentStore.setState({
       selectedAgent: "agent",
-      agents: ["qwenpaw", "codex", "qoder"].map((backend) => ({
-        id: backend === "qwenpaw" ? "agent" : backend,
+      agents: ["AIArb", "codex", "qoder"].map((backend) => ({
+        id: backend === "AIArb" ? "agent" : backend,
         name: backend,
         description: "",
         workspace_dir: "",
@@ -149,7 +149,7 @@ describe("ImportPage", () => {
   ])(
     "guides a %s Harness requirement to plugin management",
     (pluginState, origin, action, view) => {
-      const plugin_id = "qwenpaw-harness-codex";
+      const plugin_id = "AIArb-harness-codex";
       vi.mocked(useImportJob).mockReturnValue(
         state(
           origin === "source"
@@ -196,7 +196,7 @@ describe("ImportPage", () => {
           source: "qoder",
           name: "Qoder",
           detected: true,
-          plugin_id: "qwenpaw-harness-qoder",
+          plugin_id: "AIArb-harness-qoder",
           plugin_state: "available",
         },
       ]);
@@ -208,7 +208,7 @@ describe("ImportPage", () => {
             source: "codex",
             name: "Agent A Codex",
             detected: true,
-            plugin_id: "qwenpaw-harness-codex",
+            plugin_id: "AIArb-harness-codex",
             plugin_state: "available",
           },
         ],
@@ -240,7 +240,7 @@ describe("ImportPage", () => {
             source: "qoder",
             name: "Qoder",
             detected: true,
-            plugin_id: "qwenpaw-harness-qoder",
+            plugin_id: "AIArb-harness-qoder",
             plugin_state: "available",
           },
         ],
@@ -285,7 +285,7 @@ describe("ImportPage", () => {
     );
     await waitFor(() => expect(route.getByText("Codex")).toBeVisible());
     expect(
-      route.getByText("portabilityImport.targetAgent:qwenpaw"),
+      route.getByText("portabilityImport.targetAgent:AIArb"),
     ).toBeVisible();
     fireEvent.click(screen.getByRole("checkbox", { name: "Codex" }));
     await waitFor(() => expect(route.queryByText("Codex")).toBeNull());

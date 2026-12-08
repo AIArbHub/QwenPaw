@@ -34,7 +34,7 @@ let Card: React.ComponentType<{
 }>;
 
 beforeAll(async () => {
-  Object.defineProperty(window, "QwenPaw", {
+  Object.defineProperty(window, "AIArb", {
     configurable: true,
     value: {
       host: {
@@ -124,7 +124,7 @@ describe("Computer-use approval card", () => {
     );
     expect(success).toHaveBeenCalledTimes(1);
     expect(
-      screen.getByText(/all agents in this QwenPaw installation/),
+      screen.getByText(/all agents in this AIArb installation/),
     ).toBeVisible();
   });
 
@@ -287,13 +287,13 @@ describe("Computer-use access management", () => {
       "en",
       "Revoke access",
       "Cancel",
-      "This removes only the saved application grant for this QwenPaw installation. Existing session decisions and running operations are not affected.",
+      "This removes only the saved application grant for this AIArb installation. Existing session decisions and running operations are not affected.",
     ],
     [
       "zh",
       "撤销授权",
       "取消",
-      "仅移除当前 QwenPaw 安装中保存的此应用长期授权，不会清除已有会话决定或停止正在运行的操作。",
+      "仅移除当前 AIArb 安装中保存的此应用长期授权，不会清除已有会话决定或停止正在运行的操作。",
     ],
   ])(
     "explains revocation before submitting in %s",

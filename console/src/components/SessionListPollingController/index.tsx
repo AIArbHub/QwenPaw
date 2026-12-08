@@ -85,7 +85,7 @@ export function SessionListPollingController() {
     };
     document.addEventListener("visibilitychange", onVisibility);
     document.addEventListener(SESSION_LIST_REFRESH_EVENT, onSessionListRefresh);
-    window.addEventListener("qwenpaw:sidebar-switch-done", onSessionSwitchDone);
+    window.addEventListener("AIArb:sidebar-switch-done", onSessionSwitchDone);
 
     return () => {
       cancelled = true;
@@ -96,7 +96,7 @@ export function SessionListPollingController() {
         onSessionListRefresh,
       );
       window.removeEventListener(
-        "qwenpaw:sidebar-switch-done",
+        "AIArb:sidebar-switch-done",
         onSessionSwitchDone,
       );
     };

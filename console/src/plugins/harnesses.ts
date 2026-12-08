@@ -7,12 +7,12 @@ import { getApiToken, getApiUrl } from "../api/config";
 import type {
   HarnessSettingsProps,
   HarnessFrontendExtension,
-} from "./types/qwenpaw";
+} from "./types/AIArb";
 
 export type {
   HarnessSettingsProps,
   HarnessFrontendExtension,
-} from "./types/qwenpaw";
+} from "./types/AIArb";
 
 export interface HarnessBackendDescriptor {
   id: string;
@@ -39,7 +39,7 @@ class HarnessRegistry {
 
   register(pluginId: string, extension: HarnessFrontendExtension): Disposable {
     const id = extension.backendId;
-    if (id === "qwenpaw" || !/^[a-z][a-z0-9_-]*$/.test(id)) {
+    if (id === "AIArb" || !/^[a-z][a-z0-9_-]*$/.test(id)) {
       throw new Error("Harness backendId is invalid or reserved");
     }
     const owner = this.catalogValid

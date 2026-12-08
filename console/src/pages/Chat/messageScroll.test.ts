@@ -132,7 +132,7 @@ describe("preserveReverseMessageViewport", () => {
     try {
       addBubble("newest-reply", 250, 250);
       scroller.scrollTop = 0;
-      scroller.dispatchEvent(new Event("qwenpaw:chat-scroll-to-latest"));
+      scroller.dispatchEvent(new Event("AIArb:chat-scroll-to-latest"));
       await Promise.resolve();
       expect(scroller.scrollTop).toBe(0);
     } finally {

@@ -22,7 +22,7 @@ from typing import Any
 from fastapi import APIRouter, Body, File, HTTPException, Request, UploadFile
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
-from qwenpaw.exceptions import (
+from aiarb.exceptions import (
     AppBaseException,
 )
 

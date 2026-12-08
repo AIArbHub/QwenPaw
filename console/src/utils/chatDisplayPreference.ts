@@ -1,10 +1,10 @@
-const TOOL_DISPLAY_MODE_STORAGE_KEY = "qwenpaw_tool_display_mode";
-const LEGACY_TOOL_EXPANDED_STORAGE_KEY = "qwenpaw_tool_calls_default_expanded";
+const TOOL_DISPLAY_MODE_STORAGE_KEY = "AIArb_tool_display_mode";
+const LEGACY_TOOL_EXPANDED_STORAGE_KEY = "AIArb_tool_calls_default_expanded";
 const ASSISTANT_DISPLAY_MODE_STORAGE_KEY =
-  "qwenpaw_assistant_message_display_mode";
-const SHOW_THINKING_STORAGE_KEY = "qwenpaw_show_thinking";
+  "AIArb_assistant_message_display_mode";
+const SHOW_THINKING_STORAGE_KEY = "AIArb_show_thinking";
 const CHAT_DISPLAY_PREFERENCE_CHANGE_EVENT =
-  "qwenpaw:chat-display-preference-change";
+  "AIArb:chat-display-preference-change";
 
 export type AssistantMessageDisplayPreference =
   | "expanded"

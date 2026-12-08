@@ -54,7 +54,7 @@ describe("useOsAppMarket", () => {
   afterEach(() => vi.unstubAllGlobals());
 
   beforeEach(() => {
-    vi.stubGlobal("VITE_API_BASE_URL", "/qwenpaw");
+    vi.stubGlobal("VITE_API_BASE_URL", "/AIArb");
     hoisted.fetchMarketPlugins.mockReset();
     hoisted.installPlugin.mockReset();
     hoisted.message.success.mockReset();
@@ -88,7 +88,7 @@ describe("useOsAppMarket", () => {
     await waitFor(() => expect(result.current.loading).toBe(false));
 
     expect(fetch).toHaveBeenCalledWith(
-      "/qwenpaw/api/version",
+      "/AIArb/api/version",
       expect.objectContaining({ signal: expect.any(AbortSignal) }),
     );
     expect(hoisted.fetchMarketPlugins).toHaveBeenCalledTimes(2);

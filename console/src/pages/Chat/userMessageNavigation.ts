@@ -56,7 +56,7 @@ export function getNavigationUsers(
       | {
           created_at?: number;
           input?: Array<{
-            metadata?: { qwenpaw_client_message_id?: string };
+            metadata?: { AIArb_client_message_id?: string };
             content?: Array<{ text?: string; filename?: string }>;
           }>;
         }

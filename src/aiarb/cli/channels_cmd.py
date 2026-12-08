@@ -8,7 +8,7 @@ from typing import Optional
 
 import click
 from fastapi import FastAPI
-from qwenpaw.exceptions import (
+from aiarb.exceptions import (
     AppBaseException,
 )
 

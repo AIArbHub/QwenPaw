@@ -1,9 +1,9 @@
 import { useSyncExternalStore } from "react";
 import { isDesktopApp } from "../tauri/backendRuntime";
 
-const STORAGE_KEY = "qwenpaw.approvalNotifications.enabled";
-const CHANGE_EVENT = "qwenpaw:approval-notifications-change";
-const PREFERENCES_KEY = "qwenpaw.systemNotifications";
+const STORAGE_KEY = "AIArb.approvalNotifications.enabled";
+const CHANGE_EVENT = "AIArb:approval-notifications-change";
+const PREFERENCES_KEY = "AIArb.systemNotifications";
 
 export type ConversationNotificationMode = "off" | "background" | "always";
 export interface NotificationPreferences {

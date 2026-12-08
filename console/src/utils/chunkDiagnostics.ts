@@ -4,8 +4,8 @@ import type { ChunkReloadDecision, ErrorLike } from "./chunkRecovery";
 import { getLazyImportFailure } from "./lazyImportFailure";
 import type { ChunkServerReadiness } from "./chunkServerReadiness";
 
-const STORAGE_KEY = "qwenpaw:chunk-diagnostic";
-const BEFORE_RELOAD_KEY = "qwenpaw:chunk-diagnostic-before-reload";
+const STORAGE_KEY = "AIArb:chunk-diagnostic";
+const BEFORE_RELOAD_KEY = "AIArb:chunk-diagnostic-before-reload";
 const RECHECK_TIMEOUT_MS = 2000;
 const URL_PATTERN = /(?:https?:\/\/|\/)[^\s"'<>]+/g;
 

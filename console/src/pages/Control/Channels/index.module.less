@@ -225,13 +225,13 @@
 
 @media (max-width: 768px) {
   .channelsPage :global(.ant-btn),
-  .channelsPage :global(.qwenpaw-btn),
+  .channelsPage :global(.AIArb-btn),
   .filterTab {
     min-height: var(--app-hit-touch);
   }
 
   .channelsPage :global(.ant-btn-icon-only),
-  .channelsPage :global(.qwenpaw-btn-icon-only) {
+  .channelsPage :global(.AIArb-btn-icon-only) {
     min-width: var(--app-hit-touch);
   }
 
@@ -582,39 +582,39 @@
 }
 
 .channelEnabled {
-  :global(.qwenpaw-form-item-row) {
+  :global(.AIArb-form-item-row) {
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
   }
-  :global(.qwenpaw-form-item-label) {
+  :global(.AIArb-form-item-label) {
     flex: 1 1 auto;
     width: auto;
     padding: 0;
   }
-  :global(.qwenpaw-form-item-control) {
+  :global(.AIArb-form-item-control) {
     flex: 0 0 auto;
   }
 }
 
 .channelForm {
-  :global(.qwenpaw-form-item):has(button[role="switch"])
-    > :global(.qwenpaw-form-item-row) {
+  :global(.AIArb-form-item):has(button[role="switch"])
+    > :global(.AIArb-form-item-row) {
     display: flex;
     flex-flow: row nowrap;
     align-items: center;
     justify-content: space-between;
     gap: 16px;
   }
-  :global(.qwenpaw-form-item):has(button[role="switch"])
-    :global(.qwenpaw-form-item-label) {
+  :global(.AIArb-form-item):has(button[role="switch"])
+    :global(.AIArb-form-item-label) {
     flex: 1 1 auto;
     width: auto;
     padding: 0;
     text-align: left;
   }
-  :global(.qwenpaw-form-item):has(button[role="switch"])
-    :global(.qwenpaw-form-item-control) {
+  :global(.AIArb-form-item):has(button[role="switch"])
+    :global(.AIArb-form-item-control) {
     flex: 0 0 auto;
     width: auto;
   }
@@ -628,17 +628,17 @@
   }
 
   .noTextDebounceItem:has(button[role="switch"]) {
-    > :global(.qwenpaw-form-item-row) {
+    > :global(.AIArb-form-item-row) {
       display: grid;
       grid-template-columns: minmax(0, 1fr) auto;
       width: 100%;
       min-width: 0;
       gap: 16px;
     }
-    :global(.qwenpaw-form-item-label) {
+    :global(.AIArb-form-item-label) {
       min-width: 0;
     }
-    :global(.qwenpaw-form-item-control) {
+    :global(.AIArb-form-item-control) {
       width: auto !important;
       min-width: 0;
     }

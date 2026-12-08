@@ -344,7 +344,7 @@ describe("ResponseArtifactList", () => {
     // the preview endpoint expanduser()s it instead, so it must reach the
     // attachment branch.
     const listener = vi.fn();
-    window.addEventListener("qwenpaw:open-file-preview", listener);
+    window.addEventListener("AIArb:open-file-preview", listener);
     render(
       <ResponseArtifactList
         messages={successfulSendFile("~/reports/summary.md")}
@@ -360,14 +360,14 @@ describe("ResponseArtifactList", () => {
     const event = listener.mock.calls[0][0] as CustomEvent;
     expect(event.detail.target.source).toBe("attachment");
     expect(event.detail.target.path).toBe("~/reports/summary.md");
-    window.removeEventListener("qwenpaw:open-file-preview", listener);
+    window.removeEventListener("AIArb:open-file-preview", listener);
   });
 
   it("surfaces a filename containing a literal #", () => {
     // Tool paths are filesystem paths, not Markdown hrefs: `#` must stay part
     // of the name instead of being parsed as a line-reference fragment.
     const listener = vi.fn();
-    window.addEventListener("qwenpaw:open-file-preview", listener);
+    window.addEventListener("AIArb:open-file-preview", listener);
     render(
       <ResponseArtifactList
         messages={successfulSendFile("reports/Report #3.pdf")}
@@ -386,7 +386,7 @@ describe("ResponseArtifactList", () => {
       path: "reports/Report #3.pdf",
       root: "project",
     });
-    window.removeEventListener("qwenpaw:open-file-preview", listener);
+    window.removeEventListener("AIArb:open-file-preview", listener);
   });
 
   it("still rejects parent-segment traversal", () => {

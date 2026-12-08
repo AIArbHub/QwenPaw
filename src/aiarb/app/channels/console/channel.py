@@ -22,7 +22,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any, AsyncGenerator, Dict, List, Optional, Union
 
-from qwenpaw.schemas import (
+from aiarb.schemas import (
     AgentResponse,
     MessageType,
     Message,

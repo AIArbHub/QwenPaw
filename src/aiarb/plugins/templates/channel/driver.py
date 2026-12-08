@@ -3,7 +3,7 @@
 
 import hashlib
 
-from qwenpaw.plugins.channel_workers import (
+from aiarb.plugins.channel_workers import (
     ChannelDriver,
     ChannelResponse,
     ChannelSendResult,

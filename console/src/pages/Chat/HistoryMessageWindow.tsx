@@ -48,7 +48,7 @@ const EMPTY_TURN_ROWS: IAgentScopeRuntimeWebUIMessage[][] = [];
 function turnSequence(message: IAgentScopeRuntimeWebUIMessage) {
   const data = message.cards?.[0]?.data;
   const position = (data?.input?.[0] ?? data?.output?.[0])?.metadata
-    ?.qwenpaw_transcript_position;
+    ?.AIArb_transcript_position;
   const seq = position?.turn_seq;
   return Number.isSafeInteger(seq) && seq > 0 ? (seq as number) : undefined;
 }
@@ -447,9 +447,9 @@ export function HistoryMessageWindowCard() {
     ).find((item) => item.id === messageId);
     if (!scroll || !element) return false;
     const header = scroll
-      .closest(".qwenpaw-chat-anywhere-layout-right")
+      .closest(".AIArb-chat-anywhere-layout-right")
       ?.querySelector<HTMLElement>(
-        ".qwenpaw-chat-anywhere-layout-right-header",
+        ".AIArb-chat-anywhere-layout-right-header",
       );
     const headerInset = header
       ? Math.max(
@@ -469,7 +469,7 @@ export function HistoryMessageWindowCard() {
   useLayoutEffect(() => {
     setPortalTarget(
       placeholderRef.current?.closest<HTMLElement>(
-        ".qwenpaw-chat-anywhere-message-list",
+        ".AIArb-chat-anywhere-message-list",
       ) ?? null,
     );
   }, []);
@@ -720,7 +720,7 @@ export function HistoryMessageWindowCard() {
                 ref={scrollRef}
                 // Share the SDK's responsive sizing and scrollbar gutter without
                 // opting into its live, reverse-order scroll controller.
-                className={`${styles.list} qwenpaw-bubble-list-scroll qwenpaw-bubble-list`}
+                className={`${styles.list} AIArb-bubble-list-scroll AIArb-bubble-list`}
                 data-history-message-window="true"
                 data-history-loading={String(current.loading)}
                 tabIndex={0}

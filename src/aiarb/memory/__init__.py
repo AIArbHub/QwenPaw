@@ -10,7 +10,7 @@ from importlib import import_module
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from qwenpaw.agents.memory.base_memory_manager import (
+    from aiarb.agents.memory.base_memory_manager import (
         AutoMemorySearchOptions,
         BaseMemoryManager,
         MemoryBackendContext,

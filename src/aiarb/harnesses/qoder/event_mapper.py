@@ -20,7 +20,7 @@ from qoder_agent_sdk import (
     UserMessage,
 )
 
-from qwenpaw.plugins.harnesses import (
+from aiarb.plugins.harnesses import (
     HarnessEvent,
     HarnessEventKind,
     HarnessHistoryItem,

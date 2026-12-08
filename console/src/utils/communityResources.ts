@@ -81,7 +81,7 @@ export function pluginMarketResource(
 export function skillMarketResource(
   entry: MarketResult,
 ): ReportResource | undefined {
-  if (entry.source !== "qwenpaw") return;
+  if (entry.source !== "AIArb") return;
   const origin = marketOrigin(entry.slug, "skill");
   if (!origin) return;
   return {

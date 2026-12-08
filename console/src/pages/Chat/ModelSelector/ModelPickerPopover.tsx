@@ -94,7 +94,7 @@ export function ModelPickerPopover({
         onOpenChange={onOpenChange}
         trigger="click"
         placement={layout.above ? "topLeft" : "bottomLeft"}
-        transitionName="qwenpaw-picker-fade"
+        transitionName="AIArb-picker-fade"
         autoAdjustOverflow
         classNames={{ root: styles.pickerOverlay }}
         destroyOnHidden

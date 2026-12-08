@@ -13,10 +13,10 @@ describe("defaultConfig static shape", () => {
   it("carries the brand theme defaults", () => {
     expect(defaultConfig.theme.colorPrimary).toBe("#0065fd");
     expect(defaultConfig.theme.darkMode).toBe(false);
-    expect(defaultConfig.theme.prefix).toBe("qwenpaw");
+    expect(defaultConfig.theme.prefix).toBe("AIArb");
     expect(defaultConfig.theme.leftHeader).toEqual({
       logo: "",
-      title: "Work with QwenPaw",
+      title: "Work with AIArb",
     });
     expect(defaultConfig.theme.bubbleList.userMessageAnchors.variant).toBe(
       "navigator",

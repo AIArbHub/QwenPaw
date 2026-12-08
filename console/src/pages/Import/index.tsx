@@ -530,7 +530,7 @@ function ImportWorkflow() {
           </div>
           <ArrowRight size={20} aria-hidden="true" />
           <div className={styles.routeTarget}>
-            <strong>QwenPaw</strong>
+            <strong>AIArb</strong>
             <span>
               {t("portabilityImport.targetAgent", {
                 agent: targetAgent

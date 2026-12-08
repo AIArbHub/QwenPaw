@@ -244,7 +244,7 @@ describe("merged host bubbles behavior", () => {
                     role: "assistant",
                     type: AgentScopeRuntimeMessageType.MESSAGE,
                     status: AgentScopeRuntimeRunStatus.Completed,
-                    metadata: { qwenpaw_history: true },
+                    metadata: { AIArb_history: true },
                     content,
                   },
                 ],
@@ -285,7 +285,7 @@ describe("merged host bubbles behavior", () => {
                     content: [{ type: "text", text: "partial answer" }],
                     metadata: {
                       metadata: {
-                        qwenpaw_model_completion: {
+                        AIArb_model_completion: {
                           finish_reason: "length",
                           truncated: true,
                         },
@@ -426,7 +426,7 @@ describe("merged host bubbles behavior", () => {
                   type: AgentScopeRuntimeMessageType.MESSAGE,
                   role: "assistant",
                   status: AgentScopeRuntimeRunStatus.Completed,
-                  metadata: { qwenpaw_history: true },
+                  metadata: { AIArb_history: true },
                   content: [{ type: "text", text: content }],
                 },
               ],
@@ -621,7 +621,7 @@ it.each([false, true])(
               id: "r",
               status: "completed",
               output,
-              metadata: { qwenpaw_history: history },
+              metadata: { AIArb_history: history },
             } as never
           }
         />,
@@ -787,7 +787,7 @@ it("keeps streaming content and all attachment previews through steer receipt st
           {
             ...data,
             status: "canceled",
-            metadata: { ...data.metadata, qwenpaw_history: true },
+            metadata: { ...data.metadata, AIArb_history: true },
           } as never
         }
       />,
@@ -954,7 +954,7 @@ it.each([false, true])(
                   fork_capability_status: "canceled",
                   steer_receipts_loaded: true,
                   steer_receipts: [pageReceipt],
-                  qwenpaw_history: true,
+                  AIArb_history: true,
                 },
               } as never
             }

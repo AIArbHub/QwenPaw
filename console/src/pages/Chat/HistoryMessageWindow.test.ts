@@ -85,7 +85,7 @@ function renderWithNavigation() {
       "div",
       {
         className:
-          "qwenpaw-chat-anywhere-layout-right qwenpaw-chat-anywhere-message-list",
+          "AIArb-chat-anywhere-layout-right AIArb-chat-anywhere-message-list",
       },
       createElement(HistoryMessageWindowCard),
       createElement(ChatUserMessageNavigation, {
@@ -212,7 +212,7 @@ describe("history message window store", () => {
     const { container } = render(
       createElement(
         "div",
-        { className: "qwenpaw-chat-anywhere-message-list" },
+        { className: "AIArb-chat-anywhere-message-list" },
         createElement(HistoryMessageWindowCard),
       ),
     );
@@ -298,7 +298,7 @@ describe("history message window store", () => {
     const { container } = render(
       createElement(
         "div",
-        { className: "qwenpaw-chat-anywhere-message-list" },
+        { className: "AIArb-chat-anywhere-message-list" },
         createElement(HistoryMessageWindowCard),
       ),
     );
@@ -337,7 +337,7 @@ describe("history message window store", () => {
                 input: [
                   {
                     metadata: {
-                      qwenpaw_transcript_position: { turn_seq: seq },
+                      AIArb_transcript_position: { turn_seq: seq },
                     },
                   },
                 ],
@@ -361,7 +361,7 @@ describe("history message window store", () => {
       const { container } = render(
         createElement(
           "div",
-          { className: "qwenpaw-chat-anywhere-message-list" },
+          { className: "AIArb-chat-anywhere-message-list" },
           createElement(HistoryMessageWindowCard),
         ),
       );
@@ -448,7 +448,7 @@ describe("history message window store", () => {
     render(
       createElement(
         "div",
-        { className: "qwenpaw-chat-anywhere-message-list" },
+        { className: "AIArb-chat-anywhere-message-list" },
         createElement(HistoryMessageWindowCard),
       ),
     );
@@ -476,7 +476,7 @@ describe("history message window store", () => {
       createElement(
         "div",
         {
-          className: "qwenpaw-chat-anywhere-message-list",
+          className: "AIArb-chat-anywhere-message-list",
         },
         createElement(HistoryMessageWindowCard),
       ),
@@ -516,7 +516,7 @@ describe("history message window store", () => {
       const { container } = render(
         createElement(
           "div",
-          { className: "qwenpaw-chat-anywhere-message-list" },
+          { className: "AIArb-chat-anywhere-message-list" },
           createElement(HistoryMessageWindowCard),
         ),
       );
@@ -563,7 +563,7 @@ describe("history message window store", () => {
     const { container } = render(
       createElement(
         "div",
-        { className: "qwenpaw-chat-anywhere-message-list" },
+        { className: "AIArb-chat-anywhere-message-list" },
         createElement(HistoryMessageWindowCard),
       ),
     );

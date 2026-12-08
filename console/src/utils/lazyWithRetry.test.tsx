@@ -134,7 +134,7 @@ describe("lazyImportWithRetry", () => {
 });
 
 describe("reload allowance after a healthy page", () => {
-  const reloadKey = "qwenpaw:chunk-reload-build";
+  const reloadKey = "AIArb:chunk-reload-build";
 
   beforeEach(() => {
     registryMock.get.mockReset().mockReturnValue(undefined);

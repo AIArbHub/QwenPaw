@@ -4,11 +4,11 @@
 import json
 from types import SimpleNamespace
 
-from qwenpaw.channel_protocol.models import validate_content_part
-from qwenpaw.channel_protocol.structured_content import (
+from aiarb.channel_protocol.models import validate_content_part
+from aiarb.channel_protocol.structured_content import (
     validate_structured_parts,
 )
-from qwenpaw.schemas import ContentType, MessageType
+from aiarb.schemas import ContentType, MessageType
 from .renderer import blocks_to_semantic_parts, _truncate_tool_text
 
 

@@ -1,4 +1,4 @@
-export const QWENPAW_COMMUNITY_URL = "https://platform.agentscope.io/community";
+export const AIArb_COMMUNITY_URL = "https://platform.agentscope.io/community";
 
 export const COMMUNITY_POST_TYPES = [
   "question",

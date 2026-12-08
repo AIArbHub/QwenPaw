@@ -20,7 +20,7 @@ import { useSessionSwitchStore } from "../stores/sessionSwitchStore";
 
 export { ContextMenu, useContextMenu, type ContextMenuItem, getChannelLabel };
 
-/** Sessions from QwenPaw backend include extra fields beyond the runtime UI type */
+/** Sessions from AIArb backend include extra fields beyond the runtime UI type */
 export interface ExtendedChatSession extends IAgentScopeRuntimeWebUISession {
   realId?: string;
   sessionId?: string;
@@ -227,7 +227,7 @@ export function useSessionListData(
       // Leave the deleted route before publishing the refreshed list. Otherwise
       // route resolution can request the removed Chat while navigation settles.
       if (isCurrentRouteRemoved) {
-        window.dispatchEvent(new CustomEvent("qwenpaw:sidebar-new-chat"));
+        window.dispatchEvent(new CustomEvent("AIArb:sidebar-new-chat"));
       }
 
       // Fetch fresh session list after deletion
@@ -297,7 +297,7 @@ export function useSessionListData(
           const isCurrentSession =
             sessionId === currentSessionId || backendId === currentSessionId;
           if (isCurrentSession) {
-            window.dispatchEvent(new CustomEvent("qwenpaw:sidebar-new-chat"));
+            window.dispatchEvent(new CustomEvent("AIArb:sidebar-new-chat"));
           }
         }
       } catch (err) {

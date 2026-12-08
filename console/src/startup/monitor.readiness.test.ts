@@ -12,7 +12,7 @@ vi.mock("../utils/chunkRecovery", async (original) => ({
   reloadAfterChunkError: vi.fn(() => true),
 }));
 
-const reloadKey = "qwenpaw:chunk-reload-build";
+const reloadKey = "AIArb:chunk-reload-build";
 const originalUrl = location.href;
 let stop: () => void;
 let entry: HTMLScriptElement;
@@ -27,7 +27,7 @@ beforeEach(() => {
   });
   history.replaceState(null, "", "/console/chat");
   document.body.innerHTML =
-    '<div id="root"><div class="qwenpaw-boot"><div class="qwenpaw-boot__content">Loading</div></div></div>';
+    '<div id="root"><div class="AIArb-boot"><div class="AIArb-boot__content">Loading</div></div></div>';
   entry = document.createElement("script");
   entry.type = "module";
   entry.src = `${location.origin}/assets/old-entry.js`;

@@ -58,7 +58,7 @@ export async function subscribeDesktopConsolePush(
   let generation: number | undefined;
   let queued: PushEvent | undefined;
   let active = true;
-  const unlisten = await listen<PushEvent>("qwenpaw:console-push", (event) => {
+  const unlisten = await listen<PushEvent>("AIArb:console-push", (event) => {
     if (!active) return;
     if (generation === undefined) queued = event.payload;
     else if (event.payload.generation === generation) {

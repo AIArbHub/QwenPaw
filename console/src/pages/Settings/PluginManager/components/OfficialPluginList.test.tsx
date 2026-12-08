@@ -80,7 +80,7 @@ describe("OfficialPluginList", () => {
     hoisted.plugins.push(
       makeEntry("1.0.0", {
         id: "codex-1.0.0",
-        plugin_id: "qwenpaw-harness-codex",
+        plugin_id: "AIArb-harness-codex",
         name: "Codex Harness",
         kind: "harness",
       }),
@@ -132,23 +132,23 @@ describe("OfficialPluginList", () => {
     hoisted.plugins.push(
       makeEntry("1.0.0", {
         id: "codex-1.0.0",
-        plugin_id: "qwenpaw-harness-codex",
+        plugin_id: "AIArb-harness-codex",
         name: "Codex",
       }),
       makeEntry("1.0.0", {
         id: "qoder-1.0.0",
-        plugin_id: "qwenpaw-harness-qoder",
+        plugin_id: "AIArb-harness-qoder",
         name: "Qoder",
       }),
     );
     render(
       <OfficialPluginList
         onInstalled={vi.fn()}
-        initialSearch="qwenpaw-harness-codex"
+        initialSearch="AIArb-harness-codex"
       />,
     );
     const search = screen.getByPlaceholderText("pluginManager.filterByName");
-    expect(search).toHaveValue("qwenpaw-harness-codex");
+    expect(search).toHaveValue("AIArb-harness-codex");
     expect(screen.getByRole("article", { name: "Codex" })).toBeVisible();
     expect(screen.queryByRole("article", { name: "Qoder" })).toBeNull();
 

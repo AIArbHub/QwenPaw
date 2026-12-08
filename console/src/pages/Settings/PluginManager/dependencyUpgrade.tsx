@@ -31,7 +31,7 @@ const statuses = new Set([
 export function getPendingUpgradeStorageKey(): string {
   const url = new URL(getApiUrl("/plugins"), window.location.href);
   url.username = url.password = url.search = url.hash = "";
-  return `qwenpaw.plugin-dependency-upgrades:${JSON.stringify([
+  return `AIArb.plugin-dependency-upgrades:${JSON.stringify([
     url.href,
     buildAuthHeaders()["X-Agent-Id"] || "default",
   ])}`;

@@ -175,7 +175,7 @@ export function PostAssistance({
         if (active) {
           setWritingAgents(
             value.agents
-              .filter((item) => item.enabled && item.backend === "qwenpaw")
+              .filter((item) => item.enabled && item.backend === "AIArb")
               .map((item) => ({
                 value: item.id,
                 label: `${item.name} · ${

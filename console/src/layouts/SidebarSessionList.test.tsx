@@ -623,7 +623,7 @@ describe("SidebarSessionList", () => {
   it("dispatches a DOM event when no click handler is injected", async () => {
     const received: unknown[] = [];
     const listener = (e: Event) => received.push((e as CustomEvent).detail);
-    window.addEventListener("qwenpaw:sidebar-select-session", listener);
+    window.addEventListener("AIArb:sidebar-select-session", listener);
     mockData([sessionA]);
     renderWithProviders(<SidebarSessionList />);
     await waitFor(() => {
@@ -631,7 +631,7 @@ describe("SidebarSessionList", () => {
     });
     fireEvent.click(screen.getByTestId("session-item-sess-a"));
     expect(received).toEqual([{ sessionId: "sess-a" }]);
-    window.removeEventListener("qwenpaw:sidebar-select-session", listener);
+    window.removeEventListener("AIArb:sidebar-select-session", listener);
   });
 
   it("creates a new chat via the injected callback", async () => {
@@ -647,12 +647,12 @@ describe("SidebarSessionList", () => {
     const listener = () => {
       fired = true;
     };
-    window.addEventListener("qwenpaw:sidebar-new-chat", listener);
+    window.addEventListener("AIArb:sidebar-new-chat", listener);
     mockData([]);
     renderWithProviders(<SidebarSessionList />);
     fireEvent.click(screen.getByRole("button", { name: "New task" }));
     expect(fired).toBe(true);
-    window.removeEventListener("qwenpaw:sidebar-new-chat", listener);
+    window.removeEventListener("AIArb:sidebar-new-chat", listener);
   });
 
   it("collapses and expands the conversation history section", async () => {
@@ -691,7 +691,7 @@ describe("SidebarSessionList", () => {
   it("opens the new-group input and creates a group on Enter", async () => {
     const createGroup = vi.fn().mockResolvedValue({ id: "g-new" });
     // group creation lives in source mode only
-    localStorage.setItem("qwenpaw_session_group_mode", "source");
+    localStorage.setItem("AIArb_session_group_mode", "source");
     mockData([sessionA]);
     mockChatGroups.mockReturnValue({
       groups: [
@@ -729,7 +729,7 @@ describe("SidebarSessionList", () => {
   });
 
   it("renders date sections in date mode", async () => {
-    localStorage.setItem("qwenpaw_session_group_mode", "date");
+    localStorage.setItem("AIArb_session_group_mode", "date");
     const older = {
       ...sessionA,
       id: "sess-old",
@@ -747,7 +747,7 @@ describe("SidebarSessionList", () => {
   });
 
   it("renders group sections in source mode", async () => {
-    localStorage.setItem("qwenpaw_session_group_mode", "source");
+    localStorage.setItem("AIArb_session_group_mode", "source");
     mockData([sessionA, sessionB]);
     renderWithProviders(<SidebarSessionList />);
     await waitFor(() => {
@@ -759,7 +759,7 @@ describe("SidebarSessionList", () => {
   });
 
   it("renders a flat list in none mode", async () => {
-    localStorage.setItem("qwenpaw_session_group_mode", "none");
+    localStorage.setItem("AIArb_session_group_mode", "none");
     mockData([sessionA, sessionB]);
     renderWithProviders(<SidebarSessionList />);
     await waitFor(() => {
@@ -771,7 +771,7 @@ describe("SidebarSessionList", () => {
   });
 
   it("cycles grouping directly without opening a menu and persists it", async () => {
-    localStorage.setItem("qwenpaw_session_group_mode", "date");
+    localStorage.setItem("AIArb_session_group_mode", "date");
     mockData([sessionA, sessionB]);
     renderWithProviders(<SidebarSessionList />);
     await waitFor(() => {
@@ -780,7 +780,7 @@ describe("SidebarSessionList", () => {
 
     expect(screen.queryByText("Search conversations")).toBeNull();
     fireEvent.click(await screen.findByRole("button", { name: "By time" }));
-    expect(localStorage.getItem("qwenpaw_session_group_mode")).toBe("source");
+    expect(localStorage.getItem("AIArb_session_group_mode")).toBe("source");
     expect(screen.queryByRole("menu")).toBeNull();
     fireEvent.click(await screen.findByRole("button", { name: "By source" }));
 
@@ -788,13 +788,13 @@ describe("SidebarSessionList", () => {
       expect(screen.queryByTestId("date-header")).toBeNull();
     });
     expect(screen.getByTestId("session-item-sess-a")).toBeTruthy();
-    expect(localStorage.getItem("qwenpaw_session_group_mode")).toBe("none");
+    expect(localStorage.getItem("AIArb_session_group_mode")).toBe("none");
     fireEvent.click(await screen.findByRole("button", { name: "No grouping" }));
-    expect(localStorage.getItem("qwenpaw_session_group_mode")).toBe("date");
+    expect(localStorage.getItem("AIArb_session_group_mode")).toBe("date");
   });
 
   it("restores the chosen grouping mode after a remount", async () => {
-    localStorage.setItem("qwenpaw_session_group_mode", "none");
+    localStorage.setItem("AIArb_session_group_mode", "none");
     mockData([sessionA]);
     const { unmount } = renderWithProviders(<SidebarSessionList />);
     await waitFor(() => {
@@ -822,7 +822,7 @@ describe("SidebarSessionList", () => {
     }
 
     it("allocates 38px session rows and 36px group headers", async () => {
-      localStorage.setItem("qwenpaw_session_group_mode", "source");
+      localStorage.setItem("AIArb_session_group_mode", "source");
       mockData(conversationFixture(12));
       renderWithProviders(<SidebarSessionList />);
       await waitFor(() => {
@@ -838,7 +838,7 @@ describe("SidebarSessionList", () => {
     });
 
     it("allocates 36px date headers in date mode", async () => {
-      localStorage.setItem("qwenpaw_session_group_mode", "date");
+      localStorage.setItem("AIArb_session_group_mode", "date");
       mockData([sessionA]);
       renderWithProviders(<SidebarSessionList />);
       await waitFor(() => {
@@ -854,7 +854,7 @@ describe("SidebarSessionList", () => {
     it.each(["cron", "subagents"] as const)(
       "reserves the %s header's source spacing before a conversation",
       async (kind) => {
-        localStorage.setItem("qwenpaw_session_group_mode", "source");
+        localStorage.setItem("AIArb_session_group_mode", "source");
         mockData([{ ...sessionA, groupId: kind }]);
         mockChatGroups.mockReturnValue({
           groups: [
@@ -888,7 +888,7 @@ describe("SidebarSessionList", () => {
   });
 
   it("shows empty groups in source mode", async () => {
-    localStorage.setItem("qwenpaw_session_group_mode", "source");
+    localStorage.setItem("AIArb_session_group_mode", "source");
     mockData([sessionA]);
     mockChatGroups.mockReturnValue({
       groups: [
@@ -923,7 +923,7 @@ describe("SidebarSessionList", () => {
   });
 
   it("offers group creation only in source mode", async () => {
-    localStorage.setItem("qwenpaw_session_group_mode", "date");
+    localStorage.setItem("AIArb_session_group_mode", "date");
     mockData([sessionA]);
     const first = renderWithProviders(<SidebarSessionList />);
     await waitFor(() => {
@@ -935,7 +935,7 @@ describe("SidebarSessionList", () => {
     first.unmount();
 
     // source mode: the entry appears
-    localStorage.setItem("qwenpaw_session_group_mode", "source");
+    localStorage.setItem("AIArb_session_group_mode", "source");
     renderWithProviders(<SidebarSessionList />);
     await waitFor(() => {
       expect(screen.getByTestId("session-item-sess-a")).toBeTruthy();
@@ -946,7 +946,7 @@ describe("SidebarSessionList", () => {
   });
 
   it("renders three date tiers and skips empty ones", async () => {
-    localStorage.setItem("qwenpaw_session_group_mode", "date");
+    localStorage.setItem("AIArb_session_group_mode", "date");
     const weekSession = {
       ...sessionA,
       id: "sess-week",
@@ -974,7 +974,7 @@ describe("SidebarSessionList", () => {
   });
 
   it("floats pinned conversations to the top of their date tier", async () => {
-    localStorage.setItem("qwenpaw_session_group_mode", "date");
+    localStorage.setItem("AIArb_session_group_mode", "date");
     const pinnedOld = {
       ...sessionA,
       id: "sess-pinned-old",
@@ -1003,7 +1003,7 @@ describe("SidebarSessionList", () => {
   });
 
   it("folds and unfolds date sections like group sections", async () => {
-    localStorage.setItem("qwenpaw_session_group_mode", "date");
+    localStorage.setItem("AIArb_session_group_mode", "date");
     const older = {
       ...sessionA,
       id: "sess-old",

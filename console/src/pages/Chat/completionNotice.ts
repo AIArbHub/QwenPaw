@@ -17,7 +17,7 @@ function completionMetadata(metadata: unknown): Record<string, unknown> | null {
     record.metadata && typeof record.metadata === "object"
       ? (record.metadata as Record<string, unknown>)
       : record;
-  const completion = source.qwenpaw_model_completion;
+  const completion = source.AIArb_model_completion;
   return completion && typeof completion === "object"
     ? (completion as Record<string, unknown>)
     : null;

@@ -1,5 +1,5 @@
-const UI_FONT_SIZE_STORAGE_KEY = "qwenpaw_ui_font_size";
-const UI_FONT_SIZE_CHANGE_EVENT = "qwenpaw:ui-font-size-change";
+const UI_FONT_SIZE_STORAGE_KEY = "AIArb_ui_font_size";
+const UI_FONT_SIZE_CHANGE_EVENT = "AIArb:ui-font-size-change";
 
 /** Smallest selectable base font size, in pixels. */
 export const UI_FONT_SIZE_MIN = 12;

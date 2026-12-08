@@ -53,10 +53,10 @@ function watchChanges(): void {
     revision += 1;
     reconcile();
   });
-  window.addEventListener("qwenpaw:auth-changed", reconcile);
+  window.addEventListener("AIArb:auth-changed", reconcile);
   stopChanges = () => {
     stopPlugins();
-    window.removeEventListener("qwenpaw:auth-changed", reconcile);
+    window.removeEventListener("AIArb:auth-changed", reconcile);
   };
 }
 

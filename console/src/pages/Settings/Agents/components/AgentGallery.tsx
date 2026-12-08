@@ -96,7 +96,7 @@ const AgentTile = memo(function AgentTile({
             status={agent.startup_status}
             enabled={agent.enabled}
           />
-          <span>{agent.backend === "qwenpaw" ? "QwenPaw" : agent.backend}</span>
+          <span>{agent.backend === "AIArb" ? "AIArb" : agent.backend}</span>
           <Button
             type="text"
             aria-label={t(agent.pinned ? "agent.unpinAgent" : "agent.pinAgent")}
@@ -131,7 +131,7 @@ const AgentTile = memo(function AgentTile({
         >
           <strong>{getAgentDisplayName(agent, t)}</strong>
           <span>
-            {agent.backend === "qwenpaw"
+            {agent.backend === "AIArb"
               ? agent.active_model?.model || t("agent.modelPlaceholder")
               : agent.backend_model || agent.backend}
           </span>

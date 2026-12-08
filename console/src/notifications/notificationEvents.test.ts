@@ -23,7 +23,7 @@ describe("system notification preferences and routing", () => {
   beforeEach(() => localStorage.clear());
 
   it("inherits existing approval consent and defaults new categories to off", () => {
-    localStorage.setItem("qwenpaw.approvalNotifications.enabled", "true");
+    localStorage.setItem("AIArb.approvalNotifications.enabled", "true");
     expect(getNotificationPreferences()).toEqual({
       enabled: true,
       approval: true,
@@ -39,7 +39,7 @@ describe("system notification preferences and routing", () => {
 
   it("preserves existing approval choices and validates the new timing", () => {
     localStorage.setItem(
-      "qwenpaw.systemNotifications",
+      "AIArb.systemNotifications",
       JSON.stringify({ enabled: true, approval: true }),
     );
     expect(getNotificationPreferences()).toMatchObject({
@@ -54,7 +54,7 @@ describe("system notification preferences and routing", () => {
       approvalTiming: "always",
     });
     localStorage.setItem(
-      "qwenpaw.systemNotifications",
+      "AIArb.systemNotifications",
       JSON.stringify({ approval: false, approvalTiming: "invalid" }),
     );
     expect(getNotificationPreferences()).toMatchObject({
@@ -64,10 +64,10 @@ describe("system notification preferences and routing", () => {
   });
 
   it("handles corrupt and malformed persisted settings", () => {
-    localStorage.setItem("qwenpaw.systemNotifications", "{");
+    localStorage.setItem("AIArb.systemNotifications", "{");
     expect(getNotificationPreferences().enabled).toBe(false);
     localStorage.setItem(
-      "qwenpaw.systemNotifications",
+      "AIArb.systemNotifications",
       '{"enabled":"false","mail":1,"conversation":"invalid"}',
     );
     expect(getNotificationPreferences()).toMatchObject({

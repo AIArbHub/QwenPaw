@@ -27,7 +27,7 @@ from typing import (
     TYPE_CHECKING,
 )
 
-from qwenpaw.schemas import (
+from aiarb.schemas import (
     RunStatus,
     ContentType,
     TextContent,
@@ -60,7 +60,7 @@ _TOOL_OUTPUT_MESSAGE_TYPES = {
 }
 
 if TYPE_CHECKING:
-    from qwenpaw.schemas import (
+    from aiarb.schemas import (
         AgentRequest,
         AgentResponse,
         Event,
@@ -797,7 +797,7 @@ class BaseChannel(ABC):
 
         # Fire-and-forget flush
         flush_meta["last_ts"] = now
-        from qwenpaw.agents.context.scroll.serialize import strip_headline
+        from aiarb.agents.context.scroll.serialize import strip_headline
 
         display_text = strip_headline(streaming_buffers[stream_type]) or ""
         timeout = self._stream_flush_timeout()
@@ -850,7 +850,7 @@ class BaseChannel(ABC):
 
             buf = streaming_buffers.pop(stream_type, "")
             accumulated = self._extract_text_from_event(event) or buf
-            from qwenpaw.agents.context.scroll.serialize import strip_headline
+            from aiarb.agents.context.scroll.serialize import strip_headline
 
             accumulated = strip_headline(accumulated) or ""
             await self.on_streaming_end(
@@ -1108,7 +1108,7 @@ class BaseChannel(ABC):
         the headline verbatim (those go through separate paths). A no-op on any
         text block that holds no headline, so user/tool text is untouched.
         """
-        from qwenpaw.agents.context.scroll.serialize import (
+        from aiarb.agents.context.scroll.serialize import (
             HeadlineDeltaState,
             strip_headline,
             strip_headline_delta,
@@ -1230,7 +1230,7 @@ class BaseChannel(ABC):
         msg_id: str | None = None,
     ) -> list[str]:
         """Finalize buffered marker prefixes as ordinary content deltas."""
-        from qwenpaw.agents.context.scroll.serialize import (
+        from aiarb.agents.context.scroll.serialize import (
             flush_headline_delta,
         )
 
@@ -1308,7 +1308,7 @@ class BaseChannel(ABC):
         intermediate envelope. Subclasses call this after parsing the
         native payload into ``content_parts``.
         """
-        from qwenpaw.schemas import (
+        from aiarb.schemas import (
             AgentRequest,
             Message,
             Role,
@@ -2505,7 +2505,7 @@ class BaseChannel(ABC):
         so card-capable channels render interactive cards, while others fall
         back to plain text.
         """
-        from qwenpaw.schemas import AgentRequest, Event
+        from aiarb.schemas import AgentRequest, Event
 
         to_handle = self.to_handle_from_target(
             user_id=user_id,

@@ -289,7 +289,7 @@ describe("messageQueueStore", () => {
 
   it("enqueue prefers the caller's admission-time agentId", () => {
     sessionStorage.setItem(
-      "qwenpaw-agent-storage",
+      "AIArb-agent-storage",
       JSON.stringify({ state: { selectedAgent: "new-agent" } }),
     );
 
@@ -317,7 +317,7 @@ describe("messageQueueStore", () => {
 
   it("enqueue prefers the explicit agent and backend session snapshot", () => {
     sessionStorage.setItem(
-      "qwenpaw-agent-storage",
+      "AIArb-agent-storage",
       JSON.stringify({ state: { selectedAgent: "stale-agent" } }),
     );
     (window as unknown as { currentSessionId?: string }).currentSessionId =
@@ -796,7 +796,7 @@ describe("messageQueueStore", () => {
       expect(result).toBeNull();
       expect(callback).not.toHaveBeenCalled();
       expect(request).toHaveBeenCalledWith(
-        `qwenpaw:queue-owner:${SESSION_ID}`,
+        `AIArb:queue-owner:${SESSION_ID}`,
         { mode: "exclusive", ifAvailable: true },
         expect.any(Function),
       );
@@ -815,7 +815,7 @@ describe("messageQueueStore", () => {
         _name: string,
         _options: unknown,
         callback: (lock: unknown) => Promise<unknown>,
-      ) => callback({ name: `qwenpaw:queue-owner:${SESSION_ID}` }),
+      ) => callback({ name: `AIArb:queue-owner:${SESSION_ID}` }),
     );
     Object.defineProperty(navigator, "locks", {
       configurable: true,
@@ -830,13 +830,13 @@ describe("messageQueueStore", () => {
       expect(callback).toHaveBeenCalledOnce();
       expect(request).toHaveBeenNthCalledWith(
         1,
-        `qwenpaw:queue-owner:${SESSION_ID}`,
+        `AIArb:queue-owner:${SESSION_ID}`,
         { mode: "exclusive", ifAvailable: true },
         expect.any(Function),
       );
       expect(request).toHaveBeenNthCalledWith(
         2,
-        `qwenpaw:queue-send:${SESSION_ID}`,
+        `AIArb:queue-send:${SESSION_ID}`,
         { ifAvailable: true },
         expect.any(Function),
       );

@@ -56,7 +56,7 @@ export type MediaOmittedSystemMessage = {
   type: "message";
   role: "system";
   content: Array<{ type: "text"; text: string }>;
-  metadata: { qwenpaw_media_omitted: MediaOmittedNotice };
+  metadata: { AIArb_media_omitted: MediaOmittedNotice };
 };
 
 /**
@@ -80,7 +80,7 @@ export function parseMediaOmittedNotice(
     nestedMetadata && typeof nestedMetadata === "object"
       ? (nestedMetadata as Record<string, unknown>)
       : metadataRecord;
-  const rawNotice = eventSource?.qwenpaw_media_omitted;
+  const rawNotice = eventSource?.AIArb_media_omitted;
   if (!rawNotice || typeof rawNotice !== "object") return null;
   const record = rawNotice as Record<string, unknown>;
   const count = record.count;
@@ -103,7 +103,7 @@ export function buildMediaOmittedSystemMessage(
     type: "message",
     role: "system",
     content: [{ type: "text", text }],
-    metadata: { qwenpaw_media_omitted: notice },
+    metadata: { AIArb_media_omitted: notice },
   };
 }
 

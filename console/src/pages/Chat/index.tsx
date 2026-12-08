@@ -83,7 +83,7 @@ import {
 import {
   attachClientMessageId,
   createClientMessageId,
-  QWENPAW_CLIENT_MESSAGE_ID_KEY,
+  AIArb_CLIENT_MESSAGE_ID_KEY,
 } from "../../utils/clientMessageId";
 import defaultConfig, { getDefaultConfig } from "./OptionsPanel/defaultConfig";
 import { chatApi } from "../../api/modules/chat";
@@ -343,7 +343,7 @@ import {
   holdOwnershipLock,
 } from "../../stores/messageQueueStore";
 import {
-  requiresQwenPawModel,
+  requiresAIArbModel,
   supportsAgentAttachments,
   useBackendCapabilities,
 } from "../../utils/agentBackend";
@@ -591,7 +591,7 @@ async function startBackgroundQueue(
                   {
                     role: "user",
                     metadata: {
-                      [QWENPAW_CLIENT_MESSAGE_ID_KEY]: clientMessageId,
+                      [AIArb_CLIENT_MESSAGE_ID_KEY]: clientMessageId,
                     },
                     content: [
                       { type: "text", text: item.text },
@@ -973,7 +973,7 @@ function useMultimodalCapabilities(
   locationPathname: string,
   _isChatActive: () => boolean,
   selectedAgent: string,
-  usesQwenPawBackend: boolean,
+  usesAIArbBackend: boolean,
   sessionId: string,
   chatId: string | null | undefined,
 ) {
@@ -1008,7 +1008,7 @@ function useMultimodalCapabilities(
       supportsImage: false,
       supportsVideo: false,
     };
-    if (!usesQwenPawBackend) {
+    if (!usesAIArbBackend) {
       updateCapsIfChanged(noCaps);
       return;
     }
@@ -1046,7 +1046,7 @@ function useMultimodalCapabilities(
     sessionId,
     chatId,
     updateCapsIfChanged,
-    usesQwenPawBackend,
+    usesAIArbBackend,
   ]);
 
   // Fetch caps on mount and whenever refreshKey changes
@@ -1356,9 +1356,9 @@ export default function ChatPage() {
         trigger: customEvent.detail.trigger ?? null,
       });
     };
-    window.addEventListener("qwenpaw:open-file-preview", openPreview);
+    window.addEventListener("AIArb:open-file-preview", openPreview);
     return () =>
-      window.removeEventListener("qwenpaw:open-file-preview", openPreview);
+      window.removeEventListener("AIArb:open-file-preview", openPreview);
   }, [dispatchFilesDrawer]);
 
   const handleInternalFileLink = useCallback(
@@ -1403,13 +1403,13 @@ export default function ChatPage() {
     }>
   >([]);
   const selectedAgentInfo = agents.find((agent) => agent.id === selectedAgent);
-  const selectedAgentBackend = selectedAgentInfo?.backend ?? "qwenpaw";
+  const selectedAgentBackend = selectedAgentInfo?.backend ?? "AIArb";
   const backendCapabilities = useBackendCapabilities(selectedAgentInfo);
-  const usesQwenPawBackend = requiresQwenPawModel(selectedAgentBackend);
+  const usesAIArbBackend = requiresAIArbModel(selectedAgentBackend);
   // An Advisor conversation runs two models, so its pill shows the pair.
   const advisorConversation = useIsAdvisorConversation();
   useAdvisorDecisionAvailability({
-    active: usesQwenPawBackend && advisorConversation && !isSessionTransition,
+    active: usesAIArbBackend && advisorConversation && !isSessionTransition,
     agentId: selectedAgent,
     sessionId: queueSessionId,
     chatId: backendChatId,
@@ -1482,7 +1482,7 @@ export default function ChatPage() {
   const captureRequestContext = useCallback(
     (context?: Record<string, unknown>) => ({
       ...context,
-      ...(usesQwenPawBackend
+      ...(usesAIArbBackend
         ? {
             approval_level:
               sessionApprovalLevelRef.current ?? runningConfigApprovalLevel,
@@ -1491,7 +1491,7 @@ export default function ChatPage() {
         ? { backend_controls: { ...backendControlsRef.current } }
         : {}),
     }),
-    [usesQwenPawBackend, runningConfigApprovalLevel],
+    [usesAIArbBackend, runningConfigApprovalLevel],
   );
 
   // Track pending attachments for queue support
@@ -1561,7 +1561,7 @@ export default function ChatPage() {
     ).filter(
       (item) =>
         !(item as { history?: boolean }).history &&
-        item.id !== `qwenpaw-history-window-${visibleSessionId}`,
+        item.id !== `AIArb-history-window-${visibleSessionId}`,
     );
     historyTurnRowsRef.current = null;
     pendingLatestScrollRef.current = scrollToBottom
@@ -1982,7 +1982,7 @@ export default function ChatPage() {
   const { submit: submitSteer, hasPending: hasPendingSteer } = useSteerSender(
     backendChatId || undefined,
     selectedAgent,
-    usesQwenPawBackend && !MESSAGE_QUEUE_ENABLED,
+    usesAIArbBackend && !MESSAGE_QUEUE_ENABLED,
     Boolean(chatLoading),
   );
 
@@ -2062,7 +2062,7 @@ export default function ChatPage() {
   );
 
   useEffect(() => {
-    if (!usesQwenPawBackend) {
+    if (!usesAIArbBackend) {
       setChatSkills([]);
       return;
     }
@@ -2084,7 +2084,7 @@ export default function ChatPage() {
     return () => {
       cancelled = true;
     };
-  }, [selectedAgent, usesQwenPawBackend]);
+  }, [selectedAgent, usesAIArbBackend]);
 
   const isChatActiveRef = useRef(false);
   const isChatActivePage =
@@ -2140,7 +2140,7 @@ export default function ChatPage() {
 
   useEffect(() => {
     if (
-      !usesQwenPawBackend ||
+      !usesAIArbBackend ||
       !backendChatId ||
       queueSessionId === "new" ||
       isSessionTransition
@@ -2302,7 +2302,7 @@ export default function ChatPage() {
     queueSessionId,
     queueVisit,
     selectedAgent,
-    usesQwenPawBackend,
+    usesAIArbBackend,
   ]);
 
   useLayoutEffect(() => {
@@ -2521,7 +2521,7 @@ export default function ChatPage() {
     location.pathname,
     isChatActive,
     selectedAgent,
-    usesQwenPawBackend,
+    usesAIArbBackend,
     queueSessionId,
     backendChatId,
   );
@@ -2764,7 +2764,7 @@ export default function ChatPage() {
         }
         if (chatLoadingRef.current) throw new Error(t("chat.steer.pluginBusy"));
         const originalChat = chatIdRef.current;
-        if (usesQwenPawBackend && identity.chatId) {
+        if (usesAIArbBackend && identity.chatId) {
           const status = await chatApi.getChatStatus(identity.chatId, {
             agentId: selectedAgent,
           });
@@ -2810,7 +2810,7 @@ export default function ChatPage() {
         queueKey,
         resolveIdentity: (id) => sessionApi.getSessionIdentity(id),
         prepareQuery: (query) =>
-          usesQwenPawBackend ? prepareLoopModeMessage(query) : query,
+          usesAIArbBackend ? prepareLoopModeMessage(query) : query,
         requestContext: captureRequestContext(),
         queueFullMessage: t("chat.queue.queueFull", { max: MAX_QUEUE_SIZE }),
         staleMessage: t("chat.pluginSubmission.staleConversation"),
@@ -2823,7 +2823,7 @@ export default function ChatPage() {
     queueKey,
     sdkSessionAdapter,
     captureRequestContext,
-    usesQwenPawBackend,
+    usesAIArbBackend,
     t,
   ]);
 
@@ -3299,7 +3299,7 @@ export default function ChatPage() {
       // Clean up the queue and abort any in-flight background send for the
       // removed session so stale items don't linger in storage or get sent
       // after the conversation is deleted. Navigation to a fresh chat is
-      // owned by the delete handlers (via the "qwenpaw:sidebar-new-chat"
+      // owned by the delete handlers (via the "AIArb:sidebar-new-chat"
       // event), so this callback stays focused on resource cleanup and can
       // run regardless of which session is currently active.
       try {
@@ -3689,7 +3689,7 @@ export default function ChatPage() {
       selectedAgent,
       setLastChatId,
       t,
-      usesQwenPawBackend,
+      usesAIArbBackend,
     ],
   );
 
@@ -3822,7 +3822,7 @@ export default function ChatPage() {
         headers["X-Agent-Id"] = entrySnapshot.agentId;
       }
 
-      if (usesQwenPawBackend) {
+      if (usesAIArbBackend) {
         const activeModels = await loadSessionModel(entrySnapshot.agentId, {
           sessionId: fallbackLocalChatId || "new",
           chatId: resolveBackendChatId(fallbackLocalChatId || undefined),
@@ -3922,14 +3922,14 @@ export default function ChatPage() {
         requestSnapshot.agentId,
         clientMessageId,
         extLists[ChatList.requestPayloadTransforms],
-        usesQwenPawBackend
+        usesAIArbBackend
           ? { approval_level: approvalAtSubmission }
           : { backend_controls: controlsAtSubmission },
       );
       let projectSessionId: string | null = null;
       let appliedProjectDir: string | null = null;
 
-      if (usesQwenPawBackend) {
+      if (usesAIArbBackend) {
         projectSessionId =
           fallbackLocalChatId ?? String(requestBody.session_id || "new");
         const pendingRequest = withPendingSessionSettings(
@@ -3994,7 +3994,7 @@ export default function ChatPage() {
         ),
         chatRef,
         usageTurn,
-        usesQwenPawBackend
+        usesAIArbBackend
           ? () => document.dispatchEvent(new Event(SESSION_LIST_REFRESH_EVENT))
           : undefined,
       );
@@ -4003,7 +4003,7 @@ export default function ChatPage() {
       extLists,
       selectedAgent,
       runningConfigApprovalLevel,
-      usesQwenPawBackend,
+      usesAIArbBackend,
       recoverReplayOverflow,
     ],
   );
@@ -4018,7 +4018,7 @@ export default function ChatPage() {
       const { file, onSuccess, onError, onProgress } = options;
       try {
         // Warn when model has no multimodal support
-        if (usesQwenPawBackend && !multimodalCaps.supportsMultimodal) {
+        if (usesAIArbBackend && !multimodalCaps.supportsMultimodal) {
           message.warning(t("chat.attachments.multimodalWarning"));
         } else if (
           multimodalCaps.supportsImage &&
@@ -4060,7 +4060,7 @@ export default function ChatPage() {
         onError?.(e instanceof Error ? e : new Error(String(e)));
       }
     },
-    [multimodalCaps, t, usesQwenPawBackend],
+    [multimodalCaps, t, usesAIArbBackend],
   );
 
   const chatMessagesAreaRef = useRef<HTMLDivElement>(null);
@@ -4743,7 +4743,7 @@ export default function ChatPage() {
         description: t("chat.commands.clear.description"),
       },
     ];
-    const nativeCommands: CommandSuggestion[] = usesQwenPawBackend
+    const nativeCommands: CommandSuggestion[] = usesAIArbBackend
       ? [
           {
             command: "/compact",
@@ -4772,9 +4772,9 @@ export default function ChatPage() {
       loopAvailableModes.map((mode) => mode.slash_command).filter(Boolean),
     );
     // Loop/plugin modes (goal, mission, OMP, custom) share GET /loops with
-    // LoopModeSelector; include them in the slash menu when the QwenPaw
+    // LoopModeSelector; include them in the slash menu when the AIArb
     // backend is active. Empty slash_command (default mode) is skipped.
-    const loopSuggestions: CommandSuggestion[] = usesQwenPawBackend
+    const loopSuggestions: CommandSuggestion[] = usesAIArbBackend
       ? buildLoopSlashSuggestions(
           loopAvailableModes,
           reservedCommands,
@@ -4838,7 +4838,7 @@ export default function ChatPage() {
           Boolean(chatLoadingRef.current) ||
           useMessageQueueStore.getState().getQueue(queueKey).length > 0 ||
           autoSendTimerRef.current !== null);
-      if (!queueBusy() && usesQwenPawBackend && backendChatId) {
+      if (!queueBusy() && usesAIArbBackend && backendChatId) {
         try {
           // Completed SSE can precede TaskTracker cleanup. Retain upstream's
           // admission check so a send in that gap joins the durable queue.
@@ -4905,7 +4905,7 @@ export default function ChatPage() {
           message.warning(t("chat.queue.queueFull", { max: MAX_QUEUE_SIZE }));
           return false;
         }
-        const queueText = usesQwenPawBackend
+        const queueText = usesAIArbBackend
           ? prepareLoopModeMessage(val)
           : val;
         useMessageQueueStore.getState().enqueue(queueKey, {
@@ -4942,7 +4942,7 @@ export default function ChatPage() {
         return { proceed: false, clear: sameVisit };
       }
 
-      const prepared = usesQwenPawBackend
+      const prepared = usesAIArbBackend
         ? beginLoopModeSubmission(data.query)
         : data.query;
       // beforeSubmit runs before the SDK allocates a new session. An empty
@@ -5080,7 +5080,7 @@ export default function ChatPage() {
         return resolved.map((s) => ({ label: s.label, value: s.value }));
       },
     );
-    const activePluginSuggestions = usesQwenPawBackend ? pluginSuggestions : [];
+    const activePluginSuggestions = usesAIArbBackend ? pluginSuggestions : [];
 
     const wrapActionSpec = (
       pluginId: string,
@@ -5288,8 +5288,8 @@ export default function ChatPage() {
       },
       welcome: {
         ...i18nConfig.welcome,
-        nick: extNick ?? "QwenPaw",
-        avatar: extAvatar ?? `${import.meta.env.BASE_URL}qwenpaw.png`,
+        nick: extNick ?? "AIArb",
+        avatar: extAvatar ?? `${import.meta.env.BASE_URL}AIArb.png`,
         ...(extGreeting !== undefined ? { greeting: extGreeting } : {}),
         ...(extDescription !== undefined
           ? { description: extDescription }
@@ -5316,7 +5316,7 @@ export default function ChatPage() {
         beforeSubmit: handleBeforeSubmit,
         getSubmitScope,
         queue:
-          usesQwenPawBackend && !MESSAGE_QUEUE_ENABLED && Boolean(chatLoading)
+          usesAIArbBackend && !MESSAGE_QUEUE_ENABLED && Boolean(chatLoading)
             ? {
                 ...STEER_SUBMIT_QUEUE,
                 onSessionNotReady: () =>
@@ -5356,7 +5356,7 @@ export default function ChatPage() {
                 onTranscription={handleWhisperTranscription}
               />
             ) : null}
-            {usesQwenPawBackend && (
+            {usesAIArbBackend && (
               <ComposerResponsiveItem id="loop">
                 <LoopModeSelector
                   compact={false}
@@ -5365,7 +5365,7 @@ export default function ChatPage() {
                 />
               </ComposerResponsiveItem>
             )}
-            {usesQwenPawBackend && !isSessionTransition ? (
+            {usesAIArbBackend && !isSessionTransition ? (
               <ComposerResponsiveItem id="model">
                 {advisorConversation ? (
                   <AdvisorModelsPill compact={false} />
@@ -5406,7 +5406,7 @@ export default function ChatPage() {
               </Tooltip>
             )}
             <span className={styles.senderActionAffix} data-composer-actions>
-              {(usesQwenPawBackend || backendCapabilities?.context_usage) && (
+              {(usesAIArbBackend || backendCapabilities?.context_usage) && (
                 <span
                   className={styles.senderContextAffix}
                   data-composer-context
@@ -5417,7 +5417,7 @@ export default function ChatPage() {
                   />
                 </span>
               )}
-              {usesQwenPawBackend && !isSessionTransition && (
+              {usesAIArbBackend && !isSessionTransition && (
                 <ComposerResponsiveItem id="project-directory">
                   <SessionProjectDirectory
                     scope={sessionScope}
@@ -5426,7 +5426,7 @@ export default function ChatPage() {
                   />
                 </ComposerResponsiveItem>
               )}
-              {usesQwenPawBackend ? (
+              {usesAIArbBackend ? (
                 <ComposerResponsiveItem id="approval">
                   <ApprovalLevelToggle
                     sessionId={queueKey}
@@ -5792,7 +5792,7 @@ export default function ChatPage() {
             ),
             chatRef,
             usageTurn,
-            usesQwenPawBackend
+            usesAIArbBackend
               ? () =>
                   document.dispatchEvent(new Event(SESSION_LIST_REFRESH_EVENT))
               : undefined,
@@ -5821,7 +5821,7 @@ export default function ChatPage() {
               void copyResponse(data);
             },
           },
-          ...(usesQwenPawBackend ||
+          ...(usesAIArbBackend ||
           (backendCapabilities?.fork_mode &&
             backendCapabilities.fork_mode !== "none")
             ? [
@@ -5856,7 +5856,7 @@ export default function ChatPage() {
           },
           ...pluginActions,
         ],
-        replace: !usesQwenPawBackend,
+        replace: !usesAIArbBackend,
         right: false,
       },
       requestActions: {
@@ -5922,7 +5922,7 @@ export default function ChatPage() {
     backendCapabilities,
     backendCommands,
     approvalPresets,
-    usesQwenPawBackend,
+    usesAIArbBackend,
     supportsAttachments,
     runningConfigApprovalLevel,
     captureRequestContext,
@@ -6069,7 +6069,7 @@ export default function ChatPage() {
           </div>
 
           {/* Rate-limit guidance banner */}
-          {usesQwenPawBackend && rateLimitAlternatives.length > 0 && (
+          {usesAIArbBackend && rateLimitAlternatives.length > 0 && (
             <div className={styles.rateLimitBanner}>
               <span className={styles.rateLimitText}>
                 {t("chat.rateLimitMessage")}
@@ -6201,7 +6201,7 @@ export default function ChatPage() {
           />
 
           <Modal
-            open={usesQwenPawBackend && showModelPrompt}
+            open={usesAIArbBackend && showModelPrompt}
             closable={false}
             footer={null}
             width={480}

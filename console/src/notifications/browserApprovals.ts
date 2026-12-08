@@ -1,8 +1,8 @@
 import type { PendingApproval } from "../api/modules/console";
 import { getNotificationPreferences } from "./preferences";
 
-const SENT_KEY = "qwenpaw.approvalNotifications.sent";
-const LOCK_NAME = "qwenpaw:approval-notifications";
+const SENT_KEY = "AIArb.approvalNotifications.sent";
+const LOCK_NAME = "AIArb:approval-notifications";
 
 export function approvalExpiresAt(approval: PendingApproval): number {
   return (approval.created_at + approval.timeout_seconds) * 1000;
@@ -140,7 +140,7 @@ export class BrowserApprovalNotifier {
     const { title, body } = this.text();
     const notification = new Notification(title, {
       body: body(approval.tool_display_name || approval.tool_name),
-      tag: `qwenpaw-approval:${approval.request_id}`,
+      tag: `AIArb-approval:${approval.request_id}`,
     });
     notification.onclick = () => {
       window.focus();

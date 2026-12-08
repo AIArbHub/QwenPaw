@@ -16,7 +16,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { DEFAULT_WALLPAPER_ID, WALLPAPERS } from "./wallpapers";
 import { useOsWallpaper } from "./osWallpaperStore";
 
-const PERSIST_KEY = "qwenpaw-os-wallpaper";
+const PERSIST_KEY = "AIArb-os-wallpaper";
 
 beforeEach(() => {
   localStorage.clear();

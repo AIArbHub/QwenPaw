@@ -171,7 +171,7 @@ class ChannelRuntime:
             for base in getattr(component_class, "__mro__", ())
         ):
             return component_class
-        from qwenpaw.plugins._channel_worker import prepare_driver
+        from aiarb.plugins._channel_worker import prepare_driver
 
         return prepare_driver(
             component_class,

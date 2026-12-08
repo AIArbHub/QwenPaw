@@ -24,7 +24,7 @@ const agents = ["one", "two"].map((id) => ({
   description: "",
   workspace_dir: `/workspace/${id}`,
   enabled: true,
-  backend: "qwenpaw",
+  backend: "AIArb",
 }));
 
 beforeEach(() => vi.clearAllMocks());

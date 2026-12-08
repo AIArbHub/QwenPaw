@@ -65,7 +65,7 @@ describe("market app state", () => {
     ).toBe("installed");
     expect(
       getMarketAppState(entry, new Map(), "app", [
-        { id: "app", author: "QwenPaw Team", version: "1.0.0" },
+        { id: "app", author: "AIArb Team", version: "1.0.0" },
       ]),
     ).toBe("installed");
   });

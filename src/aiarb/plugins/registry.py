@@ -1512,7 +1512,7 @@ class PluginRegistry:  # pylint:disable=too-many-public-methods
         Args:
             plugin_id: Plugin identifier to remove
         """
-        from qwenpaw.market import market_registry
+        from aiarb.market import market_registry
 
         self.assert_memory_backends_not_in_use(plugin_id)
         market_registry.unregister_owner(plugin_id)

@@ -77,7 +77,7 @@ export function extractTranscriptTurnId(
     return response.id.slice(responsePrefix.length) || undefined;
   }
   for (const output of [...(response.output || [])].reverse()) {
-    const position = output.metadata?.qwenpaw_transcript_position;
+    const position = output.metadata?.AIArb_transcript_position;
     if (!position || typeof position !== "object") continue;
     const turnId = (position as Record<string, unknown>).turn_id;
     if (typeof turnId === "string" && turnId) return turnId;

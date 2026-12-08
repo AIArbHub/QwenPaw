@@ -4,11 +4,11 @@
 import asyncio
 from collections import defaultdict
 
-from qwenpaw.plugins import PluginContext
-from qwenpaw.plugins.messages import Message, ContentBlock
-from qwenpaw.plugins.tools import ToolContext, ToolResult, ToolSpec
-from qwenpaw.plugins.cli import CliSpec
-from qwenpaw.plugins.doctor import DOCTOR, DoctorSpec
+from aiarb.plugins import PluginContext
+from aiarb.plugins.messages import Message, ContentBlock
+from aiarb.plugins.tools import ToolContext, ToolResult, ToolSpec
+from aiarb.plugins.cli import CliSpec
+from aiarb.plugins.doctor import DOCTOR, DoctorSpec
 
 
 def build_cli(call):

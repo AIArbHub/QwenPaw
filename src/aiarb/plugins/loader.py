@@ -2042,7 +2042,7 @@ class PluginLoader:  # pylint: disable=too-many-public-methods
         dependency_token=None,
     ) -> None:
         """Bind the current instance and run ``plugin_def.register``."""
-        from qwenpaw.market import market_registry
+        from aiarb.market import market_registry
 
         instance = self.lifecycle.ensure_instance(plugin_id)
         instance.refuse_unquiescent_reregister()
@@ -4844,7 +4844,7 @@ class PluginLoader:  # pylint: disable=too-many-public-methods
         shutdown_channels=None,
     ) -> UnloadReport:
         """Unload a plugin and release a failed unload reservation."""
-        from qwenpaw.market import market_registry
+        from aiarb.market import market_registry
 
         async with self.lifecycle.activity(plugin_id).mutation(
             interrupt_tasks=interrupt_tasks or mode is UnloadMode.SHUTDOWN,
@@ -5725,7 +5725,7 @@ class PluginLoader:  # pylint: disable=too-many-public-methods
         dependency_token=None,
     ) -> None:
         """Bind a fresh API and run ``register()``; do not dispose on error."""
-        from qwenpaw.market import market_registry
+        from aiarb.market import market_registry
 
         instance = self.lifecycle.ensure_instance(plugin_id)
         instance.refuse_unquiescent_reregister()

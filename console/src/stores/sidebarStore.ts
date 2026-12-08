@@ -2,12 +2,12 @@ import { create } from "zustand";
 
 import { isFixedSidebarItemId } from "@/constants/sidebarItems";
 
-const FOCUS_ITEMS_STORAGE_KEY = "qwenpaw_sidebar_focus_items_v4";
+const FOCUS_ITEMS_STORAGE_KEY = "AIArb_sidebar_focus_items_v4";
 const HIDDEN_PLUGIN_ITEMS_STORAGE_KEY =
-  "qwenpaw_sidebar_hidden_plugin_items_v4";
-const LEGACY_FOCUS_ITEMS_KEY = "qwenpaw_sidebar_focus_items_v3";
+  "AIArb_sidebar_hidden_plugin_items_v4";
+const LEGACY_FOCUS_ITEMS_KEY = "AIArb_sidebar_focus_items_v3";
 const LEGACY_HIDDEN_PLUGIN_ITEMS_KEY =
-  "qwenpaw_sidebar_hidden_plugin_items_v3";
+  "AIArb_sidebar_hidden_plugin_items_v3";
 
 export const DEFAULT_FOCUS_ITEM_IDS = [
   // High-frequency agent-scoped items

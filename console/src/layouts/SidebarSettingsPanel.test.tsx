@@ -27,10 +27,10 @@ function last<T>(items: T[]): T {
 describe("SidebarSettingsPanel", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    localStorage.removeItem("qwenpaw_tool_display_mode");
-    localStorage.removeItem("qwenpaw_assistant_message_display_mode");
-    localStorage.removeItem("qwenpaw_show_thinking");
-    localStorage.removeItem("qwenpaw_chat_wide_mode");
+    localStorage.removeItem("AIArb_tool_display_mode");
+    localStorage.removeItem("AIArb_assistant_message_display_mode");
+    localStorage.removeItem("AIArb_show_thinking");
+    localStorage.removeItem("AIArb_chat_wide_mode");
   });
 
   it("focuses its first action when opened", () => {
@@ -68,10 +68,10 @@ describe("SidebarSettingsPanel", () => {
     expect(onOpenSettings).toHaveBeenCalledOnce();
 
     await userEvent.click(
-      screen.getByRole("button", { name: /About QwenPaw/ }),
+      screen.getByRole("button", { name: /About AIArb/ }),
     );
     expect(mocks.openExternalLink).toHaveBeenCalledWith(
-      "https://qwenpaw.agentscope.io/",
+      "https://AIArb.agentscope.io/",
     );
   });
 
@@ -201,7 +201,7 @@ describe("SidebarSettingsPanel", () => {
     await userEvent.hover(messageWidth);
     await userEvent.click(last(await screen.findAllByText("Wide")));
 
-    expect(localStorage.getItem("qwenpaw_chat_wide_mode")).toBe("true");
+    expect(localStorage.getItem("AIArb_chat_wide_mode")).toBe("true");
     expect(onClose).toHaveBeenCalledOnce();
   });
 

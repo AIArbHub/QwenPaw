@@ -90,7 +90,7 @@ export function hubOverview(overrides: Partial<HubOverview> = {}): HubOverview {
       disk_used: 56 * 1024 ** 3,
       disk_total: 100 * 1024 ** 3,
       disk_free: 44 * 1024 ** 3,
-      disk_path: "/data/qwenpaw",
+      disk_path: "/data/AIArb",
     },
     recent_events: [],
     ...overrides,

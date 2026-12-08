@@ -102,48 +102,48 @@ describe("configured console basename", () => {
     },
   );
 
-  it.each(["/qwenpaw", "/qwenpaw/", "qwenpaw", " /qwenpaw// "])(
+  it.each(["/AIArb", "/AIArb/", "AIArb", " /AIArb// "])(
     "normalizes the configured basename %j",
     async (basename) => {
       const navigation = await loadNavigation(basename);
-      expect(navigation.getRouterBasename("/qwenpaw/chat")).toBe("/qwenpaw");
-      expect(navigation.stripRouterBasename("/qwenpaw")).toBe("/");
-      expect(navigation.stripRouterBasename("/qwenpaw/")).toBe("/");
-      expect(navigation.getRouterBasename("/qwenpaw-other")).toBeUndefined();
+      expect(navigation.getRouterBasename("/AIArb/chat")).toBe("/AIArb");
+      expect(navigation.stripRouterBasename("/AIArb")).toBe("/");
+      expect(navigation.stripRouterBasename("/AIArb/")).toBe("/");
+      expect(navigation.getRouterBasename("/AIArb-other")).toBeUndefined();
       expect(navigation.getRouterBasename("/console/chat")).toBeUndefined();
     },
   );
 
   it("matches a nested basename literally at a path boundary", async () => {
-    const navigation = await loadNavigation("/apps/qwenpaw.v2+preview");
-    expect(navigation.getRouterBasename("/apps/qwenpaw.v2+preview/chat")).toBe(
-      "/apps/qwenpaw.v2+preview",
+    const navigation = await loadNavigation("/apps/AIArb.v2+preview");
+    expect(navigation.getRouterBasename("/apps/AIArb.v2+preview/chat")).toBe(
+      "/apps/AIArb.v2+preview",
     );
     expect(
-      navigation.getRouterBasename("/apps/qwenpawXv22preview/chat"),
+      navigation.getRouterBasename("/apps/AIArbXv22preview/chat"),
     ).toBeUndefined();
     expect(
-      navigation.getRouterBasename("/apps/qwenpaw.v2+preview-other"),
+      navigation.getRouterBasename("/apps/AIArb.v2+preview-other"),
     ).toBeUndefined();
   });
 
   it("preserves a custom basename in login and shell navigation", async () => {
-    const navigation = await loadNavigation("/apps/qwenpaw/");
+    const navigation = await loadNavigation("/apps/AIArb/");
     const location = {
-      pathname: "/apps/qwenpaw/os/apps/office",
+      pathname: "/apps/AIArb/os/apps/office",
       search: "?space=one",
       hash: "#top",
     };
     expect(navigation.isOsPath(location.pathname)).toBe(true);
     expect(navigation.getLoginHref(location)).toBe(
-      "/apps/qwenpaw/login?redirect=%2Fos%2Fapps%2Foffice%3Fspace%3Done%23top",
+      "/apps/AIArb/login?redirect=%2Fos%2Fapps%2Foffice%3Fspace%3Done%23top",
     );
-    expect(navigation.isLoginPath("/apps/qwenpaw/login")).toBe(true);
+    expect(navigation.isLoginPath("/apps/AIArb/login")).toBe(true);
     expect(
-      navigation.getPostLoginHref("/apps/qwenpaw/login", "/os/apps/office"),
-    ).toBe("/apps/qwenpaw/os");
+      navigation.getPostLoginHref("/apps/AIArb/login", "/os/apps/office"),
+    ).toBe("/apps/AIArb/os");
     expect(navigation.getConsoleRootHref(location.pathname)).toBe(
-      "/apps/qwenpaw/chat",
+      "/apps/AIArb/chat",
     );
   });
 

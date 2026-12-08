@@ -9,8 +9,8 @@ from collections.abc import AsyncIterator
 from pathlib import Path
 from typing import Any
 
-from qwenpaw.plugins import SDKError
-from qwenpaw.plugins.harnesses import (
+from aiarb.plugins import SDKError
+from aiarb.plugins.harnesses import (
     HarnessApprovalSummary,
     HarnessAttachment,
     HarnessAttachmentKind,

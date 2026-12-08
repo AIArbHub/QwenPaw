@@ -2,18 +2,18 @@ import { beforeEach, describe, expect, it } from "vitest";
 
 import { DEFAULT_FOCUS_ITEM_IDS, useSidebarStore } from "./sidebarStore";
 
-const FOCUS_ITEMS_STORAGE_KEY = "qwenpaw_sidebar_focus_items_v4";
+const FOCUS_ITEMS_STORAGE_KEY = "AIArb_sidebar_focus_items_v4";
 const HIDDEN_PLUGIN_ITEMS_STORAGE_KEY =
-  "qwenpaw_sidebar_hidden_plugin_items_v4";
+  "AIArb_sidebar_hidden_plugin_items_v4";
 
 describe("sidebarStore", () => {
   beforeEach(() => {
     localStorage.removeItem(FOCUS_ITEMS_STORAGE_KEY);
     localStorage.removeItem(HIDDEN_PLUGIN_ITEMS_STORAGE_KEY);
-    localStorage.removeItem("qwenpaw_sidebar_focus_items_v3");
-    localStorage.removeItem("qwenpaw_sidebar_hidden_plugin_items_v3");
-    localStorage.removeItem("qwenpaw_sidebar_focus_items_v2");
-    localStorage.removeItem("qwenpaw_sidebar_hidden_plugin_items_v2");
+    localStorage.removeItem("AIArb_sidebar_focus_items_v3");
+    localStorage.removeItem("AIArb_sidebar_hidden_plugin_items_v3");
+    localStorage.removeItem("AIArb_sidebar_focus_items_v2");
+    localStorage.removeItem("AIArb_sidebar_hidden_plugin_items_v2");
     useSidebarStore.setState({
       focusItemIds: [...DEFAULT_FOCUS_ITEM_IDS],
       hiddenPluginItemIds: [],

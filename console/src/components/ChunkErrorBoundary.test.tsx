@@ -408,7 +408,7 @@ describe("ChunkErrorBoundary runtime recovery", () => {
 });
 
 describe("reload allowance with an error view", () => {
-  const reloadKey = "qwenpaw:chunk-reload-build";
+  const reloadKey = "AIArb:chunk-reload-build";
   let guard: string;
 
   beforeEach(() => {

@@ -35,7 +35,7 @@ const hoisted = vi.hoisted(() => {
   };
   const agentState = {
     selectedAgent: "agent-1",
-    agents: [{ id: "agent-1", backend: "qwenpaw" }] as Array<
+    agents: [{ id: "agent-1", backend: "AIArb" }] as Array<
       Record<string, unknown>
     >,
   };
@@ -207,7 +207,7 @@ describe("useSkills hardRefresh and provider discovery paths", () => {
     harnessMocks.listSkills.mockReset();
     invalidateSkillCacheMock.mockReset();
     agentState.selectedAgent = "agent-1";
-    agentState.agents = [{ id: "agent-1", backend: "qwenpaw" }];
+    agentState.agents = [{ id: "agent-1", backend: "AIArb" }];
 
     apiMocks.listSkills.mockResolvedValue([makeSkill()]);
     apiMocks.getBlockedHistory.mockResolvedValue([]);
@@ -264,7 +264,7 @@ describe("useSkills hardRefresh and provider discovery paths", () => {
       {
         id: "qoder",
         label: "Qoder",
-        plugin_id: "qwenpaw-harness-qoder",
+        plugin_id: "AIArb-harness-qoder",
         status: "available",
         capabilities: { provider_skills_discovery: true },
         config_fields: [],
@@ -304,7 +304,7 @@ describe("useSkills hardRefresh and provider discovery paths", () => {
       {
         id: "qoder",
         label: "Qoder",
-        plugin_id: "qwenpaw-harness-qoder",
+        plugin_id: "AIArb-harness-qoder",
         status: "available",
         capabilities: { provider_skills_discovery: true },
         config_fields: [],
@@ -334,7 +334,7 @@ describe("useSkills hardRefresh and provider discovery paths", () => {
     expect(result.current.skills).toEqual([]);
   });
 
-  it("selected agent without a backend defaults to qwenpaw and skips discovery", async () => {
+  it("selected agent without a backend defaults to AIArb and skips discovery", async () => {
     agentState.agents = [{ id: "agent-1" }];
     const { result } = await renderIdle();
 
@@ -381,7 +381,7 @@ describe("useSkills error routing paths", () => {
     showScanErrorModalMock.mockReset();
     harnessMocks.listSkills.mockReset();
     agentState.selectedAgent = "agent-1";
-    agentState.agents = [{ id: "agent-1", backend: "qwenpaw" }];
+    agentState.agents = [{ id: "agent-1", backend: "AIArb" }];
 
     apiMocks.listSkills.mockResolvedValue([makeSkill()]);
     apiMocks.getBlockedHistory.mockResolvedValue([]);
@@ -569,7 +569,7 @@ describe("useSkills importFromHub polling paths", () => {
     showScanErrorModalMock.mockReset();
     harnessMocks.listSkills.mockReset();
     agentState.selectedAgent = "agent-1";
-    agentState.agents = [{ id: "agent-1", backend: "qwenpaw" }];
+    agentState.agents = [{ id: "agent-1", backend: "AIArb" }];
 
     apiMocks.listSkills.mockResolvedValue([makeSkill()]);
     apiMocks.getBlockedHistory.mockResolvedValue([]);
@@ -792,7 +792,7 @@ describe("useSkills cancelImport paths", () => {
     handleScanErrorMock.mockReturnValue(false);
     harnessMocks.listSkills.mockReset();
     agentState.selectedAgent = "agent-1";
-    agentState.agents = [{ id: "agent-1", backend: "qwenpaw" }];
+    agentState.agents = [{ id: "agent-1", backend: "AIArb" }];
 
     apiMocks.listSkills.mockResolvedValue([makeSkill()]);
     apiMocks.getBlockedHistory.mockResolvedValue([]);

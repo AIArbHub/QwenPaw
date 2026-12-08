@@ -13,7 +13,7 @@ import {
 } from "./pendingProjectDirectory";
 
 const KEY = (agent: string, session: string) =>
-  `qwenpaw-session-project-dir:${agent}:${session}`;
+  `AIArb-session-project-dir:${agent}:${session}`;
 
 describe("pendingProjectDirectory branches", () => {
   beforeEach(() => {

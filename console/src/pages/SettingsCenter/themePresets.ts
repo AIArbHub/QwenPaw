@@ -8,8 +8,8 @@ export interface ThemePreset {
 
 export const THEME_PRESETS: readonly ThemePreset[] = [
   {
-    id: "qwenpaw",
-    name: "QwenPaw",
+    id: "AIArb",
+    name: "AIArb",
     theme: {
       accent: "#0065fd",
       accent_hover: "#0050d4",

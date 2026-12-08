@@ -26,7 +26,7 @@ export function useSettingsSearchTarget(
       const copy = element.cloneNode(true) as HTMLElement;
       copy
         .querySelectorAll(
-          'svg,[aria-hidden="true"],.ant-badge,.qwenpaw-badge,[data-settings-count]',
+          'svg,[aria-hidden="true"],.ant-badge,.AIArb-badge,[data-settings-count]',
         )
         .forEach((child) => child.remove());
       return copy.textContent?.replace(/\s+/g, " ").trim();
@@ -113,7 +113,7 @@ export function useSettingsSearchTarget(
         ancestor && ancestor !== root;
         ancestor = ancestor.parentElement
       ) {
-        if (ancestor.matches(".ant-collapse-item,.qwenpaw-collapse-item"))
+        if (ancestor.matches(".ant-collapse-item,.AIArb-collapse-item"))
           disclosures.unshift(ancestor);
         if (ancestor.id && !visible(ancestor)) {
           const toggle = find(
@@ -149,7 +149,7 @@ export function useSettingsSearchTarget(
       if (!destination) return;
       highlighted =
         destination.closest<HTMLElement>(
-          "[data-setting-block],.ant-form-item,.qwenpaw-form-item",
+          "[data-setting-block],.ant-form-item,.AIArb-form-item",
         ) ?? destination;
       highlighted.setAttribute("data-search-highlight", "true");
       cancelAnimationFrame(scrollFrame);

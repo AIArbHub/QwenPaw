@@ -30,7 +30,7 @@ function agent(id: string, name: string, extra: AgentFixture = {}): never {
     description: "",
     workspace_dir: "",
     enabled: true,
-    backend: "qwenpaw",
+    backend: "AIArb",
     ...extra,
   } as never;
 }

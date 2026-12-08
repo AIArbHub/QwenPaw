@@ -71,12 +71,12 @@ describe("fallbackNotice", () => {
     const notice = { count: 3, reason: "provider media limit" };
     expect(
       parseMediaOmittedNotice({
-        metadata: { qwenpaw_media_omitted: notice },
+        metadata: { AIArb_media_omitted: notice },
       }),
     ).toEqual(notice);
     expect(
       parseMediaOmittedNotice({
-        metadata: { metadata: { qwenpaw_media_omitted: notice } },
+        metadata: { metadata: { AIArb_media_omitted: notice } },
       }),
     ).toEqual(notice);
   });
@@ -85,22 +85,22 @@ describe("fallbackNotice", () => {
     expect(parseMediaOmittedNotice({})).toBeNull();
     expect(
       parseMediaOmittedNotice({
-        metadata: { qwenpaw_media_omitted: { count: 0 } },
+        metadata: { AIArb_media_omitted: { count: 0 } },
       }),
     ).toBeNull();
     expect(
       parseMediaOmittedNotice({
-        metadata: { qwenpaw_media_omitted: { count: -1 } },
+        metadata: { AIArb_media_omitted: { count: -1 } },
       }),
     ).toBeNull();
     expect(
       parseMediaOmittedNotice({
-        metadata: { qwenpaw_media_omitted: { count: "3" } },
+        metadata: { AIArb_media_omitted: { count: "3" } },
       }),
     ).toBeNull();
     expect(
       parseMediaOmittedNotice({
-        metadata: { qwenpaw_media_omitted: "3 items" },
+        metadata: { AIArb_media_omitted: "3 items" },
       }),
     ).toBeNull();
   });
@@ -113,7 +113,7 @@ describe("fallbackNotice", () => {
       type: "message",
       role: "system",
       content: [{ type: "text", text: "2 media items did not arrive" }],
-      metadata: { qwenpaw_media_omitted: notice },
+      metadata: { AIArb_media_omitted: notice },
     });
     expect(mediaOmittedNoticeKey(notice)).toBe("2:");
     expect(mediaOmittedNoticeKey({ count: 2, reason: "x" })).toBe("2:x");

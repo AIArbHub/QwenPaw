@@ -70,8 +70,8 @@ const streamingInputContent: ToolCallContent = {
 
 describe("ToolCardShell lazy body", () => {
   beforeEach(() => {
-    localStorage.removeItem("qwenpaw_tool_calls_default_expanded");
-    localStorage.removeItem("qwenpaw_tool_display_mode");
+    localStorage.removeItem("AIArb_tool_calls_default_expanded");
+    localStorage.removeItem("AIArb_tool_display_mode");
     rawDisplayMocks.formatRawToolValue.mockClear();
   });
 
@@ -103,7 +103,7 @@ describe("ToolCardShell lazy body", () => {
   });
 
   it("shows raw input and output after opening a raw-mode card", () => {
-    localStorage.setItem("qwenpaw_tool_display_mode", "raw-input-output");
+    localStorage.setItem("AIArb_tool_display_mode", "raw-input-output");
     const rawContent: ToolCallContent = {
       ...content,
       rawInput: '{"command":"pwd"}',
@@ -132,7 +132,7 @@ describe("ToolCardShell lazy body", () => {
   });
 
   it("does not format raw values until the collapsed body is mounted", () => {
-    localStorage.setItem("qwenpaw_tool_display_mode", "raw-input-output");
+    localStorage.setItem("AIArb_tool_display_mode", "raw-input-output");
     const rawContent: ToolCallContent = {
       ...content,
       rawInput: { command: "pwd" },
@@ -169,7 +169,7 @@ describe("ToolCardShell lazy body", () => {
   });
 
   it("does not auto-open media cards in raw mode", () => {
-    localStorage.setItem("qwenpaw_tool_display_mode", "raw-input-output");
+    localStorage.setItem("AIArb_tool_display_mode", "raw-input-output");
 
     const { container } = render(
       <ToolCardShell

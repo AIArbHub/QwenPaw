@@ -15,7 +15,7 @@ const msg = (
     after_user_message_id: anchor,
     input_kind: role === "user" ? "steer" : undefined,
     client_message_id: role === "user" ? `c-${id}` : undefined,
-    qwenpaw_transcript_position: { turn_id: "t", ordinal },
+    AIArb_transcript_position: { turn_id: "t", ordinal },
     timestamp,
   },
 });

@@ -17,7 +17,7 @@ const mocks = vi.hoisted(() => ({
         workspace_dir: "",
         enabled: true,
         startup_status: "running" as const,
-        backend: "qwenpaw",
+        backend: "AIArb",
       },
       {
         id: "agent-1",
@@ -63,12 +63,12 @@ describe("SettingsAgentSelector", () => {
 
     expect(screen.getByText("Default")).toBeVisible();
     expect(screen.queryByText("Current Agent")).not.toBeInTheDocument();
-    expect(screen.queryByText("qwenpaw")).not.toBeInTheDocument();
+    expect(screen.queryByText("AIArb")).not.toBeInTheDocument();
 
     await userEvent.click(
       screen.getByRole("combobox", { name: "Select Agent" }),
     );
-    expect(screen.getByText("qwenpaw")).toBeInTheDocument();
+    expect(screen.getByText("AIArb")).toBeInTheDocument();
     expect(screen.getByText("codex")).toBeInTheDocument();
     await userEvent.click(screen.getByText("Agent One"));
 

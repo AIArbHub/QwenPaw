@@ -21,7 +21,7 @@ from typing import TYPE_CHECKING, Any, Sequence, Union
 
 from agentscope.message import Msg
 
-from qwenpaw.exceptions import ConfigurationException, LegacyMigrationError
+from aiarb.exceptions import ConfigurationException, LegacyMigrationError
 from ...schemas import Message
 from ...exceptions import AgentStateError
 from ...config.history_path import resolve_history_db_path

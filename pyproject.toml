@@ -1,7 +1,7 @@
 [project]
-name = "qwenpaw"
+name = "aiarb"
 dynamic = ["version"]
-description = "QwenPaw is a **personal assistant** that runs in your own environment. It talks to you over multiple channels (DingTalk, Feishu, QQ, Discord, iMessage, etc.) and runs scheduled tasks according to your configuration. **What it can do is driven by Skills — the possibilities are open-ended.** Built-in skills include cron, PDF/Office handling, news digest, file reading, and more; you can add custom skills. All data and tasks run on your machine; no third-party hosting."
+description = "AIArb is an AI arbitration assistant that runs in your own environment. It talks to you over multiple channels and runs scheduled tasks according to your configuration. Built-in skills include arbitration case analysis, document handling, legal Q&A, and more; you can add custom skills. All data and tasks run on your machine; no third-party hosting."
 readme = "README.md"
 requires-python = ">=3.11,<3.14"
 dependencies = [
@@ -45,18 +45,18 @@ dependencies = [
     "pillow>=10.0.0",
     "markdown-it-py>=3.0.0,<5",
     "agent-client-protocol>=0.9.0,<0.11.0",
-    # Streaming-markdown terminal UI for the bundled `qwenpaw` TUI
+    # Streaming-markdown terminal UI for the bundled `aiarb` TUI
     # (v4+ adds the streaming Markdown widget). 8.2.8 fixes parsing of
     # multi-codepoint Kitty "associated text" so input methods (Chinese,
     # Japanese, accents, ...) no longer leak escape sequences into the prompt
     # (Textualize/textual#6592). Keep the temporary upper bound in sync with
     # the TUI compatibility shim for Textualize/textual#6643; remove both
-    # after Textual ships and QwenPaw verifies the upstream fix.
+    # after Textual ships and AIArb verifies the upstream fix.
     "textual>=8.2.8,<8.2.9",
     "psutil>=6.0.0",
     "pywinpty>=2.0.15,<3; sys_platform == 'win32'",
     "openai>=2.0.0,<=2.33.0",
-    # anyio 4.13.0: _deliver_cancellation busy-loop / getpid storm (QwenPaw#2632)
+    # anyio 4.13.0: _deliver_cancellation busy-loop / getpid storm (AIArb#2632)
     "anyio>=4.0.0,<4.13.0",
     "watchfiles>=0.22",
     "orjson>=3.9",
@@ -65,32 +65,32 @@ dependencies = [
 ]
 
 [project.urls]
-Homepage = "https://qwenpaw.agentscope.io/"
-Repository = "https://github.com/agentscope-ai/QwenPaw"
-Documentation = "https://qwenpaw.agentscope.io/docs/"
-Issues = "https://github.com/agentscope-ai/QwenPaw/issues"
+Homepage = "https://aiarb.agentscope.io/"
+Repository = "https://github.com/agentscope-ai/AIArb"
+Documentation = "https://aiarb.agentscope.io/docs/"
+Issues = "https://github.com/agentscope-ai/AIArb/issues"
 
 [tool.setuptools.dynamic]
-version = {attr = "qwenpaw.__version__.__version__"}
+version = {attr = "aiarb.__version__.__version__"}
 
 [tool.setuptools]
 include-package-data = true
 
 [tool.setuptools.package-dir]
-"qwenpaw" = "src/qwenpaw"
+"aiarb" = "src/aiarb"
 "qwenpawmail_mcp" = "packages/qwenpawmail-mcp/src/qwenpawmail_mcp"
-"qwenpaw.plugins.bundled.hub" = "plugins/hub"
-"qwenpaw.plugins.bundled.optional.mcp" = "plugins/protocol/mcp"
-"qwenpaw.plugins.bundled.provider" = "plugins/provider"
-"qwenpaw.plugins.bundled.transcription" = "plugins/transcription"
+"aiarb.plugins.bundled.hub" = "plugins/hub"
+"aiarb.plugins.bundled.optional.mcp" = "plugins/protocol/mcp"
+"aiarb.plugins.bundled.provider" = "plugins/provider"
+"aiarb.plugins.bundled.transcription" = "plugins/transcription"
 
 [tool.setuptools.package-data]
-"qwenpaw.plugins.bundled.hub" = ["*/plugin.json"]
-"qwenpaw.plugins.bundled.optional.mcp" = ["*.py", "*.md", "plugin.json", "requirements.txt", "frontend/*.tsx", "frontend/*.mjs", "frontend/dist/*.js"]
-"qwenpaw.plugins.bundled.provider" = ["*/plugin.json", "*/requirements.txt", "*/*.py", "*/runtime-release.json"]
-"qwenpaw.plugins.bundled.transcription" = ["*/plugin.json", "*/README.md"]
-# Dockerfile copies console build output to src/qwenpaw/console/ (no dist subdir).
-"qwenpaw" = [
+"aiarb.plugins.bundled.hub" = ["*/plugin.json"]
+"aiarb.plugins.bundled.optional.mcp" = ["*.py", "*.md", "plugin.json", "requirements.txt", "frontend/*.tsx", "frontend/*.mjs", "frontend/dist/*.js"]
+"aiarb.plugins.bundled.provider" = ["*/plugin.json", "*/requirements.txt", "*/*.py", "*/runtime-release.json"]
+"aiarb.plugins.bundled.transcription" = ["*/plugin.json", "*/README.md"]
+# Dockerfile copies console build output to src/aiarb/console/ (no dist subdir).
+"aiarb" = [
     "official_channels/*.json",
     "official_channels/*.zip",
     "console/**",
@@ -120,12 +120,12 @@ requires = ["setuptools>=42", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project.scripts]
-qwenpaw = "qwenpaw.cli.main:cli"
-copaw = "qwenpaw.cli.main:cli"
+aiarb = "aiarb.cli.main:cli"
+copaw = "aiarb.cli.main:cli"
 qwenpawmail-mcp = "qwenpawmail_mcp.__main__:main"
 
 # Optional doctor plugins: callable (DoctorRunContext) -> list[str]
-# [project.entry-points."qwenpaw.doctor"]
+# [project.entry-points."aiarb.doctor"]
 # my_pkg = "my_pkg.doctor:doctor_notes"
 # Legacy group "copaw.doctor" is still loaded when present.
 
@@ -168,7 +168,7 @@ qwenpaw-data = [
     "qwenpaw-data-host-core[service]>=0.3.3,<0.4",
     "qwenpaw-data-cli>=0.3.3,<0.4",
     "qwenpaw-data-skills>=0.3.3,<0.4",
-]
+]  # kept for compat; rename to aiarb-data when upstream publishes
 channels = [
     "aiofiles>=24.1.0",
     "aiohttp>=3.8.0",
@@ -213,8 +213,8 @@ channels = [
     "wecom-aibot-python-sdk==1.0.2",
 ]
 full = [
-    "qwenpaw[channels]",
-    "qwenpaw[qwenpaw-data,hub]",
+    "aiarb[channels]",
+    "aiarb[qwenpaw-data,hub]",
 ]
 sip = [
     "pyVoIP>=1.6.0",
@@ -237,7 +237,7 @@ ocr = [
     "accelerate>=0.20.0",
 ]
 sip-livekit = [
-    "qwenpaw[sip]",
+    "aiarb[sip]",
     "livekit>=1.0.0",
     "livekit-api>=0.6.0",
 ]
@@ -261,7 +261,7 @@ testpaths = [
 ]
 
 [tool.coverage.run]
-source = ["src/qwenpaw"]
+source = ["src/aiarb"]
 omit = [
     "*/tests/*",
     "*/test_*",

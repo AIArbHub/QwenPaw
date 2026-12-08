@@ -2,7 +2,7 @@ import type {
   ComposerSnapshot,
   ModelSelection,
   Disposable,
-} from "../types/qwenpaw";
+} from "../types/AIArb";
 
 type Scope = Omit<ComposerSnapshot, "text" | "revision">;
 interface Binding {
@@ -38,13 +38,13 @@ export function bindChatComposer(binding: Binding): Disposable {
       revision++;
   };
   document.addEventListener("input", changed, true);
-  window.addEventListener("qwenpaw:pending-composer-rotated", rotated);
+  window.addEventListener("AIArb:pending-composer-rotated", rotated);
   window.addEventListener("session-model-changed", changed);
   window.addEventListener("model-switched", changed);
   return {
     dispose() {
       document.removeEventListener("input", changed, true);
-      window.removeEventListener("qwenpaw:pending-composer-rotated", rotated);
+      window.removeEventListener("AIArb:pending-composer-rotated", rotated);
       window.removeEventListener("session-model-changed", changed);
       window.removeEventListener("model-switched", changed);
       if (active === binding) {

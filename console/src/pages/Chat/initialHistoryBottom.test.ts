@@ -21,7 +21,7 @@ describe("initial history bottom", () => {
       },
     );
     const surface = document.createElement("div");
-    surface.className = "qwenpaw-chat-anywhere-layout-right";
+    surface.className = "AIArb-chat-anywhere-layout-right";
     const scroll = document.createElement("div");
     scroll.append(document.createElement("div"));
     surface.append(scroll);

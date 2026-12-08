@@ -3,7 +3,7 @@ import {
   reloadConsole,
 } from "../features/platform-web/hostBridge";
 
-const RELOAD_KEY = "qwenpaw:chunk-reload-build";
+const RELOAD_KEY = "AIArb:chunk-reload-build";
 const MAX_RELOADS = 2;
 const HEALTHY_PERIOD_MS = 60_000;
 

@@ -200,7 +200,7 @@ describe("FilesDrawer", () => {
   });
 
   it("restores the saved width after toggling fullscreen", async () => {
-    localStorage.setItem("qwenpaw-files-preview-width", "480");
+    localStorage.setItem("AIArb-files-preview-width", "480");
     const dispatch = vi.fn();
     renderWithProviders(
       <FilesDrawer
@@ -234,7 +234,7 @@ describe("FilesDrawer", () => {
     expect(drawer.className).not.toContain("drawerFullscreen");
     expect(drawer).toHaveStyle({ width: "480px" });
     expect(screen.getByRole("separator")).toBeInTheDocument();
-    expect(localStorage.getItem("qwenpaw-files-preview-width")).toBe("480");
+    expect(localStorage.getItem("AIArb-files-preview-width")).toBe("480");
     expect(dispatch).not.toHaveBeenCalled();
   });
 
@@ -643,7 +643,7 @@ describe("FilesDrawer", () => {
       expect(drawer.className).not.toContain("drawerResizing");
     });
     expect(drawer).toHaveStyle({ width: "600px" });
-    expect(localStorage.getItem("qwenpaw-files-workspace-width")).toBe("600");
+    expect(localStorage.getItem("AIArb-files-workspace-width")).toBe("600");
   });
 
   it("uses left and right arrow keys from the right-side resize edge", async () => {
@@ -680,8 +680,8 @@ describe("FilesDrawer", () => {
   });
 
   it("applies persisted widths when the drawer mode changes", () => {
-    localStorage.setItem("qwenpaw-files-preview-width", "480");
-    localStorage.setItem("qwenpaw-files-workspace-width", "720");
+    localStorage.setItem("AIArb-files-preview-width", "480");
+    localStorage.setItem("AIArb-files-workspace-width", "720");
     const dispatch = vi.fn();
     const scope = {
       kind: "session" as const,

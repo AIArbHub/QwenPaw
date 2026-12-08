@@ -64,7 +64,7 @@ function agent(id: string, name: string): AgentSummary {
     description: "",
     workspace_dir: "",
     enabled: true,
-    backend: "qwenpaw",
+    backend: "AIArb",
   } as AgentSummary;
 }
 

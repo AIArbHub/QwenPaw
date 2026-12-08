@@ -29,7 +29,7 @@ export function getAgentMenuCapabilities(
   return {
     ...agent.backend_capabilities,
     workspace_ui:
-      agent.backend === "qwenpaw"
+      agent.backend === "AIArb"
         ? agent.backend_capabilities?.workspace_ui ?? true
         : false,
   };

@@ -966,7 +966,7 @@ describe("installed SDK session lifecycle with CoPaw's blank-new hook", () => {
       expect(host.current().messages.getMessages()).toEqual([]);
       for (const id of [A, localId]) {
         expect(
-          localStorage.getItem(`qwenpaw_pending_user_msg_${id}`),
+          localStorage.getItem(`AIArb_pending_user_msg_${id}`),
         ).toBeNull();
       }
 
@@ -991,7 +991,7 @@ describe("installed SDK session lifecycle with CoPaw's blank-new hook", () => {
       const host = mountHost(fixture);
       await waitFor(() => expect(host.adapter.isReady(A)).toBe(true));
       expect(host.current().messages.getMessages()).toEqual([]);
-      expect(localStorage.getItem(`qwenpaw_pending_user_msg_${A}`)).toBeNull();
+      expect(localStorage.getItem(`AIArb_pending_user_msg_${A}`)).toBeNull();
 
       await act(async () => host.current().navigate(`/chat/${B}`));
       await waitFor(() => expect(host.adapter.isReady(B)).toBe(true));

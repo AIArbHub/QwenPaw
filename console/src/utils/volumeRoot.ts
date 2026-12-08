@@ -7,7 +7,7 @@
  * inaccessible. The backend refuses to sandbox such a path (see #7943);
  * the console uses this to warn before the user picks one.
  *
- * Mirrors `is_volume_root` in `src/qwenpaw/sandbox/config.py`.
+ * Mirrors `is_volume_root` in `src/AIArb/sandbox/config.py`.
  */
 export function isVolumeRoot(path: string): boolean {
   const raw = (path ?? "").trim();

@@ -7,7 +7,7 @@
  *
  * Visible contract under test:
  *
- *   1. routing is a single equality test on `provider.id === "qwenpaw-local"`:
+ *   1. routing is a single equality test on `provider.id === "AIArb-local"`:
  *      that one id goes to LocalProviderCard and EVERY other id goes to
  *      RemoteProviderCard, so the two branches are mutually exclusive and
  *      exactly one child mounts per render;
@@ -141,14 +141,14 @@ afterEach(() => {
 });
 
 describe("ProviderCard routing", () => {
-  it("routes the qwenpaw-local id to LocalProviderCard and mounts no remote card", () => {
-    const { container } = renderCard(providerOf({ id: "qwenpaw-local" }));
+  it("routes the AIArb-local id to LocalProviderCard and mounts no remote card", () => {
+    const { container } = renderCard(providerOf({ id: "AIArb-local" }));
     expect(localStub(container)).not.toBeNull();
     expect(remoteStub(container)).toBeNull();
   });
 
   it("routes every other id to RemoteProviderCard and mounts no local card", () => {
-    const ids = ["openai", "hub-managed", "custom-1", "", "QWENPAW-LOCAL"];
+    const ids = ["openai", "hub-managed", "custom-1", "", "AIArb-LOCAL"];
     for (const id of ids) {
       const { container } = renderCard(providerOf({ id }));
       expect(remoteStub(container), `id ${JSON.stringify(id)}`).not.toBeNull();
@@ -158,14 +158,14 @@ describe("ProviderCard routing", () => {
   });
 
   it("mounts exactly one child card for one provider", () => {
-    const { container } = renderCard(providerOf({ id: "qwenpaw-local" }));
+    const { container } = renderCard(providerOf({ id: "AIArb-local" }));
     expect(container.querySelectorAll("[data-stub]").length).toBe(1);
   });
 });
 
 describe("ProviderCard prop sets", () => {
   it("hands the local branch only provider and onOpenModels", () => {
-    renderCard(providerOf({ id: "qwenpaw-local" }));
+    renderCard(providerOf({ id: "AIArb-local" }));
     expect(h.localProps).not.toBeNull();
     expect(Object.keys(h.localProps ?? {}).sort()).toEqual([
       "onOpenModels",
@@ -196,7 +196,7 @@ describe("ProviderCard prop sets", () => {
 
   it("forwards onOpenModels to the local branch by identity", () => {
     const onOpenModels = vi.fn();
-    renderCard(providerOf({ id: "qwenpaw-local" }), { onOpenModels });
+    renderCard(providerOf({ id: "AIArb-local" }), { onOpenModels });
     expect(h.localProps?.onOpenModels).toBe(onOpenModels);
   });
 
@@ -207,14 +207,14 @@ describe("ProviderCard prop sets", () => {
   });
 
   it("hands the local child the very provider object it was rendered with", () => {
-    const provider = providerOf({ id: "qwenpaw-local" });
+    const provider = providerOf({ id: "AIArb-local" });
     renderCard(provider);
     expect(h.localProps?.provider).toBe(provider);
   });
 
   it("does not forward the declared-but-unused activeModels prop to either branch", () => {
     const activeModels = { active_llm: null };
-    const local = renderCard(providerOf({ id: "qwenpaw-local" }), {
+    const local = renderCard(providerOf({ id: "AIArb-local" }), {
       activeModels,
     });
     expect(h.localProps).not.toBeNull();
@@ -313,7 +313,7 @@ describe("ProviderCard memoization", () => {
     const onOpenModels = vi.fn();
     const { rerender } = render(
       <ProviderCard
-        provider={providerOf({ id: "qwenpaw-local" })}
+        provider={providerOf({ id: "AIArb-local" })}
         activeModels={null}
         onSaved={vi.fn()}
         onOpenConfig={vi.fn()}
@@ -325,7 +325,7 @@ describe("ProviderCard memoization", () => {
 
     rerender(
       <ProviderCard
-        provider={providerOf({ id: "qwenpaw-local" })}
+        provider={providerOf({ id: "AIArb-local" })}
         activeModels={null}
         onSaved={vi.fn()}
         onOpenConfig={vi.fn()}

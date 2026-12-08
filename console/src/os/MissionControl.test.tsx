@@ -51,7 +51,7 @@ function agent(
     description: "",
     workspace_dir: "",
     enabled: true,
-    backend: "qwenpaw",
+    backend: "AIArb",
     ...extra,
   };
 }

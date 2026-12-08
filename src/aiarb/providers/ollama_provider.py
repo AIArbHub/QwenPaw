@@ -9,11 +9,11 @@ from typing import Any, List
 from agentscope.model import ChatModelBase
 from openai import AsyncOpenAI
 
-from qwenpaw.providers.capping_formatter import _CappingOpenAIFormatter
-from qwenpaw.providers.model_info import ModelInfo
-from qwenpaw.providers.ollama_discovery import enrich_listed_models
-from qwenpaw.providers.openai_provider import OpenAIProvider
-from qwenpaw.providers.provider import ModelConnectionResult
+from aiarb.providers.capping_formatter import _CappingOpenAIFormatter
+from aiarb.providers.model_info import ModelInfo
+from aiarb.providers.ollama_discovery import enrich_listed_models
+from aiarb.providers.openai_provider import OpenAIProvider
+from aiarb.providers.provider import ModelConnectionResult
 
 
 class OllamaProvider(OpenAIProvider):

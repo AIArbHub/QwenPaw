@@ -10,7 +10,7 @@ import {
 } from "./completionNotice";
 
 const truncated = {
-  qwenpaw_model_completion: { finish_reason: "length", truncated: true },
+  AIArb_model_completion: { finish_reason: "length", truncated: true },
 };
 
 function response(
@@ -70,9 +70,9 @@ describe("incomplete answer notice", () => {
     for (const metadata of [
       undefined,
       {},
-      { qwenpaw_model_completion: "length" },
-      { qwenpaw_model_completion: { truncated: "true" } },
-      { qwenpaw_model_completion: { truncated: false } },
+      { AIArb_model_completion: "length" },
+      { AIArb_model_completion: { truncated: "true" } },
+      { AIArb_model_completion: { truncated: false } },
     ]) {
       expect(hasTruncatedModelOutput(response({ metadata }))).toBe(false);
     }

@@ -85,7 +85,7 @@ describe("useImportJob", () => {
 
   it("clears an unavailable saved job so a new import can take over", async () => {
     sessionStorage.setItem(
-      "qwenpaw.portability.activeImports",
+      "AIArb.portability.activeImports",
       JSON.stringify({ "agent-a": "missing-job" }),
     );
     vi.mocked(portabilityImportApi.snapshot).mockRejectedValueOnce(
@@ -115,7 +115,7 @@ describe("useImportJob", () => {
     const detail = {
       code: "harness_plugin_required",
       source: "codex",
-      plugin_id: "qwenpaw-harness-codex",
+      plugin_id: "AIArb-harness-codex",
       state: "missing",
     };
     const raw = JSON.stringify({ detail });
@@ -145,7 +145,7 @@ describe("useImportJob", () => {
           source: "qoder",
           name: "Qoder",
           detected: true,
-          plugin_id: "qwenpaw-harness-qoder",
+          plugin_id: "AIArb-harness-qoder",
           plugin_state: "available",
         },
       ]);
@@ -161,7 +161,7 @@ describe("useImportJob", () => {
         source: "qoder",
         name: "Qoder",
         detected: true,
-        plugin_id: "qwenpaw-harness-qoder",
+        plugin_id: "AIArb-harness-qoder",
         plugin_state: "available",
       },
     ]);
@@ -172,7 +172,7 @@ describe("useImportJob", () => {
           source: "codex",
           name: "Codex",
           detected: true,
-          plugin_id: "qwenpaw-harness-codex",
+          plugin_id: "AIArb-harness-codex",
           plugin_state: "available",
         },
       ]);
@@ -183,7 +183,7 @@ describe("useImportJob", () => {
         source: "qoder",
         name: "Qoder",
         detected: true,
-        plugin_id: "qwenpaw-harness-qoder",
+        plugin_id: "AIArb-harness-qoder",
         plugin_state: "available",
       },
     ]);
@@ -199,7 +199,7 @@ describe("useImportJob", () => {
           source: "qoder",
           name: "Qoder",
           detected: true,
-          plugin_id: "qwenpaw-harness-qoder",
+          plugin_id: "AIArb-harness-qoder",
           plugin_state: "available",
         },
       ]);
@@ -220,7 +220,7 @@ describe("useImportJob", () => {
         source: "qoder",
         name: "Qoder",
         detected: true,
-        plugin_id: "qwenpaw-harness-qoder",
+        plugin_id: "AIArb-harness-qoder",
         plugin_state: "available",
       },
     ]);
@@ -244,7 +244,7 @@ describe("useImportJob", () => {
                 source: "qoder",
                 name: "Agent B Qoder",
                 detected: true,
-                plugin_id: "qwenpaw-harness-qoder",
+                plugin_id: "AIArb-harness-qoder",
                 plugin_state: "available",
               },
             ]);
@@ -279,7 +279,7 @@ describe("useImportJob", () => {
           source: "qoder",
           name: "Agent B Qoder",
           detected: true,
-          plugin_id: "qwenpaw-harness-qoder",
+          plugin_id: "AIArb-harness-qoder",
           plugin_state: "available",
         },
       ]);
@@ -292,7 +292,7 @@ describe("useImportJob", () => {
               source: "codex",
               name: "Late Agent A",
               detected: true,
-              plugin_id: "qwenpaw-harness-codex",
+              plugin_id: "AIArb-harness-codex",
               plugin_state: "available",
             },
           ]);
@@ -307,7 +307,7 @@ describe("useImportJob", () => {
           source: "qoder",
           name: "Agent B Qoder",
           detected: true,
-          plugin_id: "qwenpaw-harness-qoder",
+          plugin_id: "AIArb-harness-qoder",
           plugin_state: "available",
         },
       ]);

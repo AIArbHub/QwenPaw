@@ -54,12 +54,12 @@ export default function ConsolePollService({
       originalTitleRef.current = (event as CustomEvent<string>).detail;
     };
     document.addEventListener(
-      "qwenpaw:document-title-change",
+      "AIArb:document-title-change",
       onDocumentTitleChange,
     );
     return () => {
       document.removeEventListener(
-        "qwenpaw:document-title-change",
+        "AIArb:document-title-change",
         onDocumentTitleChange,
       );
     };
@@ -174,11 +174,11 @@ export default function ConsolePollService({
           });
       };
       connect();
-      window.addEventListener("qwenpaw:auth-changed", connect);
+      window.addEventListener("AIArb:auth-changed", connect);
       return () => {
         cancelled = true;
         disconnect?.();
-        window.removeEventListener("qwenpaw:auth-changed", connect);
+        window.removeEventListener("AIArb:auth-changed", connect);
       };
     }
 

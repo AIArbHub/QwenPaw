@@ -12,7 +12,7 @@ import { subscribeToPluginChanges } from "../../../utils/pluginChangeEvents";
 import { runPluginInstall } from "../../Settings/PluginManager/dependencyUpgrade";
 
 export interface MCPPluginState {
-  id: "qwenpaw-mcp";
+  id: "AIArb-mcp";
   installed: boolean;
   enabled: boolean;
   available?: boolean;
@@ -66,7 +66,7 @@ export function useMCPPlugin(mounted: boolean) {
         if (controller.signal.aborted) return;
         setState(value);
         if (value.status === "active" && !mounted) {
-          await ensureFrontendPlugin("qwenpaw-mcp");
+          await ensureFrontendPlugin("AIArb-mcp");
         }
       })
       .catch((failure: unknown) => {
@@ -78,10 +78,10 @@ export function useMCPPlugin(mounted: boolean) {
   useEffect(() => setError(""), [selectedAgent]);
 
   useEffect(() => {
-    window.addEventListener("qwenpaw:mcp-plugin-changed", refresh);
+    window.addEventListener("AIArb:mcp-plugin-changed", refresh);
     const unsubscribe = subscribeToPluginChanges(refresh);
     return () => {
-      window.removeEventListener("qwenpaw:mcp-plugin-changed", refresh);
+      window.removeEventListener("AIArb:mcp-plugin-changed", refresh);
       unsubscribe();
     };
   }, [refresh]);
@@ -112,7 +112,7 @@ export function useMCPPlugin(mounted: boolean) {
       ) {
         await request("/mcp-plugin/install", { method: "POST" });
       } else {
-        await request("/plugins/qwenpaw-mcp/enabled", {
+        await request("/plugins/AIArb-mcp/enabled", {
           method: "POST",
           body: JSON.stringify({ enabled: true }),
         });
@@ -122,7 +122,7 @@ export function useMCPPlugin(mounted: boolean) {
 
   const update = () =>
     mutate(async () => {
-      if (state?.update?.source !== "bundled:qwenpaw-mcp") return;
+      if (state?.update?.source !== "bundled:AIArb-mcp") return;
       const result = await runPluginInstall(
         () => installPlugin(state.update!.source, { force: true }),
         t,
@@ -131,7 +131,7 @@ export function useMCPPlugin(mounted: boolean) {
       refresh();
       if (result.loaded && result.enabled !== false) {
         try {
-          await reloadFrontendPlugin("qwenpaw-mcp");
+          await reloadFrontendPlugin("AIArb-mcp");
         } catch {
           const detail = t("mcp.plugin.frontendRefreshFailed");
           message.error(detail);

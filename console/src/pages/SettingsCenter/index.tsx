@@ -207,7 +207,7 @@ const SETTINGS_GROUPS: SettingsGroupDefinition[] = [
         fallback: "Import",
         descriptionKey: "portabilityImport.description",
         descriptionFallback:
-          "Bring conversations and tool settings from other AI applications into QwenPaw.",
+          "Bring conversations and tool settings from other AI applications into AIArb.",
         routeId: "core.import",
         Icon: Download,
       },
@@ -241,7 +241,7 @@ const SETTINGS_GROUPS: SettingsGroupDefinition[] = [
         labelKey: "nav.agents",
         fallback: "Agents",
         descriptionKey: "settingsCenter.descriptions.agents",
-        descriptionFallback: "QwenPaw, Codex and Qoder profiles",
+        descriptionFallback: "AIArb, Codex and Qoder profiles",
         routeId: "core.agents",
         Icon: Bot,
       },
@@ -602,7 +602,7 @@ export default function SettingsCenter({
           (target.targetId?.startsWith("models.") ||
             target.targetId?.startsWith("modelSelector.")) &&
           selectedBackend &&
-          selectedBackend !== "qwenpaw";
+          selectedBackend !== "AIArb";
         const unavailableReason = settingsSearchUnavailableReason(
           page.key,
           key,
@@ -620,7 +620,7 @@ export default function SettingsCenter({
           reason: unavailable
             ? t(
                 "settingsCenter.searchUnsupportedBackend",
-                "Model routing is available for QwenPaw agents.",
+                "Model routing is available for AIArb agents.",
               )
             : unavailableReason ?? target.hint,
         };

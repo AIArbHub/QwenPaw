@@ -10,8 +10,8 @@ from typing import Any, Literal
 
 import httpx
 
-from qwenpaw.providers.model_info import ModelInfo
-from qwenpaw.utils.io_utils import run_async_to_completion, run_sync_io
+from aiarb.providers.model_info import ModelInfo
+from aiarb.utils.io_utils import run_async_to_completion, run_sync_io
 
 logger = logging.getLogger(__name__)
 

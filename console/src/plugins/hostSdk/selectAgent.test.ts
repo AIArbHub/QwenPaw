@@ -15,7 +15,7 @@ const response: AgentListResponse = {
       enabled: true,
       description: "",
       workspace_dir: "",
-      backend: "qwenpaw",
+      backend: "AIArb",
     },
     {
       id: "disabled",
@@ -23,7 +23,7 @@ const response: AgentListResponse = {
       enabled: false,
       description: "",
       workspace_dir: "",
-      backend: "qwenpaw",
+      backend: "AIArb",
     },
   ],
 };

@@ -43,7 +43,7 @@ export function useSystemNotifications(openPath: (path: string) => void) {
     let unlisten: (() => void) | undefined;
     void subscribeNativeActivation<SystemNotificationEvent>(
       "event",
-      "qwenpaw:open-notification",
+      "AIArb:open-notification",
       (target) => {
         latest.current.openPath(notificationEventPath(target));
       },

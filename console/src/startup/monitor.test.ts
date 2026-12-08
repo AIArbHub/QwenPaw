@@ -67,7 +67,7 @@ beforeEach(() => {
     ),
   );
   document.body.innerHTML =
-    '<div id="root"><div class="qwenpaw-boot"><div class="qwenpaw-boot__content">Loading Console</div></div></div>';
+    '<div id="root"><div class="AIArb-boot"><div class="AIArb-boot__content">Loading Console</div></div></div>';
   entry = document.createElement("script");
   entry.type = "module";
   entry.src = `${location.origin}/assets/entry.js`;
@@ -170,7 +170,7 @@ describe("Console startup recovery", () => {
     const origin = "https://platform.test";
     const originalUrl = location.href;
     const meta = document.createElement("meta");
-    meta.name = "qwenpaw-platform-origin";
+    meta.name = "AIArb-platform-origin";
     meta.content = origin;
     document.head.append(meta);
     const frame = document.createElement("iframe");
@@ -212,7 +212,7 @@ describe("Console startup recovery", () => {
           source: parent,
           ports: [channel.port2],
           data: {
-            type: "qwenpaw:console-context",
+            type: "AIArb:console-context",
             context: {
               protocol: 1,
               basename: "",
@@ -227,7 +227,7 @@ describe("Console startup recovery", () => {
     try {
       entry.dispatchEvent(new Event("error"));
       const reload = document.querySelector<HTMLButtonElement>(
-        ".qwenpaw-boot__reload",
+        ".AIArb-boot__reload",
       )!;
       reload.click();
       vi.resetModules();
@@ -370,7 +370,7 @@ describe("Console startup recovery", () => {
         await vi.advanceTimersByTimeAsync(30_000);
       }
       expect(document.body.textContent).toContain(en.chunkError.startup[kind]);
-      expect(document.querySelector(".qwenpaw-boot--error")).not.toBeNull();
+      expect(document.querySelector(".AIArb-boot--error")).not.toBeNull();
       const diagnostic = readChunkDiagnostic();
       expect(diagnostic?.startupFailure).toBe(kind);
 
@@ -387,7 +387,7 @@ describe("Console startup recovery", () => {
       );
       entry.dispatchEvent(new Event("error"));
       await vi.advanceTimersByTimeAsync(30_000);
-      expect(document.querySelector(".qwenpaw-boot")).toBeNull();
+      expect(document.querySelector(".AIArb-boot")).toBeNull();
       expect(document.body.textContent).toBe("Loaded");
       expect(readChunkDiagnostic()).toEqual(diagnostic);
       expect(reloadAfterChunkError).not.toHaveBeenCalled();
@@ -448,7 +448,7 @@ describe("Console startup recovery", () => {
     for (let refresh = 0; refresh < 3; refresh += 1) {
       stop();
       document.body.innerHTML =
-        '<div id="root"><div class="qwenpaw-boot"><div class="qwenpaw-boot__content">Loading Console</div></div></div>';
+        '<div id="root"><div class="AIArb-boot"><div class="AIArb-boot__content">Loading Console</div></div></div>';
       stop = installStartupMonitor(translations);
       entry.dispatchEvent(new Event("error"));
       await vi.advanceTimersByTimeAsync(0);

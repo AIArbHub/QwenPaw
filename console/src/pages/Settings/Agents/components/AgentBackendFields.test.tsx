@@ -28,12 +28,12 @@ vi.mock("react-i18next", () => ({
 const owners = ["first-owner", "second-owner"];
 let rows: HarnessBackendDescriptor[] = [];
 let currentForm: ReturnType<typeof Form.useForm>[0];
-const originalHost = Object.getOwnPropertyDescriptor(window, "QwenPaw");
+const originalHost = Object.getOwnPropertyDescriptor(window, "AIArb");
 const vendorFetch = vi.fn();
 let vendorSettings: Record<string, React.ComponentType<HarnessSettingsProps>>;
 
 beforeAll(async () => {
-  Object.defineProperty(window, "QwenPaw", {
+  Object.defineProperty(window, "AIArb", {
     configurable: true,
     value: {
       host: {
@@ -69,8 +69,8 @@ beforeAll(async () => {
 });
 
 afterAll(() => {
-  if (originalHost) Object.defineProperty(window, "QwenPaw", originalHost);
-  else Reflect.deleteProperty(window, "QwenPaw");
+  if (originalHost) Object.defineProperty(window, "AIArb", originalHost);
+  else Reflect.deleteProperty(window, "AIArb");
 });
 
 function descriptor(
@@ -89,7 +89,7 @@ function descriptor(
 }
 
 function BackendForm({
-  backend = "qwenpaw",
+  backend = "AIArb",
   settings = {},
 }: {
   backend?: string;
@@ -156,7 +156,7 @@ describe("AgentBackendFields", () => {
         .mock.calls.every(([url]) => !String(url).includes("/harnesses/")),
     ).toBe(true);
     expect(vendorFetch).not.toHaveBeenCalled();
-    expect(currentForm.getFieldValue("backend")).toBe("qwenpaw");
+    expect(currentForm.getFieldValue("backend")).toBe("AIArb");
   });
 
   it.each(["missing", "disabled", "failed"] as const)(

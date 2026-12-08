@@ -40,7 +40,7 @@ describe("frontend plugin loader", () => {
     resetPawAppLoaderForTests();
     routeRegistry.__resetForTests();
     harnessRegistry.syncCatalog([]);
-    localStorage.removeItem("qwenpaw_auth_token");
+    localStorage.removeItem("AIArb_auth_token");
     vi.restoreAllMocks();
     vi.mocked(loadHostUiDependencies).mockReset().mockResolvedValue(undefined);
     URL.createObjectURL = vi.fn(

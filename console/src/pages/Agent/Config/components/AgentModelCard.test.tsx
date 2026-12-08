@@ -71,7 +71,7 @@ describe("AgentModelCard", () => {
         {
           id: "default",
           name: "Default",
-          backend: "qwenpaw",
+          backend: "AIArb",
           active_model: null,
         },
       ],
@@ -122,7 +122,7 @@ describe("AgentModelCard", () => {
     ).toHaveLength(2);
   });
 
-  it("does not show QwenPaw model routing for another backend", async () => {
+  it("does not show AIArb model routing for another backend", async () => {
     apiMocks.listAgents.mockResolvedValue({
       agents: [{ id: "default", name: "Codex", backend: "codex" }],
     });
@@ -154,7 +154,7 @@ describe("AgentModelCard", () => {
             description: "",
             workspace_dir: "default",
             enabled: true,
-            backend: "qwenpaw",
+            backend: "AIArb",
             active_model: { provider_id: "openai", model: "gpt-5" },
           },
         ],
@@ -175,7 +175,7 @@ describe("AgentModelCard", () => {
           {
             id: "default",
             name: "Default",
-            backend: "qwenpaw",
+            backend: "AIArb",
             active_model: null,
           },
         ],
@@ -207,8 +207,8 @@ describe("AgentModelCard", () => {
       .mockResolvedValue([]);
     apiMocks.listAgents.mockResolvedValue({
       agents: [
-        { id: "default", name: "Default", backend: "qwenpaw" },
-        { id: "other", name: "Other", backend: "qwenpaw" },
+        { id: "default", name: "Default", backend: "AIArb" },
+        { id: "other", name: "Other", backend: "AIArb" },
       ],
     });
 

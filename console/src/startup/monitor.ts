@@ -71,7 +71,7 @@ export function installStartupMonitor(
   let pre: HTMLPreElement;
   let observation: HTMLParagraphElement;
   const readinessController = new AbortController();
-  const placeholder = () => document.querySelector("#root .qwenpaw-boot");
+  const placeholder = () => document.querySelector("#root .AIArb-boot");
   const diagnosticText = () =>
     formatChunkDiagnostic({
       current: diagnostic,
@@ -86,10 +86,10 @@ export function installStartupMonitor(
 
   function showFailure() {
     const boot = placeholder();
-    const content = boot?.querySelector(".qwenpaw-boot__content");
+    const content = boot?.querySelector(".AIArb-boot__content");
     if (!content || !diagnostic || rendered) return;
     rendered = true;
-    boot!.classList.add("qwenpaw-boot--error");
+    boot!.classList.add("AIArb-boot--error");
     const title = element("h1", messages.startup.title);
     const description = element(
       "p",
@@ -102,11 +102,11 @@ export function installStartupMonitor(
     pre = element("pre", diagnosticText());
     details.append(observation, element("p", messages.recheckNote), pre);
     const actions = element("div");
-    actions.className = "qwenpaw-boot__actions";
+    actions.className = "AIArb-boot__actions";
     const copy = element("button", messages.copy);
     const reload = element("button", messages.reload);
     copy.type = reload.type = "button";
-    reload.className = "qwenpaw-boot__reload";
+    reload.className = "AIArb-boot__reload";
     const feedback = element("p");
     feedback.setAttribute("role", "status");
     feedback.hidden = true;

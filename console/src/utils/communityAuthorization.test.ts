@@ -5,7 +5,7 @@ import {
   reserveAuthorizationWindow,
 } from "./communityAuthorization";
 import { openExternalLinkChecked } from "./openExternalLink";
-const url = "https://platform.agentscope.io/cli/login?source=qwenpaw-community";
+const url = "https://platform.agentscope.io/cli/login?source=AIArb-community";
 beforeEach(() => {
   invoke.mockReset();
   invoke.mockResolvedValue(undefined);

@@ -1,4 +1,4 @@
-const PLUGIN_CHANGE_EVENT = "qwenpaw:plugins-changed";
+const PLUGIN_CHANGE_EVENT = "AIArb:plugins-changed";
 
 export function notifyPluginChange(): void {
   window.dispatchEvent(new Event(PLUGIN_CHANGE_EVENT));

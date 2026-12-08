@@ -7,13 +7,13 @@ import {
 } from "./messageQueueStore";
 
 // The store registers its cross-tab listeners once, at module import time:
-// one on the shared "qwenpaw:queue" BroadcastChannel and one on window for
+// one on the shared "AIArb:queue" BroadcastChannel and one on window for
 // "storage" events. These suites drive both listeners from the outside, the
 // same way a second browser tab would, and assert on the in-memory state that
 // the handlers are contractually allowed to touch (they must never re-write
 // storage or re-broadcast, which would loop).
 
-const CHANNEL_NAME = "qwenpaw:queue";
+const CHANNEL_NAME = "AIArb:queue";
 
 /**
  * BroadcastChannel delivery is queued as a macrotask by the platform, so a
@@ -541,7 +541,7 @@ describe("messageQueueStore pure helper edge cases", () => {
       {
         role: "user",
         metadata: {
-          qwenpaw_client_message_id: queued[0].clientMessageId as string,
+          AIArb_client_message_id: queued[0].clientMessageId as string,
         },
       },
     ]);
@@ -568,7 +568,7 @@ describe("messageQueueStore pure helper edge cases", () => {
         {
           role: "user",
           metadata: {
-            qwenpaw_client_message_id: queued[1].clientMessageId as string,
+            AIArb_client_message_id: queued[1].clientMessageId as string,
           },
         },
       ]);

@@ -78,7 +78,7 @@ describe("AppBrand", () => {
   it("keeps the shared logo, version, action, and update reminder together", async () => {
     render(<AppBrand action={<button type="button">Collapse</button>} />);
 
-    expect(screen.getByRole("img", { name: "QwenPaw" })).toHaveAttribute(
+    expect(screen.getByRole("img", { name: "AIArb" })).toHaveAttribute(
       "src",
       "/logo-light.svg",
     );
@@ -107,7 +107,7 @@ describe("AppBrand", () => {
     rerender(<AppBrand hidden version="1.2.3" />);
 
     expect(
-      container.querySelector('img[alt="QwenPaw"]')?.closest("div"),
+      container.querySelector('img[alt="AIArb"]')?.closest("div"),
     ).toHaveAttribute("hidden");
     expect(fetch).toHaveBeenCalledTimes(1);
   });

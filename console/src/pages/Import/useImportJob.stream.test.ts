@@ -4,7 +4,7 @@ import { portabilityImportApi } from "../../api/modules/import";
 import type { ImportJobSnapshot } from "../../api/types/import";
 import { useImportJob } from "./useImportJob";
 
-const ACTIVE_JOBS = "qwenpaw.portability.activeImports";
+const ACTIVE_JOBS = "AIArb.portability.activeImports";
 
 let selectedAgent = "agent-a";
 
@@ -463,7 +463,7 @@ describe("useImportJob source detection", () => {
         source: "codex",
         name: "Codex",
         detected: true,
-        plugin_id: "qwenpaw-harness-codex",
+        plugin_id: "AIArb-harness-codex",
         plugin_state: "available",
       },
     ]);
@@ -478,7 +478,7 @@ describe("useImportJob source detection", () => {
         source: "codex",
         name: "Codex",
         detected: true,
-        plugin_id: "qwenpaw-harness-codex",
+        plugin_id: "AIArb-harness-codex",
         plugin_state: "available",
       },
     ]);

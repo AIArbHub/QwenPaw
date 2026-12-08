@@ -183,13 +183,13 @@ export default function AppBrand({
     }
 
     const faqLanguage = language === "zh" ? "zh" : "en";
-    fetch(`https://qwenpaw.agentscope.io/docs/faq.${faqLanguage}.md`, {
+    fetch(`https://AIArb.agentscope.io/docs/faq.${faqLanguage}.md`, {
       cache: "no-cache",
     })
       .then((response) => (response.ok ? response.text() : Promise.reject()))
       .then((text) => {
-        const zhPattern = /###\s*QwenPaw如何更新[\s\S]*?(?=\n###|$)/;
-        const enPattern = /###\s*How to update QwenPaw[\s\S]*?(?=\n###|$)/;
+        const zhPattern = /###\s*AIArb如何更新[\s\S]*?(?=\n###|$)/;
+        const enPattern = /###\s*How to update AIArb[\s\S]*?(?=\n###|$)/;
         const match = text.match(faqLanguage === "zh" ? zhPattern : enPattern);
         setUpdateMarkdown(
           match && language !== "ru"
@@ -299,7 +299,7 @@ export default function AppBrand({
               src={`${import.meta.env.BASE_URL}${
                 isDark ? "logo-dark.svg" : "logo-light.svg"
               }`}
-              alt="QwenPaw"
+              alt="AIArb"
               className={styles.logoImg}
             />
           </Slot>

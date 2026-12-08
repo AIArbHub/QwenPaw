@@ -7,7 +7,7 @@ const SENDER_ACTION_CLASS_SUFFIX = "-sender-actions-btn";
 const SENDER_PREFIX_CLASS_SUFFIX = "-sender-prefix";
 const SENDER_ACTIONS_CLASS_SUFFIX = "-sender-actions-list";
 const RECORDING_ICON_CLASS_SUFFIX = "-sender-actions-btn-recording-icon";
-const COMPOSER_SUBMIT_ATTRIBUTE = "data-qwenpaw-composer-submit";
+const COMPOSER_SUBMIT_ATTRIBUTE = "data-AIArb-composer-submit";
 
 function hasClassToken(element: Element, suffix: string): boolean {
   return Array.from(element.classList).some((token) => token.endsWith(suffix));

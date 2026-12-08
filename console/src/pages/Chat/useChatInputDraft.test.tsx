@@ -219,7 +219,7 @@ describe("useChatInputDraft (#8351)", () => {
     const firstKey = getDraftStorageKey("agent-a");
     expect(localStorage.getItem(firstKey)).toContain("alpha");
     view.unmount();
-    sessionStorage.setItem("qwenpaw_pending_new_chat", "1");
+    sessionStorage.setItem("AIArb_pending_new_chat", "1");
     render(<Harness />);
     expect(composer().value).toBe("");
     expect(getDraftStorageKey("agent-a")).not.toBe(firstKey);
@@ -232,7 +232,7 @@ describe("useChatInputDraft (#8351)", () => {
     const firstKey = getDraftStorageKey("agent-a");
     expect(localStorage.getItem(firstKey)).toContain("alpha");
     act(() => {
-      window.dispatchEvent(new CustomEvent("qwenpaw:sidebar-new-chat"));
+      window.dispatchEvent(new CustomEvent("AIArb:sidebar-new-chat"));
     });
     expect(composer().value).toBe("");
     expect(localStorage.getItem(firstKey)).toContain("alpha");

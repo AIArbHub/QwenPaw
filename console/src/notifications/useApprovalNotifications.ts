@@ -61,7 +61,7 @@ export function useApprovalNotifications(
     if (!isDesktopApp()) return;
     let disposed = false;
     let unlisten: (() => void) | undefined;
-    void listen("qwenpaw:open-approvals", () => latest.current.openApproval())
+    void listen("AIArb:open-approvals", () => latest.current.openApproval())
       .then((cleanup) => {
         if (disposed) cleanup();
         else unlisten = cleanup;
@@ -70,7 +70,7 @@ export function useApprovalNotifications(
     let approvalUnlisten: (() => void) | undefined;
     void subscribeNativeActivation<ApprovalNotificationTarget>(
       "approval",
-      "qwenpaw:open-approval",
+      "AIArb:open-approval",
       (target) => latest.current.openApproval(target),
     )
       .then((cleanup) => {

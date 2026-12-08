@@ -9,12 +9,12 @@ interface HostBridge {
 }
 
 // The inline startup monitor and the Vite entry are bundled separately.
-const bridgeKey = Symbol.for("qwenpaw.consoleHost");
+const bridgeKey = Symbol.for("AIArb.consoleHost");
 type ConsoleWindow = Window & { [bridgeKey]?: Promise<HostBridge> };
 
 export function consoleHostOrigin(): string | undefined {
   return document.querySelector<HTMLMetaElement>(
-    'meta[name="qwenpaw-platform-origin"]',
+    'meta[name="AIArb-platform-origin"]',
   )?.content;
 }
 
@@ -63,7 +63,7 @@ async function openHostBridge(
     const connect = () => {
       try {
         window.parent.postMessage(
-          { type: "qwenpaw:console-connect", protocol: CONSOLE_HOST_PROTOCOL },
+          { type: "AIArb:console-connect", protocol: CONSOLE_HOST_PROTOCOL },
           origin,
         );
       } catch (error) {
@@ -90,7 +90,7 @@ async function openHostBridge(
       if (
         event.source !== window.parent ||
         event.origin !== origin ||
-        event.data?.type !== "qwenpaw:console-context" ||
+        event.data?.type !== "AIArb:console-context" ||
         event.data.context?.protocol !== CONSOLE_HOST_PROTOCOL ||
         !event.ports[0]
       )

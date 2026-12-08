@@ -91,14 +91,14 @@ describe("RouteDocumentTitle", () => {
       });
     });
     await act(() => vi.advanceTimersByTimeAsync(30800));
-    expect(document.title).toBe("Project plan · QwenPaw");
+    expect(document.title).toBe("Project plan · AIArb");
 
     vi.spyOn(document, "hidden", "get").mockReturnValue(false);
     vi.spyOn(document, "visibilityState", "get").mockReturnValue("visible");
     act(() => document.dispatchEvent(new Event("visibilitychange")));
-    expect(document.title).toBe("Project plan · QwenPaw");
+    expect(document.title).toBe("Project plan · AIArb");
     await act(() => vi.advanceTimersByTimeAsync(1600));
-    expect(document.title).toBe("Project plan · QwenPaw");
+    expect(document.title).toBe("Project plan · AIArb");
   });
 
   it("keeps completion in the favicon until the current tab becomes visible", () => {
@@ -119,7 +119,7 @@ describe("RouteDocumentTitle", () => {
       document.dispatchEvent(new Event("visibilitychange"));
       useSessionListStore.setState({ sessions: [completed] });
     });
-    expect(document.title).toBe("Project plan · QwenPaw");
+    expect(document.title).toBe("Project plan · AIArb");
     const unreadFavicon = getFaviconHref();
     expect(decodeURIComponent(unreadFavicon ?? "")).toContain("#52c41a");
 
@@ -132,7 +132,7 @@ describe("RouteDocumentTitle", () => {
 
     vi.spyOn(document, "visibilityState", "get").mockReturnValue("visible");
     act(() => document.dispatchEvent(new Event("visibilitychange")));
-    expect(document.title).toBe("Project plan · QwenPaw");
+    expect(document.title).toBe("Project plan · AIArb");
     expect(getFaviconHref()).toBe(originalFavicon);
     const agentId = useAgentStore.getState().selectedAgent;
     expect(
@@ -141,7 +141,7 @@ describe("RouteDocumentTitle", () => {
 
     vi.spyOn(document, "visibilityState", "get").mockReturnValue("hidden");
     act(() => document.dispatchEvent(new Event("visibilitychange")));
-    expect(document.title).toBe("Project plan · QwenPaw");
+    expect(document.title).toBe("Project plan · AIArb");
   });
 
   it("refreshes a hidden current chat after successful completion", async () => {
@@ -172,7 +172,7 @@ describe("RouteDocumentTitle", () => {
     await waitFor(() =>
       expect(sessionListMocks.getSessionList).toHaveBeenCalledOnce(),
     );
-    expect(document.title).toBe("Project plan · QwenPaw");
+    expect(document.title).toBe("Project plan · AIArb");
 
     currentSessions = [completed];
     await act(async () => {
@@ -190,7 +190,7 @@ describe("RouteDocumentTitle", () => {
     vi.spyOn(document, "visibilityState", "get").mockReturnValue("visible");
     vi.spyOn(document, "hidden", "get").mockReturnValue(false);
     act(() => document.dispatchEvent(new Event("visibilitychange")));
-    expect(document.title).toBe("Project plan · QwenPaw");
+    expect(document.title).toBe("Project plan · AIArb");
   });
 
   it.each([{ status: "idle" }, { status: "running" }, { generating: true }])(
@@ -209,17 +209,17 @@ describe("RouteDocumentTitle", () => {
       act(() => {
         useSessionListStore.setState({ sessions: [{ ...initial, ...state }] });
       });
-      expect(document.title).toBe("Project plan · QwenPaw");
+      expect(document.title).toBe("Project plan · AIArb");
       expect(getFaviconHref()).toBe(originalFavicon);
     },
   );
 
   it("updates the browser title when the active route changes", () => {
     const { rerender } = render(<RouteDocumentTitle title="Chat" />);
-    expect(document.title).toBe("Chat · QwenPaw");
+    expect(document.title).toBe("Chat · AIArb");
 
     rerender(<RouteDocumentTitle title="Models" />);
-    expect(document.title).toBe("Models · QwenPaw");
+    expect(document.title).toBe("Models · AIArb");
   });
 
   it.each(["chat-a", "local-a", "runtime-a"])(
@@ -239,7 +239,7 @@ describe("RouteDocumentTitle", () => {
 
       render(<RouteDocumentTitle title="Chat" sessionId={sessionId} />);
 
-      expect(document.title).toBe("Project plan · QwenPaw");
+      expect(document.title).toBe("Project plan · AIArb");
     },
   );
 
@@ -261,7 +261,7 @@ describe("RouteDocumentTitle", () => {
 
       render(<RouteDocumentTitle title="Chat" sessionId="chat-b" />);
 
-      expect(document.title).toBe("Conversation B · QwenPaw");
+      expect(document.title).toBe("Conversation B · AIArb");
     },
   );
 
@@ -285,7 +285,7 @@ describe("RouteDocumentTitle", () => {
 
     render(<RouteDocumentTitle title="Chat" sessionId="local-b" />);
 
-    expect(document.title).toBe("Conversation B · QwenPaw");
+    expect(document.title).toBe("Conversation B · AIArb");
   });
 
   it("uses the route title for an ambiguous runtime alias", () => {
@@ -298,7 +298,7 @@ describe("RouteDocumentTitle", () => {
 
     render(<RouteDocumentTitle title="Chat" sessionId="shared" />);
 
-    expect(document.title).toBe("Chat · QwenPaw");
+    expect(document.title).toBe("Chat · AIArb");
   });
 
   it("updates the title when switching sessions or leaving chat", () => {
@@ -311,42 +311,42 @@ describe("RouteDocumentTitle", () => {
     const { rerender } = render(
       <RouteDocumentTitle title="Chat" sessionId="chat-a" />,
     );
-    expect(document.title).toBe("Project plan · QwenPaw");
+    expect(document.title).toBe("Project plan · AIArb");
 
     rerender(<RouteDocumentTitle title="Chat" sessionId="chat-b" />);
-    expect(document.title).toBe("Release notes · QwenPaw");
+    expect(document.title).toBe("Release notes · AIArb");
 
     rerender(<RouteDocumentTitle title="Models" />);
-    expect(document.title).toBe("Models · QwenPaw");
+    expect(document.title).toBe("Models · AIArb");
 
     act(() => {
       useSessionListStore.setState({
         sessions: [{ id: "chat-b", name: "Renamed chat", messages: [] }],
       });
     });
-    expect(document.title).toBe("Models · QwenPaw");
+    expect(document.title).toBe("Models · AIArb");
   });
 
   it("tracks session loading, renaming, and removal through the shared store", () => {
     render(<RouteDocumentTitle title="Chat" sessionId="chat-a" />);
-    expect(document.title).toBe("Chat · QwenPaw");
+    expect(document.title).toBe("Chat · AIArb");
 
     act(() => {
       useSessionListStore.setState({
         sessions: [{ id: "chat-a", name: "Project plan", messages: [] }],
       });
     });
-    expect(document.title).toBe("Project plan · QwenPaw");
+    expect(document.title).toBe("Project plan · AIArb");
 
     act(() => {
       useSessionListStore.setState({
         sessions: [{ id: "chat-a", name: "Release notes", messages: [] }],
       });
     });
-    expect(document.title).toBe("Release notes · QwenPaw");
+    expect(document.title).toBe("Release notes · AIArb");
 
     act(() => useSessionListStore.setState({ sessions: [] }));
-    expect(document.title).toBe("Chat · QwenPaw");
+    expect(document.title).toBe("Chat · AIArb");
   });
 
   it.each(["", "   "])(
@@ -358,7 +358,7 @@ describe("RouteDocumentTitle", () => {
 
       render(<RouteDocumentTitle title="聊天" sessionId="chat-a" />);
 
-      expect(document.title).toBe("聊天 · QwenPaw");
+      expect(document.title).toBe("聊天 · AIArb");
     },
   );
 
@@ -374,13 +374,13 @@ describe("RouteDocumentTitle", () => {
 
       render(<RouteDocumentTitle title="Chat" sessionId={sessionId} />);
 
-      expect(document.title).toBe("Chat · QwenPaw");
+      expect(document.title).toBe("Chat · AIArb");
     },
   );
 
   it("publishes the session title through the existing notification event", () => {
     const onTitleChange = vi.fn();
-    document.addEventListener("qwenpaw:document-title-change", onTitleChange);
+    document.addEventListener("AIArb:document-title-change", onTitleChange);
     try {
       useSessionListStore.setState({
         sessions: [{ id: "chat-a", name: "Project plan", messages: [] }],
@@ -389,7 +389,7 @@ describe("RouteDocumentTitle", () => {
       render(<RouteDocumentTitle title="Chat" sessionId="chat-a" />);
 
       expect(onTitleChange).toHaveBeenLastCalledWith(
-        expect.objectContaining({ detail: "Project plan · QwenPaw" }),
+        expect.objectContaining({ detail: "Project plan · AIArb" }),
       );
 
       act(() => {
@@ -398,19 +398,19 @@ describe("RouteDocumentTitle", () => {
         });
       });
       expect(onTitleChange).toHaveBeenLastCalledWith(
-        expect.objectContaining({ detail: "Release notes · QwenPaw" }),
+        expect.objectContaining({ detail: "Release notes · AIArb" }),
       );
     } finally {
       document.removeEventListener(
-        "qwenpaw:document-title-change",
+        "AIArb:document-title-change",
         onTitleChange,
       );
     }
   });
 
   it("keeps the brand title unchanged when no route is selected", () => {
-    render(<RouteDocumentTitle title="QwenPaw" />);
-    expect(document.title).toBe("QwenPaw");
+    render(<RouteDocumentTitle title="AIArb" />);
+    expect(document.title).toBe("AIArb");
   });
 });
 

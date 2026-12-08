@@ -103,7 +103,7 @@ describe("useSessionListData cross-agent ownership", () => {
     const onSessionRemoved = vi.fn();
     sessionApi.onSessionRemoved = onSessionRemoved;
     const newChatListener = vi.fn();
-    window.addEventListener("qwenpaw:sidebar-new-chat", newChatListener);
+    window.addEventListener("AIArb:sidebar-new-chat", newChatListener);
 
     const dDelete = deferred<Awaited<ReturnType<typeof chatApi.deleteChat>>>();
     vi.spyOn(chatApi, "deleteChat").mockReturnValue(dDelete.promise);
@@ -133,7 +133,7 @@ describe("useSessionListData cross-agent ownership", () => {
     expect(newChatListener).not.toHaveBeenCalled();
     expect(listSpy).not.toHaveBeenCalled();
 
-    window.removeEventListener("qwenpaw:sidebar-new-chat", newChatListener);
+    window.removeEventListener("AIArb:sidebar-new-chat", newChatListener);
   });
 
   it("a same-agent delete still refreshes the list and fires callbacks", async () => {
@@ -294,7 +294,7 @@ describe("useSessionListData switchingSessionId lifecycle (#5354)", () => {
     sessionApi.setActiveAgent("agent-a");
     const { hook, onSessionClick } = renderWithCurrent(A_CHAT);
     act(() => hook.result.current.handleSessionClick(OTHER_CHAT));
-    act(() => window.dispatchEvent(new Event("qwenpaw:sidebar-switch-done")));
+    act(() => window.dispatchEvent(new Event("AIArb:sidebar-switch-done")));
     expect(hook.result.current.switchingSessionId).toBe(OTHER_CHAT);
     act(() => hook.result.current.handleSessionClick(A_CHAT));
     expect(onSessionClick).toHaveBeenLastCalledWith(A_CHAT);
@@ -516,7 +516,7 @@ describe("useSessionListData archive toggle", () => {
     );
     vi.spyOn(api, "listChats").mockResolvedValue([]);
     const newChatListener = vi.fn();
-    window.addEventListener("qwenpaw:sidebar-new-chat", newChatListener);
+    window.addEventListener("AIArb:sidebar-new-chat", newChatListener);
     const { hook } = renderListData([makeSession(A_CHAT)]);
 
     await act(async () => {
@@ -524,7 +524,7 @@ describe("useSessionListData archive toggle", () => {
     });
 
     expect(newChatListener).toHaveBeenCalled();
-    window.removeEventListener("qwenpaw:sidebar-new-chat", newChatListener);
+    window.removeEventListener("AIArb:sidebar-new-chat", newChatListener);
   });
 
   it("reports an error when the archive call fails", async () => {
@@ -590,7 +590,7 @@ describe("useSessionListData delete extras", () => {
     const lsSpy = vi.spyOn(window.localStorage, "removeItem");
     const clearSpy = vi.spyOn(useMessageQueueStore.getState(), "clear");
     const newChatListener = vi.fn();
-    window.addEventListener("qwenpaw:sidebar-new-chat", newChatListener);
+    window.addEventListener("AIArb:sidebar-new-chat", newChatListener);
 
     const withReal = {
       ...makeSession(A_CHAT),
@@ -615,7 +615,7 @@ describe("useSessionListData delete extras", () => {
     expect(sessionApi.isRouteRemoved(A_CHAT)).toBe(true);
     expect(sessionApi.isRouteRemoved(REAL)).toBe(true);
 
-    window.removeEventListener("qwenpaw:sidebar-new-chat", newChatListener);
+    window.removeEventListener("AIArb:sidebar-new-chat", newChatListener);
     lsSpy.mockRestore();
     clearSpy.mockRestore();
   });
@@ -896,7 +896,7 @@ describe("SessionListPollingController", () => {
 
       await act(async () => {
         sessionApi.finishSessionSwitch();
-        window.dispatchEvent(new Event("qwenpaw:sidebar-switch-done"));
+        window.dispatchEvent(new Event("AIArb:sidebar-switch-done"));
       });
 
       expect(listSpy).toHaveBeenCalledTimes(2);
@@ -904,7 +904,7 @@ describe("SessionListPollingController", () => {
         "2026-11-09T10:00:00Z",
       );
       await act(async () => {
-        window.dispatchEvent(new Event("qwenpaw:sidebar-switch-done"));
+        window.dispatchEvent(new Event("AIArb:sidebar-switch-done"));
       });
       expect(listSpy).toHaveBeenCalledTimes(2);
     },
@@ -931,7 +931,7 @@ describe("SessionListPollingController", () => {
       if (switchFinishes === "before") {
         act(() => {
           sessionApi.finishSessionSwitch();
-          window.dispatchEvent(new Event("qwenpaw:sidebar-switch-done"));
+          window.dispatchEvent(new Event("AIArb:sidebar-switch-done"));
         });
         expect(listSpy).toHaveBeenCalledTimes(1);
       }
@@ -942,7 +942,7 @@ describe("SessionListPollingController", () => {
         expect(listSpy).toHaveBeenCalledTimes(1);
         await act(async () => {
           sessionApi.finishSessionSwitch();
-          window.dispatchEvent(new Event("qwenpaw:sidebar-switch-done"));
+          window.dispatchEvent(new Event("AIArb:sidebar-switch-done"));
         });
       }
       expect(listSpy).toHaveBeenCalledTimes(2);
@@ -960,7 +960,7 @@ describe("SessionListPollingController", () => {
     sessionApi.startNewSwitch();
     await act(async () => {
       sessionApi.finishSessionSwitch();
-      window.dispatchEvent(new Event("qwenpaw:sidebar-switch-done"));
+      window.dispatchEvent(new Event("AIArb:sidebar-switch-done"));
     });
 
     expect(listSpy).toHaveBeenCalledTimes(1);
@@ -978,7 +978,7 @@ describe("SessionListPollingController", () => {
     controller.unmount();
     await act(async () => {
       sessionApi.finishSessionSwitch();
-      window.dispatchEvent(new Event("qwenpaw:sidebar-switch-done"));
+      window.dispatchEvent(new Event("AIArb:sidebar-switch-done"));
     });
 
     expect(listSpy).toHaveBeenCalledTimes(1);
@@ -1226,7 +1226,7 @@ describe("useSessionListData owner guards and misc edges", () => {
       makeSession(A_CHAT),
     ] as unknown as ChatSpec[]);
     const newChatListener = vi.fn();
-    window.addEventListener("qwenpaw:sidebar-new-chat", newChatListener);
+    window.addEventListener("AIArb:sidebar-new-chat", newChatListener);
 
     const { hook } = renderListData([
       makeSession(A_CHAT),
@@ -1239,7 +1239,7 @@ describe("useSessionListData owner guards and misc edges", () => {
     });
 
     expect(newChatListener).not.toHaveBeenCalled();
-    window.removeEventListener("qwenpaw:sidebar-new-chat", newChatListener);
+    window.removeEventListener("AIArb:sidebar-new-chat", newChatListener);
   });
 
   it("leaves the deleted route before refreshing the session list", async () => {
@@ -1253,7 +1253,7 @@ describe("useSessionListData owner guards and misc edges", () => {
       return [] as Awaited<ReturnType<typeof sessionApi.getSessionList>>;
     });
     const newChatListener = vi.fn(() => order.push("new-chat"));
-    window.addEventListener("qwenpaw:sidebar-new-chat", newChatListener);
+    window.addEventListener("AIArb:sidebar-new-chat", newChatListener);
 
     const { hook } = renderListData([makeSession(A_CHAT)]);
     await act(async () => {
@@ -1261,7 +1261,7 @@ describe("useSessionListData owner guards and misc edges", () => {
     });
 
     expect(order).toEqual(["delete", "new-chat", "refresh"]);
-    window.removeEventListener("qwenpaw:sidebar-new-chat", newChatListener);
+    window.removeEventListener("AIArb:sidebar-new-chat", newChatListener);
   });
 
   it("reports 404 and allows retry when revisiting a chat deleted from another route", async () => {
@@ -1343,7 +1343,7 @@ describe("useSessionListData owner guards and misc edges", () => {
         chat_id: deletedChat.id,
       });
       const newChatListener = vi.fn();
-      window.addEventListener("qwenpaw:sidebar-new-chat", newChatListener);
+      window.addEventListener("AIArb:sidebar-new-chat", newChatListener);
 
       try {
         const hook = renderHook(
@@ -1362,7 +1362,7 @@ describe("useSessionListData owner guards and misc edges", () => {
         expect(newChatListener).not.toHaveBeenCalled();
         expect(sessionApi.isRouteRemoved(currentRoute)).toBe(false);
       } finally {
-        window.removeEventListener("qwenpaw:sidebar-new-chat", newChatListener);
+        window.removeEventListener("AIArb:sidebar-new-chat", newChatListener);
       }
     },
   );
@@ -1381,7 +1381,7 @@ describe("useSessionListData owner guards and misc edges", () => {
       freshWithRealId,
     ] as Awaited<ReturnType<typeof sessionApi.getSessionList>>);
     const newChatListener = vi.fn();
-    window.addEventListener("qwenpaw:sidebar-new-chat", newChatListener);
+    window.addEventListener("AIArb:sidebar-new-chat", newChatListener);
 
     const { hook } = renderListData([makeSession("other-chat")]);
 
@@ -1391,7 +1391,7 @@ describe("useSessionListData owner guards and misc edges", () => {
     });
 
     expect(newChatListener).not.toHaveBeenCalled();
-    window.removeEventListener("qwenpaw:sidebar-new-chat", newChatListener);
+    window.removeEventListener("AIArb:sidebar-new-chat", newChatListener);
   });
 
   it("navigates when the current route uses the runtime session alias", async () => {
@@ -1401,7 +1401,7 @@ describe("useSessionListData owner guards and misc edges", () => {
     );
     vi.spyOn(sessionApi, "getSessionList").mockResolvedValue([]);
     const newChatListener = vi.fn();
-    window.addEventListener("qwenpaw:sidebar-new-chat", newChatListener);
+    window.addEventListener("AIArb:sidebar-new-chat", newChatListener);
     const session = {
       ...makeSession(A_CHAT),
       realId: A_CHAT,
@@ -1427,7 +1427,7 @@ describe("useSessionListData owner guards and misc edges", () => {
 
     expect(newChatListener).toHaveBeenCalled();
     expect(sessionApi.isRouteRemoved(runtimeId)).toBe(true);
-    window.removeEventListener("qwenpaw:sidebar-new-chat", newChatListener);
+    window.removeEventListener("AIArb:sidebar-new-chat", newChatListener);
   });
 
   it.each(["unchanged", "route", "identity", "owner"] as const)(
@@ -1446,7 +1446,7 @@ describe("useSessionListData owner guards and misc edges", () => {
         deferred<Awaited<ReturnType<typeof chatApi.deleteChat>>>();
       vi.spyOn(chatApi, "deleteChat").mockReturnValue(pendingDelete.promise);
       const newChatListener = vi.fn();
-      window.addEventListener("qwenpaw:sidebar-new-chat", newChatListener);
+      window.addEventListener("AIArb:sidebar-new-chat", newChatListener);
 
       try {
         const hook = renderHook(
@@ -1502,7 +1502,7 @@ describe("useSessionListData owner guards and misc edges", () => {
         expect(sessionApi.isRouteRemoved(A_CHAT)).toBe(change !== "owner");
         expect(sessionApi.isRouteRemoved(`runtime-${nextChatId}`)).toBe(false);
       } finally {
-        window.removeEventListener("qwenpaw:sidebar-new-chat", newChatListener);
+        window.removeEventListener("AIArb:sidebar-new-chat", newChatListener);
       }
     },
   );
@@ -1514,7 +1514,7 @@ describe("useSessionListData owner guards and misc edges", () => {
     vi.spyOn(chatApi, "deleteChat").mockReturnValue(pendingDelete.promise);
     vi.spyOn(sessionApi, "getSessionList").mockResolvedValue([]);
     const newChatListener = vi.fn();
-    window.addEventListener("qwenpaw:sidebar-new-chat", newChatListener);
+    window.addEventListener("AIArb:sidebar-new-chat", newChatListener);
     const sessions = [makeSession(A_CHAT), makeSession(nextSessionId)];
     const setSessions = vi.fn();
     const hook = renderHook(
@@ -1537,7 +1537,7 @@ describe("useSessionListData owner guards and misc edges", () => {
     });
 
     expect(newChatListener).not.toHaveBeenCalled();
-    window.removeEventListener("qwenpaw:sidebar-new-chat", newChatListener);
+    window.removeEventListener("AIArb:sidebar-new-chat", newChatListener);
   });
 
   it("does not globally remove a runtime alias shared by another Chat", async () => {

@@ -71,18 +71,18 @@ export function ResourcePicker({
           const data = await marketApi.searchMarket(
             {
               query: query.trim(),
-              provider_pages: { qwenpaw: page },
+              provider_pages: { AIArb: page },
               limit: PAGE_SIZE,
               lang: i18n.language,
             },
             { signal },
           );
-          if (data.errors.some((error) => error.provider === "qwenpaw"))
+          if (data.errors.some((error) => error.provider === "AIArb"))
             throw new Error("platform_search_failed");
           items = data.results.flatMap(
             (entry) => skillMarketResource(entry) || [],
           );
-          more = data.by_provider.qwenpaw?.has_more || false;
+          more = data.by_provider.AIArb?.has_more || false;
         }
         if (signal.aborted) return;
         setResults((current) => ({

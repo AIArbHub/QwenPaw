@@ -124,7 +124,7 @@ describe("bounded document recovery", () => {
 
   it("allows one remaining refresh for the legacy one-shot guard", () => {
     const { values, reload } = browser();
-    values.set("qwenpaw:chunk-reload-build", getFrontendBuildId());
+    values.set("AIArb:chunk-reload-build", getFrontendBuildId());
     expect(reloadAfterChunkError()).toBe(true);
     expect(reloadAfterChunkError()).toBe(false);
     expect(reload).toHaveBeenCalledOnce();
@@ -133,7 +133,7 @@ describe("bounded document recovery", () => {
   it("does not reset a malformed counter for the current build", () => {
     const { values, reload } = browser();
     values.set(
-      "qwenpaw:chunk-reload-build",
+      "AIArb:chunk-reload-build",
       JSON.stringify({ build: getFrontendBuildId(), attempts: "invalid" }),
     );
     const persist = vi.fn();
@@ -210,7 +210,7 @@ describe("bounded document recovery", () => {
 });
 
 describe("healthy recovery intervals", () => {
-  const reloadKey = "qwenpaw:chunk-reload-build";
+  const reloadKey = "AIArb:chunk-reload-build";
   let current: ReturnType<typeof browser>;
   let guard: string;
   let visibility: DocumentVisibilityState;

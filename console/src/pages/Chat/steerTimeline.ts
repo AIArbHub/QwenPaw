@@ -29,7 +29,7 @@ export interface TimelineRow<T> {
   reason?: string;
 }
 const position = (m: TimelineMessage) =>
-  (m.metadata?.qwenpaw_transcript_position as { ordinal?: number } | undefined)
+  (m.metadata?.AIArb_transcript_position as { ordinal?: number } | undefined)
     ?.ordinal;
 
 const messageCreatedAt = (message: TimelineMessage) => {

@@ -213,7 +213,7 @@ function PlatformAccessDialog() {
   const login = () =>
     action(async () => {
       const popup = reserveExternalPopup(
-        "qwenpaw-platform",
+        "AIArb-platform",
         "popup,width=760,height=760",
         t("platformAccess.popupBlocked"),
       );

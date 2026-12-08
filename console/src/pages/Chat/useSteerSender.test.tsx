@@ -59,7 +59,7 @@ it.each([false, true])(
         .mocked(request)
         .mock.calls.filter(([, options]) => options?.method === "POST"),
     ).toHaveLength(0);
-    expect(sessionStorage.getItem("qwenpaw-steer:agent:A")).toBeNull();
+    expect(sessionStorage.getItem("AIArb-steer:agent:A")).toBeNull();
   },
 );
 
@@ -180,7 +180,7 @@ it("keeps attachment drafts and cannot clear a new chat after a late acknowledgm
     content,
   );
   expect(
-    JSON.parse(sessionStorage.getItem("qwenpaw-steer:agent:A")!).receipt
+    JSON.parse(sessionStorage.getItem("AIArb-steer:agent:A")!).receipt
       .content,
   ).toEqual(content);
   hook.rerender({ chat: "B" });
@@ -339,7 +339,7 @@ it("does not clear a newer local submission when an older poll returns", async (
     status: "accepted" as const,
     content: [{ type: "text" as const, text: "old" }],
   };
-  const key = "qwenpaw-steer:agent:chat";
+  const key = "AIArb-steer:agent:chat";
   sessionStorage.setItem(key, JSON.stringify({ scope: status.scope, receipt }));
   vi.mocked(request).mockImplementation(
     async () =>

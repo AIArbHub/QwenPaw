@@ -403,7 +403,7 @@ function MCPPage({
           ))}
           action={
             recoveryCodes.includes("plugin_runtime_failed") ? (
-              <Link to="/market?tab=plugins&view=installed&plugin=qwenpaw-mcp">
+              <Link to="/market?tab=plugins&view=installed&plugin=AIArb-mcp">
                 {t("nav.pluginManager")}
               </Link>
             ) : (

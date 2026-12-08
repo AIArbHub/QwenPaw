@@ -18,7 +18,7 @@ export function usePlatformIdentity({
       usePlatformAccess.setState({ connection: null, panel: null });
       void refresh().catch(() => {});
     };
-    window.addEventListener("qwenpaw:auth-changed", reload);
-    return () => window.removeEventListener("qwenpaw:auth-changed", reload);
+    window.addEventListener("AIArb:auth-changed", reload);
+    return () => window.removeEventListener("AIArb:auth-changed", reload);
   }, [refresh, hubMode, localAccount]);
 }

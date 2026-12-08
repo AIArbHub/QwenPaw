@@ -10,7 +10,7 @@ vi.mock("../../api/config", () => ({
 
 const selectAgent = (agentId: string) =>
   sessionStorage.setItem(
-    "qwenpaw-agent-storage",
+    "AIArb-agent-storage",
     JSON.stringify({ state: { selectedAgent: agentId } }),
   );
 

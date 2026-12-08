@@ -40,9 +40,9 @@ it("preserves the previous draft when storage is full", () => {
   expect(listPostDrafts("alice")[0].content).toBe(content.content);
 });
 it("does not overwrite unreadable stored drafts", () => {
-  localStorage.setItem("qwenpaw.community.drafts.v1:alice", "broken");
+  localStorage.setItem("AIArb.community.drafts.v1:alice", "broken");
   expect(() => savePostDraft("alice", content)).toThrow();
-  expect(localStorage.getItem("qwenpaw.community.drafts.v1:alice")).toBe(
+  expect(localStorage.getItem("AIArb.community.drafts.v1:alice")).toBe(
     "broken",
   );
 });
@@ -50,7 +50,7 @@ it("rejects drafts whose githubLink is not a string", () => {
   // Guard: a corrupt entry must fail the shared invalid_drafts path instead
   // of throwing a TypeError inside savePostDraft and killing the flow.
   localStorage.setItem(
-    "qwenpaw.community.drafts.v1:alice",
+    "AIArb.community.drafts.v1:alice",
     JSON.stringify([
       { ...content, id: "d1", updatedAt: 1, githubLink: { evil: true } },
     ]),

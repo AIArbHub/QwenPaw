@@ -32,7 +32,7 @@ export async function connectAgentHost(
     onChange(snapshot);
   };
   const unlisten = await listen<HostSnapshot>(
-    "qwenpaw-agent-host-state",
+    "AIArb-agent-host-state",
     (event) => accept(event.payload),
   );
   try {

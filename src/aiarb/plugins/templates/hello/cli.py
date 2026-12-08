@@ -3,7 +3,7 @@
 
 import click
 
-from qwenpaw.plugins.cli import CliContext
+from aiarb.plugins.cli import CliContext
 
 
 def build_cli(call: CliContext) -> click.Group:

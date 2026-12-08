@@ -1,6 +1,6 @@
 import { useCallback, useState } from "react";
 
-const STORAGE_KEY = "qwenpaw_collapsed_date_groups_v1";
+const STORAGE_KEY = "AIArb_collapsed_date_groups_v1";
 
 function loadCollapsed(): Set<string> {
   try {

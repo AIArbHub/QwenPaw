@@ -51,7 +51,7 @@ def _continue(directory, operation, *, preflight=False):
         "support_root = Path(sys.argv[1]).resolve()\n"
         "if not any(Path(p).resolve() == support_root for p in sys.path if p):\n"
         "    sys.path.insert(0, str(support_root))\n"
-        "from qwenpaw.plugins.dependency_upgrade import continue_operation\n"
+        "from aiarb.plugins.dependency_upgrade import continue_operation\n"
         "asyncio.run(continue_operation(sys.argv[2], preflight=sys.argv[3] == '1'))"
     )
     result = subprocess.run(

@@ -63,11 +63,11 @@ describe("plugin UI dependencies", () => {
     const { installHostExternals } = await import("./hostExternals");
     const { loadHostUiDependencies } = await import("./hostUiDependencies");
     installHostExternals();
-    const host = window.QwenPaw.host;
+    const host = window.AIArb.host;
     await loadHostUiDependencies();
     expect(host.antd.Button).toBe(Button);
     expect(host.antdIcons).toHaveProperty("ExtraIcon", ExtraIcon);
     installHostExternals();
-    expect(window.QwenPaw.host).toBe(host);
+    expect(window.AIArb.host).toBe(host);
   });
 });

@@ -186,7 +186,7 @@ it("uses the desktop browser for authorization from the report composer", async 
   isTauri.mockReturnValue(true);
   invoke.mockResolvedValue(undefined);
   const url =
-    "https://platform.agentscope.io/cli/login?source=qwenpaw-community";
+    "https://platform.agentscope.io/cli/login?source=AIArb-community";
   vi.mocked(communityConnectionApi.status).mockResolvedValue({
     status: "disconnected",
     sync_enabled: false,

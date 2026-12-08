@@ -1,7 +1,7 @@
 import type { IAgentScopeRuntimeWebUIMessage } from "@agentscope-ai/chat";
 import type { MessageScrollAnchor } from "./messageScroll";
 
-export const HISTORY_MESSAGE_WINDOW_CARD = "QwenPawHistoryMessageWindow";
+export const HISTORY_MESSAGE_WINDOW_CARD = "AIArbHistoryMessageWindow";
 
 export interface HistoryUserMessage {
   clientMessageId?: string | null;
@@ -165,7 +165,7 @@ export function createHistoryMessageWindowCard(
   sessionId: string,
 ): IAgentScopeRuntimeWebUIMessage {
   return {
-    id: `qwenpaw-history-window-${sessionId}`,
+    id: `AIArb-history-window-${sessionId}`,
     role: "assistant",
     history: true,
     cards: [

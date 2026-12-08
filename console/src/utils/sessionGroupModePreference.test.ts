@@ -8,7 +8,7 @@ import {
 
 describe("sessionGroupModePreference", () => {
   beforeEach(() => {
-    localStorage.removeItem("qwenpaw_session_group_mode");
+    localStorage.removeItem("AIArb_session_group_mode");
     vi.restoreAllMocks();
   });
 
@@ -25,11 +25,11 @@ describe("sessionGroupModePreference", () => {
 
     setSessionGroupModePreference("date");
     expect(getSessionGroupModePreference()).toBe("date");
-    expect(localStorage.getItem("qwenpaw_session_group_mode")).toBe("date");
+    expect(localStorage.getItem("AIArb_session_group_mode")).toBe("date");
   });
 
   it("ignores unknown stored values", () => {
-    localStorage.setItem("qwenpaw_session_group_mode", "nested");
+    localStorage.setItem("AIArb_session_group_mode", "nested");
     expect(getSessionGroupModePreference()).toBe("source");
   });
 

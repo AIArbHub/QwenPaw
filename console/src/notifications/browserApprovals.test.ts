@@ -89,7 +89,7 @@ describe("browser approval notifications", () => {
     notifier.update([approval(), approval("new")]);
     await flush();
     expect(shown).toHaveLength(1);
-    expect(shown[0].options.tag).toBe("qwenpaw-approval:new");
+    expect(shown[0].options.tag).toBe("AIArb-approval:new");
   });
 
   it("notifies once for a new approval and does not expose its command arguments", async () => {

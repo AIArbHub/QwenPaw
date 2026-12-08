@@ -192,7 +192,7 @@ describe("Chat mobile layout styles", () => {
       stylesSource.indexOf("@media (max-width: 480px)", composerStart),
     );
 
-    expect(composerRule).not.toContain('[data-qwenpaw-composer-submit="true"]');
+    expect(composerRule).not.toContain('[data-AIArb-composer-submit="true"]');
     expect(composerRule).not.toContain('[class$="-sender-actions-btn"]');
   });
 

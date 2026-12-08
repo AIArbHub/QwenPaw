@@ -24,7 +24,7 @@ vi.mock("../utils/chunkRecovery", async (original) => ({
   reloadAfterChunkError: vi.fn(() => true),
 }));
 
-const reloadKey = "qwenpaw:chunk-reload-build";
+const reloadKey = "AIArb:chunk-reload-build";
 const originalUrl = location.href;
 let guard: string;
 

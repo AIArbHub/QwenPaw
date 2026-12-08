@@ -2,8 +2,8 @@ import type { SystemNotificationEvent } from "./notificationEvents";
 import { shouldNotifyEvent } from "./notificationEvents";
 import { getNotificationPreferences } from "./preferences";
 
-const SENT_KEY = "qwenpaw.systemNotifications.sent";
-const LOCK = "qwenpaw:system-notifications";
+const SENT_KEY = "AIArb.systemNotifications.sent";
+const LOCK = "AIArb:system-notifications";
 
 /** Only new snapshots notify; disabled or foreground events are not replayed. */
 export class BrowserEventNotifier {
@@ -78,7 +78,7 @@ export class BrowserEventNotifier {
       event.category === "conversation"
         ? this.conversationTitle()
         : event.title,
-      { body: event.body, tag: `qwenpaw-event:${event.id}` },
+      { body: event.body, tag: `AIArb-event:${event.id}` },
     );
     this.active.add(notification);
     notification.onclick = () => {

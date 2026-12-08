@@ -32,13 +32,13 @@ export function RouteDocumentTitle({
 
   useLayoutEffect(() => {
     const nextTitle = sessionName
-      ? `${sessionName} · QwenPaw`
-      : title === "QwenPaw"
+      ? `${sessionName} · AIArb`
+      : title === "AIArb"
       ? title
-      : `${title} · QwenPaw`;
+      : `${title} · AIArb`;
     document.title = nextTitle;
     document.dispatchEvent(
-      new CustomEvent("qwenpaw:document-title-change", {
+      new CustomEvent("AIArb:document-title-change", {
         detail: nextTitle,
       }),
     );

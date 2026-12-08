@@ -540,7 +540,7 @@ def main(
                 python=sys.version,
                 platform=sys.platform,
             )
-            from qwenpaw.plugins.execution.runtime import Runtime
+            from aiarb.plugins.execution.runtime import Runtime
 
             run_component = importlib.import_module(
                 "qwenpaw.plugins.execution.worker",

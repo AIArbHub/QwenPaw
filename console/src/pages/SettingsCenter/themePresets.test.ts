@@ -9,7 +9,7 @@ import {
 describe("theme presets", () => {
   it("offers the reference-inspired color palettes", () => {
     expect(THEME_PRESETS.map((preset) => preset.name)).toEqual([
-      "QwenPaw",
+      "AIArb",
       "Codex",
       "Ayu",
       "Catppuccin",
@@ -27,7 +27,7 @@ describe("theme presets", () => {
   });
 
   it("recognizes defaults, presets and custom colors", () => {
-    expect(getThemePresetId({})).toBe("qwenpaw");
+    expect(getThemePresetId({})).toBe("AIArb");
     expect(getThemePresetId(applyThemePreset({}, "dracula"))).toBe("dracula");
     expect(getThemePresetId({ accent: "#123456" })).toBeUndefined();
   });

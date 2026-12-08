@@ -469,7 +469,7 @@ describe("ReMe runtime status", () => {
       within(serviceStatus as HTMLElement).getByRole("link", {
         name: "agentConfig.memoryDocumentation",
       }),
-    ).toHaveAttribute("href", "https://qwenpaw.agentscope.io/docs/memory");
+    ).toHaveAttribute("href", "https://AIArb.agentscope.io/docs/memory");
   });
 
   it("loads the selected agent's complete status on entry", async () => {
@@ -809,7 +809,7 @@ describe("long-term memory defaults", () => {
       screen.getByRole("link", {
         name: "agentConfig.dailyPaperDocumentation",
       }),
-    ).toHaveAttribute("href", "https://qwenpaw.agentscope.io/docs/memory");
+    ).toHaveAttribute("href", "https://AIArb.agentscope.io/docs/memory");
 
     fireEvent.click(sourceToggle);
 
@@ -850,7 +850,7 @@ describe("long-term memory defaults", () => {
       screen.getByRole("link", {
         name: "agentConfig.autoFinDocumentation",
       }),
-    ).toHaveAttribute("href", "https://qwenpaw.agentscope.io/docs/memory");
+    ).toHaveAttribute("href", "https://AIArb.agentscope.io/docs/memory");
 
     fireEvent.click(sourceToggle);
 

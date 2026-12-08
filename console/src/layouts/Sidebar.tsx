@@ -107,8 +107,8 @@ function isMobileSidebarViewport() {
     window.matchMedia(MOBILE_SIDEBAR_QUERY).matches
   );
 }
-const TOOLS_MODE_KEY = "qwenpaw_sidebar_tools_mode";
-const TOOLS_LAST_OPEN_MODE_KEY = "qwenpaw_sidebar_tools_last_open_mode";
+const TOOLS_MODE_KEY = "AIArb_sidebar_tools_mode";
+const TOOLS_LAST_OPEN_MODE_KEY = "AIArb_sidebar_tools_last_open_mode";
 function readToolsMode(): number {
   try {
     const value = Number(localStorage.getItem(TOOLS_MODE_KEY));
@@ -161,8 +161,8 @@ export default function Sidebar({
       .getState()
       .load()
       .catch(() => {});
-    window.addEventListener("qwenpaw:auth-changed", reload);
-    return () => window.removeEventListener("qwenpaw:auth-changed", reload);
+    window.addEventListener("AIArb:auth-changed", reload);
+    return () => window.removeEventListener("AIArb:auth-changed", reload);
   }, []);
   const { message } = useAppMessage();
   const { isDark } = useTheme();
@@ -488,7 +488,7 @@ export default function Sidebar({
     if (!intent || !sessionSwitch.isCurrent(intent.requestId)) return;
     sessionSwitch.cancel(intent.requestId);
     sessionApi.finishSessionSwitch(intent.controller);
-    window.dispatchEvent(new CustomEvent("qwenpaw:sidebar-switch-done"));
+    window.dispatchEvent(new CustomEvent("AIArb:sidebar-switch-done"));
     sidebarSwitchRef.current = null;
   }, []);
 
@@ -530,7 +530,7 @@ export default function Sidebar({
     cancelSidebarSwitch();
     if (sessionApi.isSessionSwitching) {
       sessionApi.finishSessionSwitch();
-      window.dispatchEvent(new CustomEvent("qwenpaw:sidebar-switch-done"));
+      window.dispatchEvent(new CustomEvent("AIArb:sidebar-switch-done"));
     }
     const onChatPage = location.pathname.startsWith("/chat");
     if (onChatPage) {
@@ -634,7 +634,7 @@ export default function Sidebar({
           ) {
             sessionApi.finishSessionSwitch(controller);
             window.dispatchEvent(
-              new CustomEvent("qwenpaw:sidebar-switch-done"),
+              new CustomEvent("AIArb:sidebar-switch-done"),
             );
           }
         });
@@ -1204,7 +1204,7 @@ export default function Sidebar({
               ) : (
                 <>
                   <span className={skin.avatar}>
-                    <img src={localAvatar ?? DEFAULT_AVATAR} alt="QwenPaw" />
+                    <img src={localAvatar ?? DEFAULT_AVATAR} alt="AIArb" />
                   </span>
                   <span className={skin.identityText}>
                     <strong>
@@ -1215,7 +1215,7 @@ export default function Sidebar({
                     <small>
                       {cloudAccount?.display_name ||
                         (hubUsername
-                          ? "QwenPaw Hub"
+                          ? "AIArb Hub"
                           : authEnabled
                           ? t("sidebar.consoleAccount")
                           : t("sidebar.localMode"))}

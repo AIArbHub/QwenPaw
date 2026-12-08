@@ -2,7 +2,7 @@
 
 .modal {
   .model-surface-tokens();
-  :global(.qwenpaw-modal-content) {
+  :global(.AIArb-modal-content) {
     border: 1px solid var(--app-border);
     border-radius: 20px;
     overflow: hidden;
@@ -10,16 +10,16 @@
     box-shadow: 0 22px 64px rgb(49 35 22 / 14%);
     padding: 24px;
   }
-  :global(.qwenpaw-modal-header) {
+  :global(.AIArb-modal-header) {
     background: transparent;
     margin-bottom: 16px;
   }
-  :global(.qwenpaw-modal-title) {
+  :global(.AIArb-modal-title) {
     font-size: var(--app-font-title);
     font-weight: 600;
     letter-spacing: -0.3px;
   }
-  :global(.qwenpaw-modal-body) {
+  :global(.AIArb-modal-body) {
     padding-top: 8px;
     height: min(620px, calc(100dvh - 160px));
     display: flex;
@@ -65,10 +65,10 @@
   &[aria-busy="true"] {
     pointer-events: none;
   }
-  :global(.qwenpaw-spin-nested-loading) {
+  :global(.AIArb-spin-nested-loading) {
     min-height: 100%;
   }
-  :global(.qwenpaw-spin-container)::after {
+  :global(.AIArb-spin-container)::after {
     background: transparent;
   }
   overflow-y: auto;
@@ -139,7 +139,7 @@
   color: var(--app-text-secondary);
   font-size: var(--app-font-caption);
   font-variant-numeric: tabular-nums;
-  :global(.qwenpaw-tag) {
+  :global(.AIArb-tag) {
     margin: 0;
     border-radius: 6px;
   }
@@ -197,11 +197,11 @@
   .footer {
     flex-wrap: wrap;
   }
-  .modal :global(.qwenpaw-modal-content) {
+  .modal :global(.AIArb-modal-content) {
     padding: 16px;
     border-radius: 20px;
   }
-  .modal :global(.qwenpaw-modal-body) {
+  .modal :global(.AIArb-modal-body) {
     height: calc(100dvh - 130px);
   }
   .toolbar > * {
@@ -235,7 +235,7 @@
   color: var(--app-text-secondary);
   font-size: var(--app-font-caption);
 }
-.toolbar > :global(.qwenpaw-select) {
+.toolbar > :global(.AIArb-select) {
   min-width: 168px;
 }
 
@@ -300,7 +300,7 @@
 .activeFilters {
   min-height: 24px;
   gap: 5px;
-  :global(.qwenpaw-tag) {
+  :global(.AIArb-tag) {
     margin: 0;
     border-radius: 6px;
   }
@@ -328,18 +328,18 @@
     gap: 6px;
     flex-wrap: wrap;
   }
-  :global(.qwenpaw-select) {
+  :global(.AIArb-select) {
     width: 100%;
   }
 }
 
 :global(.dark-mode) .modal {
-  :global(.qwenpaw-modal-content) {
+  :global(.AIArb-modal-content) {
     background: var(--model-canvas);
     box-shadow: var(--model-overlay-shadow);
   }
-  :global(.qwenpaw-modal-header),
-  :global(.qwenpaw-modal-body) {
+  :global(.AIArb-modal-header),
+  :global(.AIArb-modal-body) {
     background: transparent;
   }
 }
@@ -363,7 +363,7 @@
 }
 
 .detailModal {
-  :global(.qwenpaw-modal-body) {
+  :global(.AIArb-modal-body) {
     height: min(520px, calc(100dvh - 160px));
   }
 
@@ -417,7 +417,7 @@
 }
 
 .subModal {
-  :global(.qwenpaw-modal-content),
+  :global(.AIArb-modal-content),
   :global(.ant-modal-content) {
     border: 1px solid var(--app-border);
     border-radius: 18px;
@@ -425,7 +425,7 @@
     box-shadow: 0 18px 48px rgb(49 35 22 / 13%);
   }
 
-  :global(.qwenpaw-modal-header),
+  :global(.AIArb-modal-header),
   :global(.ant-modal-header) {
     background: transparent;
   }

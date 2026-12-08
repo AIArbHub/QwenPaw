@@ -77,12 +77,12 @@
   align-items: center;
   gap: 12px;
   margin: 20px 0;
-  :global(:is(.ant-input-search, .qwenpaw-input-search)) {
+  :global(:is(.ant-input-search, .AIArb-input-search)) {
     flex: 1;
     min-width: 200px;
     max-width: 480px;
   }
-  :global(:is(.ant-select, .qwenpaw-select)) {
+  :global(:is(.ant-select, .AIArb-select)) {
     min-width: 120px;
   }
 }
@@ -146,7 +146,7 @@
   flex-wrap: wrap;
   gap: 8px;
   margin: 10px 0;
-  > :global(:is(.ant-image, .qwenpaw-image)) {
+  > :global(:is(.ant-image, .AIArb-image)) {
     max-width: 100%;
     width: 240px;
     overflow: hidden;
@@ -323,7 +323,7 @@
   flex-wrap: wrap;
   gap: 8px;
   min-width: 0;
-  > :global(:is(.ant-avatar, .qwenpaw-avatar)) {
+  > :global(:is(.ant-avatar, .AIArb-avatar)) {
     flex-shrink: 0;
   }
 }
@@ -1125,7 +1125,7 @@
   // Pin the popover chrome to the reference metrics (12/16 padding, 8px
   // radius) so the 446x310 panel and the tab bar's negative margins line up
   // regardless of theme tokens.
-  :global(:is(.qwenpaw-popover-inner, .ant-popover-inner)) {
+  :global(:is(.AIArb-popover-inner, .ant-popover-inner)) {
     padding: 12px 16px;
     border-radius: 8px;
   }
@@ -1275,7 +1275,7 @@
   .emojiPopover {
     left: 0 !important;
     width: 100%;
-    :global(:is(.qwenpaw-popover-arrow, .ant-popover-arrow)) {
+    :global(:is(.AIArb-popover-arrow, .ant-popover-arrow)) {
       display: none;
     }
   }
@@ -1857,25 +1857,25 @@
 }
 .sortTabs {
   flex-shrink: 0;
-  // The app ConfigProvider uses prefixCls="qwenpaw", so match both prefixes.
-  :global(.qwenpaw-tabs-nav),
+  // The app ConfigProvider uses prefixCls="AIArb", so match both prefixes.
+  :global(.AIArb-tabs-nav),
   :global(.ant-tabs-nav) {
     margin-bottom: 0;
   }
   // Keep only the accent ink-bar; the row divider comes from .feedToolbar.
-  :global(.qwenpaw-tabs-nav::before),
+  :global(.AIArb-tabs-nav::before),
   :global(.ant-tabs-nav::before) {
     border-bottom: 0;
   }
   // The empty content holder would stretch the tab block and push the
   // labels off the search row's centre line.
-  :global(.qwenpaw-tabs-content-holder),
+  :global(.AIArb-tabs-content-holder),
   :global(.ant-tabs-content-holder) {
     display: none;
   }
   // Extra bottom padding lifts the labels away from the row divider while
   // the ink-bar stays pinned to it (ink-bar is absolute at nav-list bottom).
-  :global(.qwenpaw-tabs-tab),
+  :global(.AIArb-tabs-tab),
   :global(.ant-tabs-tab) {
     padding: 12px 0 20px;
   }
@@ -1899,14 +1899,14 @@
   width: 32px;
   padding: 0;
 }
-// Touch devices bump .qwenpaw-btn to 44px (workspace.css coarse-pointer rule);
+// Touch devices bump .AIArb-btn to 44px (workspace.css coarse-pointer rule);
 // match the search input so the feed toolbar row shares one height.
 @media (pointer: coarse) {
   .feedActions {
-    :global(:is(.qwenpaw-input-affix-wrapper, .ant-input-affix-wrapper)) {
+    :global(:is(.AIArb-input-affix-wrapper, .ant-input-affix-wrapper)) {
       height: 44px;
 
-      > :global(:is(.qwenpaw-input, .ant-input)) {
+      > :global(:is(.AIArb-input, .ant-input)) {
         height: 100%;
       }
     }
@@ -1921,7 +1921,7 @@
     min-height: 44px;
   }
 
-  // The account link is not a .qwenpaw-btn, so the global coarse-pointer
+  // The account link is not a .AIArb-btn, so the global coarse-pointer
   // 44px rule misses it; match the go-post button height.
   .accountBtn {
     min-height: 44px;
@@ -1964,7 +1964,7 @@
   .sortTabs {
     border-bottom: 1px solid var(--app-border);
 
-    :global(.qwenpaw-tabs-tab),
+    :global(.AIArb-tabs-tab),
     :global(.ant-tabs-tab) {
       padding: 8px 0 12px;
     }

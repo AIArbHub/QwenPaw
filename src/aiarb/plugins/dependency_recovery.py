@@ -259,10 +259,10 @@ sys.path[:0]=list(dict.fromkeys([plan['support_root'],*plan['sites']]))
 package=types.ModuleType('qwenpaw')
 package.__path__=[str(Path(plan['support_root'])/'qwenpaw')]
 sys.modules['qwenpaw']=package
-from qwenpaw.plugins import dependency_maintenance as maintenance
+from aiarb.plugins import dependency_maintenance as maintenance
 maintenance.lease_environment(plan['sites'], parent_pid=os.getppid())
-from qwenpaw.plugins.execution.dependencies import observe_dependencies
-from qwenpaw.plugins.dependency_gate import evaluate_shared_dependencies
+from aiarb.plugins.execution.dependencies import observe_dependencies
+from aiarb.plugins.dependency_gate import evaluate_shared_dependencies
 snapshot=observe_dependencies({'code_root':sys.argv[1],
     '_audit_sites':plan['sites'],'_requirements':plan['requirements']})
 if {'executable':snapshot.executable,'prefix':snapshot.prefix,

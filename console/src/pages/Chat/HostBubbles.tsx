@@ -199,7 +199,7 @@ const HostMessage = React.memo(function HostMessage({
       metadata?: Record<string, unknown> | null;
     }
   ).metadata;
-  const history = Boolean(metadata?.qwenpaw_history);
+  const history = Boolean(metadata?.AIArb_history);
   const deferHistoryContent = React.useContext(DeferHistoryContentContext);
 
   if (!data.content?.length) return null;
@@ -325,7 +325,7 @@ function renderResponseMessage(item: IAgentScopeRuntimeMessage) {
   ).metadata;
   // Durable items are immutable. Keep the overlapping rows of a moving
   // window from re-rendering expensive tool and reasoning components.
-  return metadata?.qwenpaw_history ? (
+  return metadata?.AIArb_history ? (
     <HistoryResponseMessage key={responseMessageKey(item)} item={item} />
   ) : (
     renderResponseMessageContent(item)
@@ -586,7 +586,7 @@ function SteerResponseCard(
         turn_id?: string;
         steer_scope?: string;
         initial_user_message_id?: string;
-        qwenpaw_history?: boolean;
+        AIArb_history?: boolean;
         fork_capability_status?: string;
         steer_receipts?: SteerReceipt[];
         steer_receipts_loaded?: boolean;
@@ -599,11 +599,11 @@ function SteerResponseCard(
     (s) => s.receipts[metadata?.steer_scope || ""] || EMPTY_STEERS,
   );
   const history =
-    Boolean(metadata?.qwenpaw_history) ||
+    Boolean(metadata?.AIArb_history) ||
     props.data.output.some(
       (m) =>
         (m as unknown as { metadata?: Record<string, unknown> }).metadata
-          ?.qwenpaw_history,
+          ?.AIArb_history,
     );
   const pageOwned =
     history && metadata?.fork_capability_status !== "in_progress";

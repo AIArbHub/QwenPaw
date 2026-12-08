@@ -183,7 +183,7 @@ function backgroundWorkerFixture(queueEnabled = true) {
     setPendingProjectDirectory: vi.fn(),
     notifyProjectDirectoryChanged: vi.fn(),
     setPendingThinking: vi.fn(),
-    QWENPAW_CLIENT_MESSAGE_ID_KEY: "qwenpaw_client_message_id",
+    AIArb_CLIENT_MESSAGE_ID_KEY: "AIArb_client_message_id",
     DEFAULT_USER_ID: "default",
     DEFAULT_CHANNEL: "console",
   };
@@ -283,7 +283,7 @@ describe("background queue transport handoff", () => {
       workers.push(fixture.start(key, "runtime-a", key));
       await vi.waitFor(() => expect(fetchFixture).toHaveBeenCalledTimes(1));
       expect(held).toEqual(
-        new Set([`qwenpaw:queue-owner:${key}`, `qwenpaw:queue-send:${key}`]),
+        new Set([`AIArb:queue-owner:${key}`, `AIArb:queue-send:${key}`]),
       );
       expect(fetchFixture).toHaveBeenCalledWith(
         "/api/console/chat",
@@ -438,7 +438,7 @@ describe("persisted sending recovery", () => {
       messages: [
         {
           role: "user",
-          metadata: { qwenpaw_client_message_id: head.clientMessageId },
+          metadata: { AIArb_client_message_id: head.clientMessageId },
         },
       ],
     });

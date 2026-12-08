@@ -70,7 +70,7 @@ const agent = (over: Partial<AgentSummary> = {}): AgentSummary =>
     workspace_dir: "/tmp/a1",
     enabled: true,
     pinned: false,
-    backend: "qwenpaw",
+    backend: "AIArb",
     ...over,
   }) as AgentSummary;
 

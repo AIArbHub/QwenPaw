@@ -100,7 +100,7 @@ describe("pawappApi.list", () => {
     const payload = {
       apps: [
         {
-          id: "qwenpaw-creator",
+          id: "AIArb-creator",
           name: "Creator",
           version: "1.0.0",
           description: "",

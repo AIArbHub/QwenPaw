@@ -634,7 +634,7 @@ it("refreshes uninstall status without overwriting unsaved voice choices", async
   };
   h.getLocalWhisperStatus.mockResolvedValue(missing);
   await act(async () => {
-    window.dispatchEvent(new Event("qwenpaw:plugins-changed"));
+    window.dispatchEvent(new Event("AIArb:plugins-changed"));
   });
   expect(result.current.localWhisperStatus).toEqual(missing);
   expect(result.current.providerType).toBe("local_whisper");
@@ -691,7 +691,7 @@ it.each(["ready", "error"])(
       .mockResolvedValueOnce(WHISPER_STATUS);
     await act(async () => window.dispatchEvent(new Event("focus")));
     await act(async () =>
-      window.dispatchEvent(new Event("qwenpaw:plugins-changed")),
+      window.dispatchEvent(new Event("AIArb:plugins-changed")),
     );
     expect(result.current.localWhisperStatus).toEqual(WHISPER_STATUS);
     await act(async () => {

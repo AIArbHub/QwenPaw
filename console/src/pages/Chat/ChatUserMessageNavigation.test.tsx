@@ -96,7 +96,7 @@ describe("unified navigation across history and live rendering", () => {
       });
     const props = { sessionId: "chat", onNavigate: vi.fn(), onCancel: vi.fn() };
     const view = () => (
-      <div className="qwenpaw-chat-anywhere-layout-right">
+      <div className="AIArb-chat-anywhere-layout-right">
         <ChatUserMessageNavigation {...props} />
       </div>
     );
@@ -127,7 +127,7 @@ describe("unified navigation across history and live rendering", () => {
         })),
       );
       render(
-        <div className="qwenpaw-chat-anywhere-layout-right">
+        <div className="AIArb-chat-anywhere-layout-right">
           <ChatUserMessageNavigation
             sessionId="chat"
             onNavigate={vi.fn()}
@@ -157,7 +157,7 @@ describe("unified navigation across history and live rendering", () => {
       .mockResolvedValueOnce({ items: [entry(97), entry(98)], total: 100 });
     const onNavigate = vi.fn();
     render(
-      <div className="qwenpaw-chat-anywhere-layout-right">
+      <div className="AIArb-chat-anywhere-layout-right">
         <ChatUserMessageNavigation
           sessionId="chat"
           onNavigate={onNavigate}
@@ -195,7 +195,7 @@ describe("unified navigation across history and live rendering", () => {
     state.load.mockResolvedValue(entries);
     const onNavigate = vi.fn();
     render(
-      <div className="qwenpaw-chat-anywhere-layout-right">
+      <div className="AIArb-chat-anywhere-layout-right">
         <ChatUserMessageNavigation
           sessionId="chat"
           onNavigate={onNavigate}
@@ -220,7 +220,7 @@ describe("unified navigation across history and live rendering", () => {
     state.load.mockResolvedValue(entries);
     const props = { sessionId: "chat", onNavigate: vi.fn(), onCancel: vi.fn() };
     const view = () => (
-      <div className="qwenpaw-chat-anywhere-layout-right">
+      <div className="AIArb-chat-anywhere-layout-right">
         <ChatUserMessageNavigation {...props} />
       </div>
     );

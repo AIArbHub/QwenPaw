@@ -71,7 +71,7 @@ export function AgentModelCard() {
     [providers],
   );
 
-  if (!selectedAgent || (agent?.backend && agent.backend !== "qwenpaw")) {
+  if (!selectedAgent || (agent?.backend && agent.backend !== "AIArb")) {
     return null;
   }
 

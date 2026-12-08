@@ -46,7 +46,7 @@ describe("SettingsCenter responsive layout", () => {
     expect(sharedFrameStart).toBeGreaterThanOrEqual(0);
     expect(mobileStart).toBeGreaterThanOrEqual(0);
     expect(mobileRule).toContain("> :global(.ant-select),");
-    expect(mobileRule).toContain("> :global(.qwenpaw-select) {");
+    expect(mobileRule).toContain("> :global(.AIArb-select) {");
     expect(mobileRule).toContain("min-width: 160px;");
   });
 
@@ -165,15 +165,15 @@ describe("SettingsCenter responsive layout", () => {
       stylesSource.indexOf("\n}", darkStart) + 2,
     );
 
-    expect(darkRule).toContain(":global(.qwenpaw-segmented-item)");
-    expect(darkRule).toContain(":global(.qwenpaw-segmented-item-selected)");
+    expect(darkRule).toContain(":global(.AIArb-segmented-item)");
+    expect(darkRule).toContain(":global(.AIArb-segmented-item-selected)");
     expect(darkRule).toContain("background: var(--app-fill) !important;");
-    expect(darkRule).toContain(":global(.qwenpaw-btn-default)");
-    expect(darkRule).toContain(":global(.qwenpaw-btn-text)");
+    expect(darkRule).toContain(":global(.AIArb-btn-default)");
+    expect(darkRule).toContain(":global(.AIArb-btn-text)");
     expect(darkRule).toContain("&:not(:disabled):hover");
     expect(darkRule).toContain("color: var(--app-accent-text);");
     expect(darkRule).toContain("color: var(--app-text-quaternary);");
-    expect(darkRule).toContain(":global(.qwenpaw-checkbox-wrapper-disabled)");
+    expect(darkRule).toContain(":global(.AIArb-checkbox-wrapper-disabled)");
     expect(darkRule).toContain("color: var(--app-text);");
   });
 });

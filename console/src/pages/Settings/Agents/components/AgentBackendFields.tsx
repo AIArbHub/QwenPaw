@@ -23,7 +23,7 @@ function StoredSettings() {
 export function AgentBackendFields({ form, open }: AgentBackendFieldsProps) {
   const { t } = useTranslation();
   const backend =
-    (Form.useWatch("backend", form) as string | undefined) ?? "qwenpaw";
+    (Form.useWatch("backend", form) as string | undefined) ?? "AIArb";
   const settings =
     Form.useWatch("backend_settings", form) ??
     form.getFieldValue("backend_settings") ??
@@ -59,10 +59,10 @@ export function AgentBackendFields({ form, open }: AgentBackendFieldsProps) {
         <button
           type="button"
           className={`${styles.typeCard} ${
-            backend === "qwenpaw" ? styles.selected : ""
+            backend === "AIArb" ? styles.selected : ""
           }`}
-          aria-pressed={backend === "qwenpaw"}
-          onClick={() => select("qwenpaw")}
+          aria-pressed={backend === "AIArb"}
+          onClick={() => select("AIArb")}
         >
           <span className={styles.typeIcon}>
             <PawPrint size={20} />
@@ -76,9 +76,9 @@ export function AgentBackendFields({ form, open }: AgentBackendFieldsProps) {
         <button
           type="button"
           className={`${styles.typeCard} ${
-            backend !== "qwenpaw" ? styles.selected : ""
+            backend !== "AIArb" ? styles.selected : ""
           }`}
-          aria-pressed={backend !== "qwenpaw"}
+          aria-pressed={backend !== "AIArb"}
           onClick={() => setShowPlugins(true)}
         >
           <span className={styles.typeIcon}>
@@ -91,7 +91,7 @@ export function AgentBackendFields({ form, open }: AgentBackendFieldsProps) {
           <span className={styles.radioMark} aria-hidden="true" />
         </button>
       </div>
-      {(showPlugins || backend !== "qwenpaw") && (
+      {(showPlugins || backend !== "AIArb") && (
         <div className={styles.thirdPartyPanel}>
           <div className={styles.panelHeading}>
             <h4>{t("agent.backend.providerTitle")}</h4>
@@ -99,7 +99,7 @@ export function AgentBackendFields({ form, open }: AgentBackendFieldsProps) {
           </div>
           <div className={styles.providerGrid}>
             {rows
-              .filter((row) => row.id !== "qwenpaw")
+              .filter((row) => row.id !== "AIArb")
               .map((row) => (
                 <button
                   type="button"
@@ -137,13 +137,13 @@ export function AgentBackendFields({ form, open }: AgentBackendFieldsProps) {
           <Link to="/market?tab=plugins&view=official&category=harness">
             {t("agent.backend.installPlugin")}
           </Link>
-          {backend !== "qwenpaw" && selected?.status !== "available" && (
+          {backend !== "AIArb" && selected?.status !== "available" && (
             <p role="status">
               {backend} ·{" "}
               {t(`agent.backend.states.${selected?.status ?? "missing"}`)}
             </p>
           )}
-          {backend !== "qwenpaw" && (
+          {backend !== "AIArb" && (
             <HarnessSettings
               backendId={backend}
               value={settings}

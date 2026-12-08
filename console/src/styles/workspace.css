@@ -31,27 +31,27 @@ h3 {
   text-wrap: balance;
 }
 
-:is(.ant-card, .qwenpaw-card) {
+:is(.ant-card, .AIArb-card) {
   border-radius: var(--app-radius-card);
   border-color: var(--app-border-subtle);
   box-shadow: var(--app-shadow-sm);
 }
-:is(.ant-modal-content, .qwenpaw-modal-content) {
+:is(.ant-modal-content, .AIArb-modal-content) {
   border-radius: var(--app-radius-panel) !important;
   box-shadow: var(--app-shadow-panel) !important;
 }
 :is(
     .ant-popover-inner,
-    .qwenpaw-popover-inner,
+    .AIArb-popover-inner,
     .ant-dropdown-menu,
-    .qwenpaw-dropdown-menu
+    .AIArb-dropdown-menu
   ) {
   border-radius: 16px !important;
   background: var(--app-glass) !important;
   backdrop-filter: blur(20px);
   box-shadow: var(--app-shadow-panel) !important;
 }
-:is(.ant-btn, .qwenpaw-btn) {
+:is(.ant-btn, .AIArb-btn) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -63,23 +63,23 @@ h3 {
     border-color var(--app-motion-fast) var(--app-easing-standard),
     box-shadow var(--app-motion-fast) var(--app-easing-standard);
 }
-:is(.ant-btn, .qwenpaw-btn):disabled {
+:is(.ant-btn, .AIArb-btn):disabled {
   cursor: not-allowed;
 }
-:is(.ant-btn, .qwenpaw-btn):focus-visible {
+:is(.ant-btn, .AIArb-btn):focus-visible {
   outline: var(--app-focus-ring-width) solid var(--app-focus-ring);
   outline-offset: var(--app-focus-ring-offset);
 }
-:is(.ant-btn-primary, .qwenpaw-btn-primary):not(:disabled) {
+:is(.ant-btn-primary, .AIArb-btn-primary):not(:disabled) {
   box-shadow: 0 2px 5px var(--app-accent-soft);
 }
-:is(.ant-table, .qwenpaw-table, .ant-statistic, .qwenpaw-statistic) {
+:is(.ant-table, .AIArb-table, .ant-statistic, .AIArb-statistic) {
   font-variant-numeric: tabular-nums;
 }
-:is(.ant-tabs-nav, .qwenpaw-tabs-nav) {
+:is(.ant-tabs-nav, .AIArb-tabs-nav) {
   max-width: 100%;
 }
-:is(.ant-modal, .qwenpaw-modal) {
+:is(.ant-modal, .AIArb-modal) {
   max-width: calc(100vw - var(--app-space-8));
 }
 
@@ -93,7 +93,7 @@ svg.lucide-loader-circle {
   animation: workspace-spin 1s linear infinite;
 }
 @media (any-pointer: coarse) {
-  :is(.ant-btn, .qwenpaw-btn):not(.ant-btn-sm, .qwenpaw-btn-sm) {
+  :is(.ant-btn, .AIArb-btn):not(.ant-btn-sm, .AIArb-btn-sm) {
     min-height: 44px;
   }
 }
@@ -102,7 +102,7 @@ svg.lucide-loader-circle {
   svg.lucide-loader-circle {
     animation: none;
   }
-  :is(.ant-btn, .qwenpaw-btn):active {
+  :is(.ant-btn, .AIArb-btn):active {
     scale: 1 !important;
   }
 }
@@ -112,9 +112,9 @@ svg.lucide-loader-circle {
   }
   :is(
       .ant-popover-inner,
-      .qwenpaw-popover-inner,
+      .AIArb-popover-inner,
       .ant-dropdown-menu,
-      .qwenpaw-dropdown-menu
+      .AIArb-dropdown-menu
     ) {
     backdrop-filter: none;
     border: 1px solid var(--app-border-strong);

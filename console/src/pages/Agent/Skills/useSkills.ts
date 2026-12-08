@@ -46,7 +46,7 @@ export function useSkills() {
   const { t } = useTranslation();
   const { selectedAgent, agents } = useAgentStore();
   const selectedAgentInfo = agents.find((item) => item.id === selectedAgent);
-  const selectedBackend = selectedAgentInfo?.backend ?? "qwenpaw";
+  const selectedBackend = selectedAgentInfo?.backend ?? "AIArb";
   const capabilities = useBackendCapabilities(selectedAgentInfo);
   const canDiscoverProviderSkills = Boolean(
     capabilities?.provider_skills_discovery,
@@ -166,7 +166,7 @@ export function useSkills() {
         if (!isCurrentRequest()) return;
 
         let discoveredSkills: HarnessDiscoveredSkill[] = [];
-        if (requestedBackend !== "qwenpaw" && discoverProviderSkills) {
+        if (requestedBackend !== "AIArb" && discoverProviderSkills) {
           try {
             const result = await harnessApi.listSkills(requestedBackend);
             if (!isCurrentRequest()) return;

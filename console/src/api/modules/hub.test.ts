@@ -135,8 +135,8 @@ describe("hubApi authentication", () => {
   it.each([
     [undefined, "/hub", "/login"],
     [undefined, "/console/hub", "/console/login"],
-    ["/qwenpaw", "/qwenpaw/hub", "/qwenpaw/login"],
-    ["/apps/qwenpaw/", "/apps/qwenpaw/hub", "/apps/qwenpaw/login"],
+    ["/AIArb", "/AIArb/hub", "/AIArb/login"],
+    ["/apps/AIArb/", "/apps/AIArb/hub", "/apps/AIArb/login"],
   ])(
     "redirects an expired session at %s:%s to %s",
     async (basename, pathname, target) => {

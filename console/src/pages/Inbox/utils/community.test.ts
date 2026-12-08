@@ -29,7 +29,7 @@ describe("community discussion links", () => {
     const message = {
       id: "notification-1",
       channelType: "community",
-      channelName: "QwenPaw Community",
+      channelName: "AIArb Community",
       title: "A reply",
       content: "Reply text",
       sender: { userId: "member-7", username: "Maintainer" },

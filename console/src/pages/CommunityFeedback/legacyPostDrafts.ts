@@ -15,7 +15,7 @@ export interface PostDraft extends DraftContent {
   id: string;
   updatedAt: number;
 }
-const key = (account: string) => `qwenpaw.community.drafts.v1:${account}`;
+const key = (account: string) => `AIArb.community.drafts.v1:${account}`;
 
 export function listPostDrafts(account: string): PostDraft[] {
   const items: unknown = JSON.parse(localStorage.getItem(key(account)) || "[]");

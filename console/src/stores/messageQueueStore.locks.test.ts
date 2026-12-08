@@ -122,7 +122,7 @@ describe("messageQueueStore Web Locks send path", () => {
 
     expect(stub.request).toHaveBeenCalledTimes(1);
     const [name, options] = stub.request.mock.calls[0] as [string, object];
-    expect(name).toBe("qwenpaw:queue-send:sess-named");
+    expect(name).toBe("AIArb:queue-send:sess-named");
     expect(options).toEqual({ ifAvailable: true });
   });
 
@@ -192,7 +192,7 @@ describe("messageQueueStore Web Locks ownership path", () => {
     await withAvailableOwnershipLock("sess-opts", () => 1);
 
     const [name, options] = stub.request.mock.calls[0] as [string, object];
-    expect(name).toBe("qwenpaw:queue-owner:sess-opts");
+    expect(name).toBe("AIArb:queue-owner:sess-opts");
     expect(options).toEqual({ mode: "exclusive", ifAvailable: true });
   });
 
@@ -280,7 +280,7 @@ describe("messageQueueStore holdOwnershipLock with Web Locks present", () => {
     await holdOwnershipLock("sess-hold-opts", vi.fn(), controller.signal);
 
     const [name, options] = stub.request.mock.calls[0] as [string, object];
-    expect(name).toBe("qwenpaw:queue-owner:sess-hold-opts");
+    expect(name).toBe("AIArb:queue-owner:sess-hold-opts");
     expect(options).toEqual({ mode: "exclusive", signal: controller.signal });
   });
 
@@ -363,7 +363,7 @@ describe("messageQueueStore recoverLegacyDraftQueue guards", () => {
     await recoverLegacyDraftQueue(getQueueKey("agent-lk"));
 
     expect(stub.request).toHaveBeenCalledTimes(1);
-    expect(seen[0]).toBe("qwenpaw:queue-migrate:legacy-new");
+    expect(seen[0]).toBe("AIArb:queue-migrate:legacy-new");
     expect(seen[1]).toEqual({ mode: "exclusive", signal: undefined });
     const after = useMessageQueueStore.getState();
     expect(after.getQueue(getQueueKey("agent-lk")).map((i) => i.text)).toEqual([
@@ -425,7 +425,7 @@ describe("messageQueueStore reconcileHistory early exits", () => {
     const before = useMessageQueueStore.getState();
 
     before.reconcileHistory("sess-noack", "agent-n", [
-      { role: "assistant", metadata: { qwenpaw_client_message_id: "x" } },
+      { role: "assistant", metadata: { AIArb_client_message_id: "x" } },
       { role: "user" },
       { role: "user", metadata: null },
     ]);
@@ -441,7 +441,7 @@ describe("messageQueueStore reconcileHistory early exits", () => {
     const before = useMessageQueueStore.getState();
 
     before.reconcileHistory("sess-nomatch", "agent-m", [
-      { role: "user", metadata: { qwenpaw_client_message_id: "someone-else" } },
+      { role: "user", metadata: { AIArb_client_message_id: "someone-else" } },
     ]);
 
     const after = useMessageQueueStore.getState();
@@ -463,7 +463,7 @@ describe("messageQueueStore reconcileHistory early exits", () => {
         {
           role: "user",
           metadata: {
-            qwenpaw_client_message_id: queued[0].clientMessageId as string,
+            AIArb_client_message_id: queued[0].clientMessageId as string,
           },
         },
       ]);
@@ -489,7 +489,7 @@ describe("messageQueueStore reconcileHistory early exits", () => {
       .reconcileHistory("sess-fromstorage", "agent-s", [
         {
           role: "user",
-          metadata: { qwenpaw_client_message_id: "cmid-stored" },
+          metadata: { AIArb_client_message_id: "cmid-stored" },
         },
       ]);
 
@@ -514,7 +514,7 @@ describe("messageQueueStore reconcileHistory early exits", () => {
     useMessageQueueStore
       .getState()
       .reconcileHistory("sess-nocmid", "agent-c", [
-        { role: "user", metadata: { qwenpaw_client_message_id: "cmid-acked" } },
+        { role: "user", metadata: { AIArb_client_message_id: "cmid-acked" } },
       ]);
 
     expect(

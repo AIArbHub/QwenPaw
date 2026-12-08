@@ -121,7 +121,7 @@ const getTranscriptPosition = (
   message?: Pick<Message, "metadata">,
 ): TranscriptPosition | undefined => {
   const metadata = message?.metadata as Record<string, unknown> | undefined;
-  const position = metadata?.qwenpaw_transcript_position;
+  const position = metadata?.AIArb_transcript_position;
   if (!position || typeof position !== "object") return undefined;
   const candidate = position as Partial<TranscriptPosition>;
   if (
@@ -158,7 +158,7 @@ const getHistoryContentFragment = (
   message: FragmentedMessage,
 ): HistoryContentFragment | undefined => {
   const metadata = message.metadata as Record<string, unknown> | undefined;
-  const value = metadata?.qwenpaw_history_fragment;
+  const value = metadata?.AIArb_history_fragment;
   if (!value || typeof value !== "object") return undefined;
   const fragment = value as Partial<HistoryContentFragment>;
   if (
@@ -234,7 +234,7 @@ const mergeContentFragments = <T extends FragmentedMessage>(
       content,
       metadata: {
         ...((newer.metadata as Record<string, unknown> | null) ?? {}),
-        qwenpaw_history_fragment: position,
+        AIArb_history_fragment: position,
       },
     };
   }
@@ -283,7 +283,7 @@ const mergeContentFragments = <T extends FragmentedMessage>(
       ],
       metadata: {
         ...((newer.metadata as Record<string, unknown> | null) ?? {}),
-        qwenpaw_history_fragment: position,
+        AIArb_history_fragment: position,
       },
     };
   }
@@ -291,7 +291,7 @@ const mergeContentFragments = <T extends FragmentedMessage>(
   if (olderFragment.content_end !== newerFragment.content_start) return null;
   const metadata = {
     ...((newer.metadata as Record<string, unknown> | null) ?? {}),
-    qwenpaw_history_fragment: {
+    AIArb_history_fragment: {
       content_start: olderFragment.content_start,
       content_end: newerFragment.content_end,
       content_total: newerFragment.content_total,
@@ -529,7 +529,7 @@ const buildResponseCard = (
           metadata: {
             turn_id: turnId,
             steer_scope: steerScope,
-            qwenpaw_history: history,
+            AIArb_history: history,
             can_fork: canFork,
             steer_receipts: steerReceipts,
             steer_receipts_loaded: steerReceipts !== undefined,
@@ -573,7 +573,7 @@ function getTurnState(message: Message) {
     nested && typeof nested === "object"
       ? (nested as Record<string, unknown>)
       : meta;
-  return stateMetadata?.qwenpaw_turn_state as
+  return stateMetadata?.AIArb_turn_state as
     | { status?: string; error?: unknown; finished_at?: string }
     | undefined;
 }
@@ -605,7 +605,7 @@ const convertMessages = (
           ...message,
           metadata: {
             ...metadata,
-            qwenpaw_history: true,
+            AIArb_history: true,
           },
         };
       })
