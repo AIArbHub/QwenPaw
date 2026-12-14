@@ -9,6 +9,9 @@
 # AI agent / copilot local config
 .aone_copilot/
 .agents/
+.trae/
+.workbuddy/
+mem_metadata/
 
 # dependencies
 /.pnp
@@ -43,7 +46,7 @@ src/aiarb/console/
 src/aiarb/docs/
 
 # Official channel bundles generated for editable installs
-src/qwenpaw/official_channels/
+src/aiarb/official_channels/
 
 # frontend (website)
 website/node_modules/
@@ -111,7 +114,7 @@ logs/
 
 # vibe coding
 AGENTS.md
-.claude
+.claude/
 openspec
 CLAUDE.md
 *.tmp
