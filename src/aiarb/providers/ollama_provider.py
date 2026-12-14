@@ -6,6 +6,7 @@ from __future__ import annotations
 import os
 from typing import Any, List
 
+import httpx
 from agentscope.model import ChatModelBase
 from openai import AsyncOpenAI
 
@@ -55,6 +56,12 @@ class OllamaProvider(OpenAIProvider):
             "base_url": self._openai_compatible_base_url(),
             "api_key": effective_api_key,
             "timeout": timeout,
+            # Bypass OS/env proxies: a system proxy may answer localhost
+            # probes with a synthetic 503 instead of a connection refusal.
+            "http_client": httpx.AsyncClient(
+                trust_env=False,
+                timeout=timeout,
+            ),
         }
         headers = self._build_default_headers()
         if headers:

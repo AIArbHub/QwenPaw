@@ -217,6 +217,14 @@ class OpenAIProvider(Provider):
         headers = self._build_default_headers()
         if headers:
             kwargs["default_headers"] = headers
+        # Local runtimes (Ollama/LM Studio/Kilo desktop bridges) must never
+        # be routed through an OS or environment proxy: system proxies often
+        # answer localhost requests with synthetic 503 responses.
+        if getattr(self, "is_local", False):
+            kwargs["http_client"] = httpx.AsyncClient(
+                trust_env=False,
+                timeout=timeout,
+            )
         return AsyncOpenAI(**kwargs)
 
     @staticmethod

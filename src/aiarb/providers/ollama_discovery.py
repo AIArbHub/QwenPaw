@@ -194,6 +194,7 @@ async def enrich_listed_models(
             httpx.AsyncClient,
             timeout=timeout,
             headers=headers,
+            trust_env=False,
         )
         await _probe_show_models(client, base_url, result, timeout)
         return result

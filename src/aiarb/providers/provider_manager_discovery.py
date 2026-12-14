@@ -391,11 +391,24 @@ class ProviderManagerDiscoveryMixin(
             error = Provider.sanitize_connection_message(
                 str(exc) or exc.__class__.__name__,
             )
-            logger.warning(
-                f"Model discovery failed for "
-                f"{sanitize_log_value(provider_id)}; using static fallback: "
-                f"{sanitize_log_value(error)}",
-            )
+            error_kind = classify_discovery_error(exc, error)
+            if error_kind in {"provider_unavailable", "network", "timeout"}:
+                # Local runtimes (Ollama/LM Studio) are frequently stopped;
+                # remote gateways can also be momentarily unreachable. The
+                # static fallback keeps the catalog usable, so this is not a
+                # warning-worthy condition.
+                logger.info(
+                    "Model discovery skipped for %s (%s); "
+                    "using static fallback",
+                    sanitize_log_value(provider_id),
+                    sanitize_log_value(error),
+                )
+            else:
+                logger.warning(
+                    f"Model discovery failed for "
+                    f"{sanitize_log_value(provider_id)}; using static fallback: "
+                    f"{sanitize_log_value(error)}",
+                )
             if save:
                 committed = await self._save_discovery_locked(
                     provider_id,

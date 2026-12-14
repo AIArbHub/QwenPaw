@@ -119,7 +119,7 @@ class AgentSummary(BaseModel):
     enabled: bool
     pinned: bool
     startup_status: AgentStartupStatus
-    backend: str = "qwenpaw"
+    backend: str = "aiarb"
     backend_capabilities: dict[str, Any] = Field(default_factory=dict)
     backend_status: Literal[
         "available",
@@ -364,7 +364,7 @@ class CreateAgentRequest(BaseModel):
     ] = f"inherit"
     thinking_budget: int | None = Field(default=None, ge=1)
     mail: AgentMailConfig | None = None
-    backend: str = "qwenpaw"
+    backend: str = "aiarb"
     backend_settings: dict[str, Any] = Field(default_factory=dict)
     initial_md_files: dict[str, str] | None = Field(
         default=None,
@@ -627,7 +627,7 @@ async def list_agents(request: Request = None) -> AgentListResponse:
             backend_metadata = _backend_metadata(agent_config.backend)
             backend_capabilities = (
                 {"workspace_ui": True}
-                if agent_config.backend == "qwenpaw"
+                if _is_official_backend(agent_config.backend)
                 else backend_metadata["capabilities"]
             )
 
@@ -777,10 +777,10 @@ async def update_backend_settings(
     values = {field: getattr(body, field) for field in body.model_fields_set}
 
     def apply_settings(agent_config: AgentProfileConfig) -> None:
-        if agent_config.backend == "qwenpaw":
+        if _is_official_backend(agent_config.backend):
             raise HTTPException(
                 status_code=409,
-                detail="QwenPaw models use the native model configuration",
+                detail="AIArb models use the native model configuration",
             )
         capabilities = _backend_metadata(agent_config.backend)["capabilities"]
         settings = dict(agent_config.backend_settings)
@@ -869,7 +869,7 @@ async def _require_AIARBmail_driver_card(
             _sync_AIARBmail_driver_card,
             workspace_dir,
             mail,
-            "qwenpaw",
+            "aiarb",
             force_rewrite=True,
         )
     except Exception as exc:  # pylint: disable=broad-except
@@ -914,7 +914,7 @@ async def _rollback_AIARBmail_update(
                 _sync_AIARBmail_driver_card,
                 workspace_dir,
                 previous_config.mail,
-                previous_config.backend or "qwenpaw",
+                backend=previous_config.backend or "aiarb",
                 force_rewrite=previous_config.mail is not None,
             )
         except Exception:  # pylint: disable=broad-except
@@ -944,7 +944,7 @@ async def create_agent(
     uniqueness).  Otherwise a random short UUID is generated.
     """
     _validate_mail_backend_compatibility(request.backend, request.mail)
-    if request.backend != "qwenpaw":
+    if not _is_official_backend(request.backend):
         _get_available_third_party_provider(request.backend)
 
     config = await run_sync_io(load_config)
@@ -990,7 +990,7 @@ async def create_agent(
     )
 
     active_model = (
-        request.active_model if request.backend == "qwenpaw" else None
+        request.active_model if _is_official_backend(request.backend) else None
     )
     agent_config = AgentProfileConfig(
         id=new_id,
@@ -1112,10 +1112,10 @@ def _build_copied_agent_config(
     agent_config.name = new_name
     agent_config.workspace_dir = str(workspace_dir)
     agent_config.channels = ChannelConfig()
-    # Mail is only supported for the qwenpaw backend; silently drop it so
+    # Mail is only supported for the official backend; silently drop it so
     # copies of legacy "third-party backend + mail" profiles stay valid
     # and no AIARBmail driver card is generated for the new agent.
-    if agent_config.backend != "qwenpaw":
+    if not _is_official_backend(agent_config.backend):
         agent_config.mail = None
     return agent_config
 
@@ -1344,7 +1344,7 @@ async def update_agent(  # pylint: disable=too-many-statements
     backend_snapshot = None
     if (
         "backend" in agent_config.model_fields_set
-        and agent_config.backend != "qwenpaw"
+        and not _is_official_backend(agent_config.backend)
     ):
         # Capture mutable registry state on the loop, not in the file worker.
         backend_snapshot = {
@@ -1357,7 +1357,7 @@ async def update_agent(  # pylint: disable=too-many-statements
                 saved = await read_json_async(workspace_dir / "agent.json")
             except FileNotFoundError:
                 saved = {}
-            if saved.get("backend", "qwenpaw") != agent_config.backend:
+            if saved.get("backend", "aiarb") != agent_config.backend:
                 _get_available_third_party_provider(
                     agent_config.backend,
                     snapshot=backend_snapshot,
@@ -1373,8 +1373,8 @@ async def update_agent(  # pylint: disable=too-many-statements
     effective_backend = (
         agent_config.backend
         if "backend" in agent_config.model_fields_set
-        else getattr(existing_config_snap, "backend", "qwenpaw")
-    ) or "qwenpaw"
+        else getattr(existing_config_snap, "backend", "aiarb")
+    ) or "aiarb"
     mail_was_set = "mail" in agent_config.model_fields_set
     existing_mail_snap = getattr(existing_config_snap, "mail", None)
     effective_mail = (
@@ -1407,7 +1407,7 @@ async def update_agent(  # pylint: disable=too-many-statements
         if (
             backend_snapshot is not None
             and requested.backend != existing_config.backend
-            and requested.backend != "qwenpaw"
+            and not _is_official_backend(requested.backend)
         ):
             _get_available_third_party_provider(
                 requested.backend,
@@ -1511,7 +1511,9 @@ async def update_agent(  # pylint: disable=too-many-statements
             ),
         )
 
-    if updated_config.mail is not None and updated_config.backend == "qwenpaw":
+    if updated_config.mail is not None and _is_official_backend(
+        updated_config.backend,
+    ):
         await run_sync_io(
             _ensure_contacts_file,
             workspace_dir,
@@ -2276,15 +2278,20 @@ _MAIL_DOMAIN_RE = re.compile(
 )
 
 
+def _is_official_backend(backend: str | None) -> bool:
+    """Whether *backend* selects the official runtime (current or legacy id)."""
+    return (backend or "aiarb").strip().lower() in ("aiarb", "qwenpaw")
+
+
 def _validate_mail_backend_compatibility(
     backend: str | None,
     mail: AgentMailConfig | None,
 ) -> None:
     """Reject mailbox configuration on unsupported agent backends."""
-    if mail is not None and (backend or "qwenpaw") != "qwenpaw":
+    if mail is not None and not _is_official_backend(backend):
         raise HTTPException(
             status_code=400,
-            detail="Mail configuration is only supported for qwenpaw backend",
+            detail="Mail configuration is only supported for the aiarb backend",
         )
 
 
