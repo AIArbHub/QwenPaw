@@ -19,13 +19,13 @@ from qoder_agent_sdk import (
     Transport,
 )
 from qoder_agent_sdk._internal.sessions import _get_project_dir
-from qwenpaw.app.chats.api import (
+from aiarb.app.chats.api import (
     ChatForkRequest,
     fork_chat_at_turn,
     get_fork_capability,
 )
-from qwenpaw.app.chats.models import ChatSpec
-from qwenpaw.plugins.harnesses import (
+from aiarb.app.chats.models import ChatSpec
+from aiarb.plugins.harnesses import (
     HarnessAttachment,
     HarnessAttachmentKind,
     HarnessCallContext,
@@ -36,9 +36,9 @@ from qwenpaw.plugins.harnesses import (
     HarnessRuntimeCapabilities,
     HarnessSkillDefinition,
 )
-from qwenpaw.plugins.resources import ResourceOwner, ResourceScope
-from qwenpaw.plugins.storage import PluginStorage
-from qwenpaw.plugins.testing import PluginTestHost
+from aiarb.plugins.resources import ResourceOwner, ResourceScope
+from aiarb.plugins.storage import PluginStorage
+from aiarb.plugins.testing import PluginTestHost
 from plugins.harness.qoder.adapter import QoderBackend
 from plugins.harness.qoder.discovery import (
     bundled_cli_candidate,

@@ -3,10 +3,10 @@
 
 from functools import partial
 
-from qwenpaw.plugins import PluginContext
-from qwenpaw.plugins.cli import CliSpec
-from qwenpaw.plugins.doctor import DOCTOR, DoctorSpec
-from qwenpaw.plugins.providers import ProviderSpec
+from aiarb.plugins import PluginContext
+from aiarb.plugins.cli import CliSpec
+from aiarb.plugins.doctor import DOCTOR, DoctorSpec
+from aiarb.plugins.providers import ProviderSpec
 
 from .provider import LocalProvider
 from .app import create_app

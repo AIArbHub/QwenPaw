@@ -94,31 +94,31 @@ async def create_driver_service(
     # pylint: disable=protected-access
     from ..driver_runtime_service import LazyDriverService
     from ..mail.driver_config import (
-        is_managed_qwenpawmail_card,
-        sync_qwenpawmail_driver_card,
+        is_managed_AIARBmail_card,
+        sync_AIARBmail_driver_card,
     )
 
     service = LazyDriverService(ws)
     publish(service)
-    # Upgrade legacy qwenpawmail cards before DriverManager can launch them.
+    # Upgrade legacy AIARBmail cards before DriverManager can launch them.
     # ``load_agent_config`` has already hydrated the in-memory secrets from the
     # encrypted store at this point.
     mail = getattr(ws._config, "mail", None)
     existing_mail_card = (
-        ws.workspace_dir / "drivers" / "mcp" / "qwenpawmail.yaml"
+        ws.workspace_dir / "drivers" / "mcp" / "AIARBmail.yaml"
     )
     should_sync_mail_card = mail is not None or await asyncio.to_thread(
-        is_managed_qwenpawmail_card,
+        is_managed_AIARBmail_card,
         existing_mail_card,
     )
     if should_sync_mail_card and not await asyncio.to_thread(
-        sync_qwenpawmail_driver_card,
+        sync_AIARBmail_driver_card,
         ws.workspace_dir,
         mail,
-        getattr(ws._config, "backend", "qwenpaw"),
+        getattr(ws._config, "backend", "aiarb"),
     ):
         logger.warning(
-            "qwenpawmail DriverCard could not be synchronized for agent %s; "
+            "AIARBmail DriverCard could not be synchronized for agent %s; "
             "mail capability remains disabled",
             ws.agent_id,
         )
@@ -342,10 +342,13 @@ async def create_mail_monitor_service(
         MailMonitorService instance or None if not enabled
     """
     # pylint: disable=protected-access
-    # Mail push is only supported for the qwenpaw backend: third-party
+    # Mail push is only supported for the official backend: third-party
     # harness runtimes cannot handle the dict wake requests built by the
     # monitor and would fail on every incoming email.
-    if getattr(ws._config, "backend", "qwenpaw") != "qwenpaw":
+    if getattr(ws._config, "backend", "aiarb").lower() not in (
+        "aiarb",
+        "qwenpaw",
+    ):
         return None
     mail = getattr(ws._config, "mail", None)
     if mail is None or mail.push is None or mail.push.mode == "off":

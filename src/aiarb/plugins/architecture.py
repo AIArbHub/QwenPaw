@@ -6,7 +6,13 @@ from enum import Enum
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Dict, List, Literal, Optional
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import (
+    AliasChoices,
+    BaseModel,
+    ConfigDict,
+    Field,
+    model_validator,
+)
 
 from .dependency_requirements import (
     resolve_optional_dependencies,
@@ -211,7 +217,10 @@ class PluginManifest(BaseModel):
     optional_dependencies: Dict[str, List[str]] = Field(default_factory=dict)
     min_version: str = "0.1.0"
     max_version: Optional[str] = None
-    AIARB_version: Optional[AIArbVersionConstraint] = None
+    AIARB_version: Optional[AIArbVersionConstraint] = Field(
+        default=None,
+        validation_alias=AliasChoices("AIARB_version", "qwenpaw_version"),
+    )
     sdk: Optional[Dict[str, Any]] = None
     meta: Dict[str, Any] = Field(default_factory=dict)
     plugin_type: PluginType = PluginType.GENERAL

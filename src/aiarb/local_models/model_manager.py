@@ -342,17 +342,8 @@ class ModelManager(ModelDownloads):
             "staging_dir": str(staging_dir),
         }
         spec = ProcessDownloadTaskSpec(
-<<<<<<<< HEAD:plugins/provider/local-llamacpp/model_manager.py
-            process_name=f"qwenpaw-model-download-{task_id}",
-            destination=final_dir,
-========
             process_name=f"aiarb-model-download-{task_id}",
-            command=[
-                "aiarb-model-download",
-                repo_id,
-                resolved_source.value,
-            ],
->>>>>>>> a6880d74e (更名aiarb变更总结（供新分支使用）):src/aiarb/local_models/model_manager.py
+            destination=final_dir,
             task=ProcessDownloadTask(
                 target=type(self)._download_worker,
                 payload=payload,

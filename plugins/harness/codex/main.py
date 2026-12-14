@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Optional Codex Harness: registration is pure; the backend opens lazily."""
 
-from qwenpaw.plugins.harnesses import (
+from aiarb.plugins.harnesses import (
     HarnessApprovalPreset,
     HarnessCapabilities,
     HarnessCommand,

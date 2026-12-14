@@ -205,7 +205,6 @@ class LlamaCppBackend:
         download_url = f"{base_url}/{tag}/{filename}"
         spec = ProcessDownloadTaskSpec(
             process_name=f"aiarb-llamacpp-download-{staging_dir.name}",
-            command=["aiarb-llamacpp-download", download_url],
             task=ProcessDownloadTask(
                 target=type(self)._download_worker,
                 payload={

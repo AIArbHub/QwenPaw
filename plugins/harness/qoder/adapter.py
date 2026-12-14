@@ -28,8 +28,8 @@ from qoder_agent_sdk import (
     get_session_messages,
     qodercli_auth,
 )
-from qwenpaw.plugins import SDKError
-from qwenpaw.plugins.harnesses import (
+from aiarb.plugins import SDKError
+from aiarb.plugins.harnesses import (
     HarnessApprovalSummary,
     HarnessAttachment,
     HarnessAttachmentKind,

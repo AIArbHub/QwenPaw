@@ -226,7 +226,7 @@ def sync_AIARBmail_driver_card(
     """
     del force_rewrite  # Compatibility with existing callers.
     driver_card = workspace_dir / "drivers" / "mcp" / "AIARBmail.yaml"
-    if backend.lower() != "aiarb" or mail is None:
+    if backend.lower() not in ("aiarb", "qwenpaw") or mail is None:
         driver_card.unlink(missing_ok=True)
         save_agent_mail_credentials(workspace_dir, None)
         return True

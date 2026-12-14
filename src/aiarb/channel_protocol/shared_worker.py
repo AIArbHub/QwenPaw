@@ -364,7 +364,7 @@ class ChannelRuntime:
             channel_key=identity.channel_key,
             instance_id=identity.instance_id,
             generation=identity.generation,
-            qwenpaw_version=packet["qwenpaw_version"],
+            aiarb_version=packet["AIARB_version"],
             requirements_path=None,
             requirements=requirements,
             capabilities=descriptor.capabilities,

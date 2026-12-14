@@ -6,8 +6,8 @@ from dataclasses import asdict
 from functools import wraps
 
 from pydantic import BaseModel, Field, ValidationError
-from qwenpaw.plugins import PluginBusyError, SDKError
-from qwenpaw.plugins.apps import HttpResponse, PawApp
+from aiarb.plugins import PluginBusyError, SDKError
+from aiarb.plugins.apps import HttpResponse, PawApp
 
 from .io_helpers import run_io
 from .model_types import DownloadSource

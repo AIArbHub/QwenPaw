@@ -9,8 +9,8 @@ from collections.abc import AsyncIterator
 from pathlib import Path
 from typing import Any
 
-from qwenpaw.plugins import SDKError
-from qwenpaw.plugins.harnesses import (
+from aiarb.plugins import SDKError
+from aiarb.plugins.harnesses import (
     HarnessApprovalSummary,
     HarnessAttachment,
     HarnessAttachmentKind,
@@ -32,7 +32,6 @@ from qwenpaw.plugins.harnesses import (
 from .io_helpers import finish, run_io, stop_process
 from .app_server import CodexAppServerClient, CodexAppServerError
 from .projection import project_runtime
-from .discovery import CODEX_RUNTIME_NOT_FOUND
 
 _TOOL_ITEM_TYPES = {
     "collabAgentToolCall",
@@ -51,14 +50,10 @@ _TOOL_PROGRESS_METHODS = {
     "item/mcpToolCall/progress": "message",
 }
 
-<<<<<<<< HEAD:plugins/harness/codex/adapter.py
-_CODEX_CLI_INSTALL_MESSAGE = CODEX_RUNTIME_NOT_FOUND
-========
 _CODEX_CLI_INSTALL_MESSAGE = (
     "Codex runtime not found. Install aiarb[codex] or provide a "
     "standalone Codex CLI."
 )
->>>>>>>> a6880d74e (更名aiarb变更总结（供新分支使用）):src/aiarb/harnesses/codex/adapter.py
 
 
 class CodexBackend:

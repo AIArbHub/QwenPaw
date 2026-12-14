@@ -5,14 +5,53 @@ import sys
 import time
 
 # ---- qwenpaw → aiarb compatibility shim ---------------------------------
-# Some modules and installed plugins may still use ``from aiarb.xxx
-# import ...``.  We alias ``qwenpaw`` to the current ``aiarb`` package
-# so those imports resolve here instead of an old site-packages install.
-# All canonical code under src/aiarb/ has been migrated to relative or
-# ``aiarb.``-prefixed imports; this alias is kept as a safety net.
-import pathlib as _pathlib  # noqa: F401
+# Some legacy code and installed plugins may still import ``qwenpaw.xxx``.
+# A bare ``sys.modules["qwenpaw"] = aiarb`` alias is NOT enough: importing
+# ``qwenpaw.providers.model_info`` would re-execute the file under a second
+# module name, producing a duplicate ``ModelInfo`` class that fails pydantic
+# identity checks.  Instead we install a meta-path finder that resolves every
+# ``qwenpaw.*`` request to the *same* module object as ``aiarb.*`` without
+# re-running any code.
+import importlib.abc
+import importlib.machinery
 
+
+class _QwenpawAliasLoader(importlib.abc.Loader):
+    """Loader that binds a ``qwenpaw.X`` spec to the real ``aiarb.X`` module."""
+
+    def __init__(self, alias_name: str, real_name: str) -> None:
+        self._alias_name = alias_name
+        self._real_name = real_name
+
+    def create_module(self, spec):  # noqa: D102 - default module creation
+        return None
+
+    def exec_module(self, module) -> None:  # noqa: D102
+        real = importlib.import_module(self._real_name)
+        # CPython rebinds sys.modules[spec.name] after exec_module; pointing
+        # it at the real module makes ``qwenpaw.X`` identical to ``aiarb.X``.
+        sys.modules[self._alias_name] = real
+
+
+class _QwenpawAliasFinder(importlib.abc.MetaPathFinder):
+    """Resolve ``qwenpaw[.x]`` imports to the real ``aiarb`` module objects."""
+
+    def find_spec(self, fullname, path=None, target=None):  # noqa: D102
+        if fullname != "qwenpaw" and not fullname.startswith("qwenpaw."):
+            return None
+        real_name = "aiarb" + fullname[len("qwenpaw"):]
+        try:
+            importlib.import_module(real_name)
+        except ImportError:
+            return None
+        loader = _QwenpawAliasLoader(fullname, real_name)
+        return importlib.machinery.ModuleSpec(fullname, loader)
+
+
+# Top-level alias for code doing ``import qwenpaw`` / ``from qwenpaw import x``.
 sys.modules.setdefault("qwenpaw", sys.modules[__name__])
+# Sub-module alias resolution without re-executing any module body.
+sys.meta_path.insert(0, _QwenpawAliasFinder())
 # ---- end compatibility shim --------------------------------------------
 
 # Acquire environment custody before compatibility shims or third-party imports.

@@ -200,7 +200,7 @@ class PluginTestHost:  # pylint: disable=too-many-public-methods
                     ChannelRuntimeSettings(
                         python_executable=sys.executable,
                         support_root=Path(__file__).resolve().parents[2],
-                        qwenpaw_version=__version__,
+                        AIARB_version=__version__,
                         selected_channels=frozenset(self._process_channels),
                         dependency_paths=(site,),
                         dependency_install_target=site,

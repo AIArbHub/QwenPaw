@@ -7,7 +7,7 @@ import shlex
 import click
 import httpx
 
-from qwenpaw.plugins import SDKError
+from aiarb.plugins import SDKError
 
 from .io_helpers import finish, run_io
 from .model_types import DownloadSource, PICCOLO_REPO_IDS

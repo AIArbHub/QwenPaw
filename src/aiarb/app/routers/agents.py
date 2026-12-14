@@ -28,10 +28,10 @@ from ...agents.memory.reme_tags import MAX_MEMORY_TAG_QUERY_LENGTH
 from ...agents.utils.file_handling import read_text_file_with_encoding_fallback
 from ..mail.driver_config import (
     ENTERPRISE_MAIL_PROVIDERS as _ENTERPRISE_MAIL_PROVIDERS,
-    build_qwenpawmail_env as _build_qwenpawmail_env,
-    generate_qwenpawmail_driver_card as _generate_qwenpawmail_driver_card,
-    resolve_qwenpawmail_command as _resolve_qwenpawmail_command,
-    sync_qwenpawmail_driver_card as _sync_qwenpawmail_driver_card,
+    build_AIARBmail_env as _build_AIARBmail_env,
+    generate_AIARBmail_driver_card as _generate_AIARBmail_driver_card,
+    resolve_AIARBmail_command as _resolve_AIARBmail_command,
+    sync_AIARBmail_driver_card as _sync_AIARBmail_driver_card,
 )
 from ..utils import safe_join, schedule_agent_reload
 from .model_validation import validate_model_slot
@@ -858,7 +858,7 @@ def _generate_unique_id(existing_ids: set[str]) -> str:
     )
 
 
-async def _require_qwenpawmail_driver_card(
+async def _require_AIARBmail_driver_card(
     workspace_dir: Path,
     mail: AgentMailConfig,
     operation: str,
@@ -866,7 +866,7 @@ async def _require_qwenpawmail_driver_card(
     """Generate a usable card before an agent create/copy is committed."""
     try:
         synced = await run_sync_io(
-            _sync_qwenpawmail_driver_card,
+            _sync_AIARBmail_driver_card,
             workspace_dir,
             mail,
             "qwenpaw",
@@ -874,7 +874,7 @@ async def _require_qwenpawmail_driver_card(
         )
     except Exception as exc:  # pylint: disable=broad-except
         logger.warning(
-            "Failed to prepare qwenpawmail driver during agent %s: %s",
+            "Failed to prepare AIARBmail driver during agent %s: %s",
             sanitize_log_value(operation),
             sanitize_log_value(exc),
         )
@@ -884,13 +884,13 @@ async def _require_qwenpawmail_driver_card(
             status_code=500,
             detail=(
                 f"Agent {operation} was not committed because the "
-                "qwenpawmail driver card could not be generated. Check "
+                "AIARBmail driver card could not be generated. Check "
                 "workspace permissions and retry."
             ),
         )
 
 
-async def _rollback_qwenpawmail_update(
+async def _rollback_AIARBmail_update(
     agent_id: str,
     previous_config: AgentProfileConfig,
     workspace_dir: Path,
@@ -911,7 +911,7 @@ async def _rollback_qwenpawmail_update(
     if config_restored:
         try:
             driver_restored = await run_sync_io(
-                _sync_qwenpawmail_driver_card,
+                _sync_AIARBmail_driver_card,
                 workspace_dir,
                 previous_config.mail,
                 previous_config.backend or "qwenpaw",
@@ -920,7 +920,7 @@ async def _rollback_qwenpawmail_update(
         except Exception:  # pylint: disable=broad-except
             driver_restored = False
             logger.exception(
-                "Failed to restore qwenpawmail driver for agent %s",
+                "Failed to restore AIARBmail driver for agent %s",
                 sanitize_log_value(agent_id),
             )
     return config_restored, driver_restored
@@ -1060,7 +1060,7 @@ async def create_agent(
                 )
 
     if request.mail is not None:
-        await _require_qwenpawmail_driver_card(
+        await _require_AIARBmail_driver_card(
             workspace_dir,
             request.mail,
             "creation",
@@ -1114,7 +1114,7 @@ def _build_copied_agent_config(
     agent_config.channels = ChannelConfig()
     # Mail is only supported for the qwenpaw backend; silently drop it so
     # copies of legacy "third-party backend + mail" profiles stay valid
-    # and no qwenpawmail driver card is generated for the new agent.
+    # and no AIARBmail driver card is generated for the new agent.
     if agent_config.backend != "qwenpaw":
         agent_config.mail = None
     return agent_config
@@ -1269,7 +1269,7 @@ async def copy_agent(
     )
 
     if agent_config.mail is not None:
-        await _require_qwenpawmail_driver_card(
+        await _require_AIARBmail_driver_card(
             workspace_dir,
             agent_config.mail,
             "copy",
@@ -1470,7 +1470,7 @@ async def update_agent(  # pylint: disable=too-many-statements
     # or a backend switch must revoke the old MCP capability before reload.
     try:
         driver_card_synced = await run_sync_io(
-            _sync_qwenpawmail_driver_card,
+            _sync_AIARBmail_driver_card,
             workspace_dir,
             updated_config.mail,
             updated_config.backend,
@@ -1478,7 +1478,7 @@ async def update_agent(  # pylint: disable=too-many-statements
         )
     except Exception:  # pylint: disable=broad-except
         logger.warning(
-            "Failed to synchronize qwenpawmail driver for agent %s",
+            "Failed to synchronize AIARBmail driver for agent %s",
             sanitize_log_value(agentId),
             exc_info=True,
         )
@@ -1492,7 +1492,7 @@ async def update_agent(  # pylint: disable=too-many-statements
         (
             rollback_configured,
             rollback_driver,
-        ) = await _rollback_qwenpawmail_update(
+        ) = await _rollback_AIARBmail_update(
             agentId,
             previous_config,
             workspace_dir,
@@ -1506,7 +1506,7 @@ async def update_agent(  # pylint: disable=too-many-statements
         raise HTTPException(
             status_code=500,
             detail=(
-                "The qwenpawmail driver card could not be synchronized. "
+                "The AIARBmail driver card could not be synchronized. "
                 f"{rollback_detail} Check workspace permissions and retry."
             ),
         )

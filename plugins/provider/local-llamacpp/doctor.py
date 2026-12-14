@@ -3,8 +3,8 @@
 
 import os
 
-from qwenpaw.plugins import SDKError
-from qwenpaw.plugins.doctor import DoctorResult
+from aiarb.plugins import SDKError
+from aiarb.plugins.doctor import DoctorResult
 
 from .io_helpers import run_io
 from .runtime_release import server_executable

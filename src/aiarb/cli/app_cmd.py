@@ -202,7 +202,7 @@ def app_cmd(
         )
 
     uvicorn.run(
-        "qwenpaw.app._app:app",
+        "aiarb.app._app:app",
         host=host,
         port=port,
         reload=reload,

@@ -5,8 +5,8 @@ import asyncio
 from contextlib import asynccontextmanager
 from pathlib import Path
 
-from qwenpaw.plugins import PluginBusyError, SDKError
-from qwenpaw.plugins.providers import ModelInfo
+from aiarb.plugins import PluginBusyError, SDKError
+from aiarb.plugins.providers import ModelInfo
 from .io_helpers import PROVIDER_CLOSE_SECONDS, finish, run_io
 
 

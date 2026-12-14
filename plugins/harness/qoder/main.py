@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Optional Qoder registration; clients and state open only on real calls."""
 
-from qwenpaw.plugins.harnesses import (
+from aiarb.plugins.harnesses import (
     HarnessApprovalPreset,
     HarnessCapabilities,
     HarnessCommand,

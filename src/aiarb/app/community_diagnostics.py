@@ -127,7 +127,7 @@ def environment_evidence(resources: list[dict]) -> str:
     return redact_report_text(
         json.dumps(
             {
-                "qwenpaw_version": __version__,
+                "AIARB_version": __version__,
                 "system": platform.system(),
                 "system_release": platform.release(),
                 "architecture": platform.machine(),

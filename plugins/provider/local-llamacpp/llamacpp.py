@@ -15,7 +15,6 @@ from typing import Any, Callable, Iterator, Optional
 
 import httpx
 
-<<<<<<<< HEAD:plugins/provider/local-llamacpp/llamacpp.py
 from .io_helpers import (
     SERVER_GRACE_SECONDS,
     create_server_job,
@@ -24,10 +23,6 @@ from .io_helpers import (
     stop_server,
     process_options,
 )
-========
-from aiarb.constant import DEFAULT_LOCAL_PROVIDER_DIR
-from aiarb.providers.provider import ModelInfo
->>>>>>>> a6880d74e (更名aiarb变更总结（供新分支使用）):src/aiarb/local_models/llamacpp.py
 
 from . import hardware as system_info
 
@@ -204,12 +199,7 @@ class LlamaCppBackend(BinaryDownloads):
         filename = self._build_filename(tag)
         download_url = f"{base_url}/{tag}/{filename}"
         spec = ProcessDownloadTaskSpec(
-<<<<<<<< HEAD:plugins/provider/local-llamacpp/llamacpp.py
-            process_name=f"qwenpaw-llamacpp-download-{staging_dir.name}",
-========
             process_name=f"aiarb-llamacpp-download-{staging_dir.name}",
-            command=["aiarb-llamacpp-download", download_url],
->>>>>>>> a6880d74e (更名aiarb变更总结（供新分支使用）):src/aiarb/local_models/llamacpp.py
             task=ProcessDownloadTask(
                 target=type(self)._download_worker,
                 payload={

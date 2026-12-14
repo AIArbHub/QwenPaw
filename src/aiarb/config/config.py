@@ -2496,7 +2496,7 @@ class AgentProfileConfig(BaseModel):
     def uses_scroll_history(self) -> bool:
         """Whether this runtime writes through to durable Scroll history."""
         return (
-            self.backend == "qwenpaw"
+            self.backend.lower() in ("aiarb", "qwenpaw")
             and self.running.light_context_config.strategy == "scroll"
         )
 
@@ -2527,7 +2527,7 @@ class AgentProfileConfig(BaseModel):
         description="Ordered default project directories, primary first.",
     )
     backend: str = Field(
-        default="qwenpaw",
+        default="aiarb",
         description="Runtime backend used for every agent request",
     )
     backend_settings: dict[str, Any] = Field(

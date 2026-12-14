@@ -790,7 +790,7 @@ class PluginLoader:  # pylint: disable=too-many-public-methods
         """Check plugin compatibility with current QwenPaw version.
 
         Uses left-closed, right-open semantics: ``>=min, <max``.
-        When ``qwenpaw_version`` is absent, falls back to legacy
+        When ``AIARB_version`` is absent, falls back to legacy
         ``min_version`` / ``max_version`` top-level fields.
 
         Returns:
@@ -6287,8 +6287,8 @@ async def _recheck_created_locations(
 def _manifest_as_dict(manifest: PluginManifest) -> Dict[str, Any]:
     """Project a manifest into the dict ``register()`` historically
     received."""
-    if manifest.qwenpaw_version is not None:
-        qv_dict = manifest.qwenpaw_version.model_dump()
+    if manifest.AIARB_version is not None:
+        qv_dict = manifest.AIARB_version.model_dump()
     else:
         qv_dict = {
             "min": manifest.min_version,
@@ -6303,7 +6303,7 @@ def _manifest_as_dict(manifest: PluginManifest) -> Dict[str, Any]:
         "author": manifest.author,
         "dependencies": manifest.dependencies,
         "optional_dependencies": manifest.optional_dependencies,
-        "qwenpaw_version": qv_dict,
+        "AIARB_version": qv_dict,
         "meta": manifest.meta,
         "sdk": manifest.sdk,
     }
