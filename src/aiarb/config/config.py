@@ -3019,7 +3019,7 @@ def _default_builtin_tools() -> Dict[str, BuiltinToolConfig]:
                 # Side-effect import via importlib (not `from ..agents import
                 # tools`) so mypy --follow-imports=skip does not form a static
                 # cycle with agents.tools → delegate_external_agent → config.
-                importlib.import_module("qwenpaw.agents.tools")
+                importlib.import_module("aiarb.agents.tools")
                 from ..runtime.tool_registry import get_builtin_tool_funcs
 
                 for fn in get_builtin_tool_funcs():

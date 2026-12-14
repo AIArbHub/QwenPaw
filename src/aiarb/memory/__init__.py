@@ -40,7 +40,7 @@ def __getattr__(name):
     if name not in __all__:
         raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
     value = getattr(
-        import_module("qwenpaw.agents.memory.base_memory_manager"),
+        import_module("aiarb.agents.memory.base_memory_manager"),
         name,
     )
     globals()[name] = value
