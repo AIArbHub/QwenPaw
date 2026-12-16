@@ -1,0 +1,17 @@
+diff --git a/lib/components/commonComponents/Anchor/index.js b/lib/components/commonComponents/Anchor/index.js
+index 4fa72d20ea336a92ecd61a94c51827b7baf062ef..dbb8be7b837f8fb2bce274b94c15f8fc1e7caea4 100644
+--- a/lib/components/commonComponents/Anchor/index.js	
++++ b/lib/components/commonComponents/Anchor/index.js
+@@ -10,10 +10,10 @@ import { useStyle } from "./index.style";
+ import { jsx as _jsx } from "react/jsx-runtime";
+ import { Fragment as _Fragment } from "react/jsx-runtime";
+ import { jsxs as _jsxs } from "react/jsx-runtime";
+-var SparkAnchor = /*#__PURE__*/forwardRef(function (props) {
++var SparkAnchor = /*#__PURE__*/forwardRef(function (props, ref) {
+   var Style = useStyle();
+   return /*#__PURE__*/_jsxs(_Fragment, {
+-    children: [/*#__PURE__*/_jsx(Style, {}), /*#__PURE__*/_jsx(Anchor, _objectSpread({}, props))]
++    children: [/*#__PURE__*/_jsx(Style, {}), /*#__PURE__*/_jsx(Anchor, _objectSpread({ ref: ref }, props))]
+   });
+ });
+ export default SparkAnchor;

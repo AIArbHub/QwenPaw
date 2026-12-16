@@ -1,2 +1,4 @@
 allowBuilds:
   esbuild: true
+patchedDependencies:
+  '@agentscope-ai/design@1.0.29': patches/@agentscope-ai__design@1.0.29.patch
