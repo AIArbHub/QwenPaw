@@ -107,11 +107,11 @@ class HubPlatformConnections:
         token = self.credentials.get_runtime_secret(
             tenant_id=record.tenant_id,
             runtime_id=record.runtime_id,
-            name="QWENPAW_RUNTIME_INTERNAL_TOKEN",
+            name="AIARB_RUNTIME_INTERNAL_TOKEN",
         )
         if not token:
             raise ValueError("Runtime credential is unavailable")
-        return base_url, {"X-QwenPaw-Runtime-Token": token}
+        return base_url, {"X-AIARB-Runtime-Token": token}
 
     async def prepare(self, user: HubUser, ensure_runtime) -> None:
         """Fix the binding to this user's personal Runtime before OAuth."""

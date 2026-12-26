@@ -180,8 +180,7 @@ it("keeps attachment drafts and cannot clear a new chat after a late acknowledgm
     content,
   );
   expect(
-    JSON.parse(sessionStorage.getItem("AIArb-steer:agent:A")!).receipt
-      .content,
+    JSON.parse(sessionStorage.getItem("AIArb-steer:agent:A")!).receipt.content,
   ).toEqual(content);
   hook.rerender({ chat: "B" });
   await act(async () => {

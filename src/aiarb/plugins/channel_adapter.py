@@ -680,7 +680,11 @@ class ChannelBackend:
             payload,
             code_root_digest(
                 source_path,
-                ignored_paths=(".AIARB-pawport.json",),
+                ignored_paths=(
+                    ".aiarb-pawport.json",
+                    ".AIARB-pawport.json",
+                    ".qwenpaw-pawport.json",
+                ),
             ),
             requirements=payload.requirements,
         )

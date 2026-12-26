@@ -78,7 +78,7 @@ include-package-data = true
 
 [tool.setuptools.package-dir]
 "aiarb" = "src/aiarb"
-"qwenpawmail_mcp" = "packages/qwenpawmail-mcp/src/qwenpawmail_mcp"
+"aiarbmail_mcp" = "packages/aiarbmail-mcp/src/aiarbmail_mcp"
 "aiarb.plugins.bundled.hub" = "plugins/hub"
 "aiarb.plugins.bundled.optional.mcp" = "plugins/protocol/mcp"
 "aiarb.plugins.bundled.provider" = "plugins/provider"
@@ -122,7 +122,7 @@ build-backend = "setuptools.build_meta"
 [project.scripts]
 aiarb = "aiarb.cli.main:cli"
 copaw = "aiarb.cli.main:cli"
-qwenpawmail-mcp = "qwenpawmail_mcp.__main__:main"
+aiarbmail-mcp = "aiarbmail_mcp.__main__:main"
 
 # Optional doctor plugins: callable (DoctorRunContext) -> list[str]
 # [project.entry-points."aiarb.doctor"]

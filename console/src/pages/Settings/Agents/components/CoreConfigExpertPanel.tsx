@@ -49,8 +49,14 @@ const SortableFileRow: React.FC<{
   onClick: () => void;
   onToggle: () => void;
 }> = ({ file, enabled, selected, onClick, onToggle }) => {
-  const { attributes, listeners, setNodeRef, transform, transition, isDragging } =
-    useSortable({ id: file.filename });
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({ id: file.filename });
 
   const style: React.CSSProperties = {
     transform: CSS.Transform.toString(transform),

@@ -44,8 +44,8 @@ node_modules
 **/dist
 !plugins/protocol/mcp/frontend/dist/
 !plugins/protocol/mcp/frontend/dist/**
-!src/qwenpaw/console/dist
-!src/qwenpaw/console/dist/**
+!src/aiarb/console/dist
+!src/aiarb/console/dist/**
 **/.vite
 
 # Example and local config (mount at runtime instead)

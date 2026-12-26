@@ -1429,18 +1429,18 @@ class DependencyUpgradeManager:
         resolver = directory / "requirements.txt"
         # Resolve host dependencies without acquiring a new AIARB wheel.
         resolver.write_text(
-            "".join(str(value) + "\n" for value in requirements)
-            + "".join(
-                value + "\n"
-                for consumer in consumers
-                for value in (
-                    consumer["environment"]["distributions"]["AIARB"][
-                        "requires_dist"
-                    ]
-                    if consumer["origin"] == "host"
-                    and consumer["plugin_id"] == "AIARB"
-                    else consumer["requirements"]
-                )
+            "".join(str(value) + "\n" for value in requirements),
+            encoding="utf-8",
+        )
+        constraints = directory / "constraints.txt"
+        constraints.write_text(
+            resolution_constraints(
+                snapshot,
+                requirements,
+                immutable=immutable,
+                protected=protected,
+                soft_preferences=soft_preferences,
+                prefer_installed=prefer_installed,
             ),
             encoding="utf-8",
         )

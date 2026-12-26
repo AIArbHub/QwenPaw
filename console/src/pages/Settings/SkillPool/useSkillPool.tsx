@@ -274,9 +274,7 @@ export function useSkillPool() {
     if (activeCategory === "__uncategorized__") {
       return sortedSkills.filter((s) => !s.tags?.length);
     }
-    return sortedSkills.filter(
-      (s) => (s.tags?.[0] || "") === activeCategory,
-    );
+    return sortedSkills.filter((s) => (s.tags?.[0] || "") === activeCategory);
   }, [sortedSkills, activeCategory]);
 
   const togglePin = useCallback((skillName: string) => {

@@ -19,7 +19,12 @@ from .sdk_version import validate_sdk
 from .settings import read_plugin_intent
 
 logger = logging.getLogger(__name__)
-PAWPORT_MARKER = ".qwenpaw-pawport.json"
+PAWPORT_MARKER = ".aiarb-pawport.json"
+PAWPORT_MARKERS = (
+    PAWPORT_MARKER,
+    ".AIARB-pawport.json",
+    ".qwenpaw-pawport.json",
+)
 
 
 @dataclass(frozen=True)
@@ -42,11 +47,13 @@ def is_disabled_plugin_dir(path: Path) -> bool:
     """Exclude hidden, renamed-disabled and uncommitted PawPort sources."""
     if path.name.startswith(".") or path.name.endswith(".disabled"):
         return True
-    try:
-        marker = json.loads((path / PAWPORT_MARKER).read_text())
-    except (OSError, ValueError, TypeError):
-        return False
-    return isinstance(marker, dict) and marker.get("state") == "prepared"
+    for name in PAWPORT_MARKERS:
+        try:
+            marker = json.loads((path / name).read_text())
+        except (OSError, ValueError, TypeError):
+            continue
+        return isinstance(marker, dict) and marker.get("state") == "prepared"
+    return False
 
 
 def read_manifest(manifest_path: Path) -> PluginManifest:

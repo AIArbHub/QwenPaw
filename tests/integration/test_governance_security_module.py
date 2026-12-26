@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Integration tests for Governance & Security module internals.
 
-Covers src/qwenpaw/governance/* and src/qwenpaw/security/* (module
+Covers src/aiarb/governance/* and src/aiarb/security/* (module
 level, 2,815 uncovered lines): detectors, audit log, policy engine,
 tool adapter, secret store, rule guardian.
 """

@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
-"""`qwenpaw doctor` — read-only checks.
+"""`aiarb doctor` — read-only checks.
 
-`qwenpaw doctor fix` — conservative repairs with backup.
+`aiarb doctor fix` — conservative repairs with backup.
 """
 
 from __future__ import annotations
@@ -106,7 +106,7 @@ def _check_api_health(
             err=True,
         )
         click.echo(
-            f"Hint: start the server with `qwenpaw app` (default {base}).",
+            f"Hint: start the server with `aiarb app` (default {base}).",
             err=True,
         )
         return False, None
@@ -135,7 +135,7 @@ def _check_api_health(
         )
         click.echo(
             "Hint: wait for background startup to complete, then rerun "
-            "`qwenpaw doctor`.",
+            "`aiarb doctor`.",
             err=True,
         )
         return False, response
@@ -218,8 +218,8 @@ def _doctor_server_python_mismatch_note(
     if server_exe and doctor_exe:
         if not _same_python_executable(doctor_exe, server_exe):
             return (
-                "This `qwenpaw doctor` is not using the same Python "
-                "executable as the running `qwenpaw app` — diagnostics and "
+                "This `aiarb doctor` is not using the same Python "
+                "executable as the running `aiarb app` — diagnostics and "
                 "package versions may not match the server. doctor: "
                 f"{doctor_exe!r}; server: {server_exe!r}"
             )
@@ -227,7 +227,7 @@ def _doctor_server_python_mismatch_note(
     if doctor_env.strip() != server_env.strip():
         return (
             "Doctor Python environment label differs from the running "
-            f"`qwenpaw app` (doctor: {doctor_env!r}; server: "
+            f"`aiarb app` (doctor: {doctor_env!r}; server: "
             f"{server_env!r}). "
             "Use the same venv when debugging if possible."
         )
@@ -274,7 +274,7 @@ def _check_web_auth(base: str) -> tuple[bool, str]:
         return (
             False,
             "enabled but no account registered yet.\n"
-            f"        1) Start `qwenpaw app`, open {base}/ in a browser.\n"
+            f"        1) Start `aiarb app`, open {base}/ in a browser.\n"
             "        2) Complete registration (single user) on the login "
             "page.\n"
             "        For automation, set QWENPAW_AUTH_USERNAME and "
@@ -309,7 +309,7 @@ def _classify_console_root_response(resp: httpx.Response) -> tuple[bool, str]:
                     "server is running but the console bundle is not "
                     "installed — build `console/` or set "
                     f"{CONSOLE_STATIC_ENV}, then restart "
-                    "`qwenpaw app`.",
+                    "`aiarb app`.",
                 )
         return False, "HTTP GET / returned JSON instead of the console page"
     return (
@@ -442,7 +442,7 @@ def run_doctor_checks(
     llm_timeout: float,
     deep: bool,
 ) -> None:
-    """Run read-only ``qwenpaw doctor`` checks (no disk mutations)."""
+    """Run read-only ``aiarb doctor`` checks (no disk mutations)."""
     session = session_for(ctx, include_channel_descriptors=deep)
     base = resolve_base_url(ctx, None).rstrip("/")
     failed = False
@@ -480,7 +480,7 @@ def run_doctor_checks(
         _doctor_fix_hint(
             "fix the root `config.json` fields shown above. "
             "For workspace repairs after it validates, see "
-            "`qwenpaw doctor fix --dry-run --help` and `--only`.",
+            "`aiarb doctor fix --dry-run --help` and `--only`.",
         )
 
     raw_cfg = load_raw_config_dict()
@@ -498,7 +498,7 @@ def run_doctor_checks(
                 click.echo(f"  - {item}")
             _doctor_fix_hint(
                 "Fix: edit `config.json` manually to remove obsolete keys "
-                "(`qwenpaw doctor` and `doctor fix` do not strip unknown keys "
+                "(`aiarb doctor` and `doctor fix` do not strip unknown keys "
                 "yet).",
             )
 
@@ -521,7 +521,7 @@ def run_doctor_checks(
                 err=True,
             )
             _doctor_fix_hint(
-                "Preview the plan (no writes): `qwenpaw doctor fix --dry-run "
+                "Preview the plan (no writes): `aiarb doctor fix --dry-run "
                 "--only ensure-working-dir,ensure-workspace-dirs`. Apply: run "
                 "the plan without `--dry-run` (add `-y` to skip the "
                 "confirmation prompt).",
@@ -538,7 +538,7 @@ def run_doctor_checks(
                 err=True,
             )
             _doctor_fix_hint(
-                "Preview the plan (no writes): `qwenpaw doctor fix --dry-run "
+                "Preview the plan (no writes): `aiarb doctor fix --dry-run "
                 "--only seed-missing-agent-json,reset-invalid-agent-json`. "
                 "Apply: run the plan without `--dry-run` (risky writes need "
                 "adding `-y` to skip the confirmation prompt).",
@@ -555,7 +555,7 @@ def run_doctor_checks(
                 err=True,
             )
             _doctor_fix_hint(
-                "Preview the plan (no writes): `qwenpaw doctor fix --dry-run "
+                "Preview the plan (no writes): `aiarb doctor fix --dry-run "
                 "--only seed-missing-agent-json,reset-invalid-agent-json`. "
                 "Apply: run the plan without `--dry-run` (risky writes need "
                 "adding `-y` to skip the confirmation prompt).",
@@ -695,7 +695,7 @@ def run_doctor_checks(
                 err=True,
             )
             _doctor_fix_hint(
-                "Preview the plan (no writes): `qwenpaw doctor fix --dry-run "
+                "Preview the plan (no writes): `aiarb doctor fix --dry-run "
                 "--only validate-all-jobs-json` (read-only), or the same "
                 "command with `write-empty-jobs-json,normalize-jobs-cron` in "
                 "`--only`. "
@@ -724,7 +724,7 @@ def run_doctor_checks(
             click.style("SKIP", fg="yellow")
             + " — not run because root `config.json` failed validation above: "
             + _skipped_when_cfg_invalid
-            + ". Fix the config file, then re-run `qwenpaw doctor`.",
+            + ". Fix the config file, then re-run `aiarb doctor`.",
         )
     click.echo("\n=== Working directory ===")
     wd_ok, detail = _check_working_dir()
@@ -734,8 +734,8 @@ def run_doctor_checks(
         failed = True
         click.echo(click.style("FAIL", fg="red") + f" — {detail}", err=True)
         _doctor_fix_hint(
-            "Fix: set `QWENPAW_WORKING_DIR` or run `qwenpaw init`. "
-            "Preview the plan (no writes): `qwenpaw doctor fix --dry-run "
+            "Fix: set `AIARB_WORKING_DIR` or run `aiarb init`. "
+            "Preview the plan (no writes): `aiarb doctor fix --dry-run "
             "--only ensure-working-dir` if the parent path exists and is "
             "writable. Apply: run the plan `without --dry-run` (add `-y` to "
             "skip the confirmation prompt).",
@@ -761,7 +761,7 @@ def run_doctor_checks(
             )
             _doctor_fix_hint(
                 "Fix: ensure the data directory is writable. "
-                "Preview the plan (no writes): `qwenpaw doctor fix --dry-run "
+                "Preview the plan (no writes): `aiarb doctor fix --dry-run "
                 "--only ensure-working-dir` if the directory is missing and "
                 "the parent allows creating it. Apply: run the plan `without "
                 "--dry-run` (add `-y` to skip the confirmation prompt).",
@@ -814,7 +814,7 @@ def run_doctor_checks(
         _doctor_fix_hint(
             f"Fix: build `console/` or set {CONSOLE_STATIC_ENV}. From a git "
             "checkout — "
-            "Preview the plan (no writes): `qwenpaw doctor fix --dry-run "
+            "Preview the plan (no writes): `aiarb doctor fix --dry-run "
             "--only rebuild-console-npm`. "
             "Apply: run `without --dry-run` and include `-y` (runs npm; "
             "copies dist → bundled console).",

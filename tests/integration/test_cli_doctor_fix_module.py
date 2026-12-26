@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Integration tests for CLI doctor-fix internals.
 
-Covers src/qwenpaw/cli/doctor_fix_runner.py (430 uncovered lines):
+Covers src/aiarb/cli/doctor_fix_runner.py (430 uncovered lines):
 fix-id parsing, path allowlists, jobs.json cron normalization,
 agent.json validity, atomic writes, backup markers.
 """

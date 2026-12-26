@@ -1,6 +1,22 @@
-import { Suspense, useEffect, useMemo, useState, useRef, useCallback } from "react";
+import {
+  Suspense,
+  useEffect,
+  useMemo,
+  useState,
+  useRef,
+  useCallback,
+} from "react";
 import type { ReactNode } from "react";
-import { Layout, Tooltip, Badge, Avatar, Spin, Divider, Popover, Input } from "antd";
+import {
+  Layout,
+  Tooltip,
+  Badge,
+  Avatar,
+  Spin,
+  Divider,
+  Popover,
+  Input,
+} from "antd";
 import {
   Routes,
   Route,
@@ -50,9 +66,7 @@ import {
   resolveLabel,
 } from "../registry/adapter";
 import { filterMenuForAgentCapabilities } from "../registry/capabilities";
-import {
-  filterSidebarMenuItems,
-} from "../registry/sidebarEntries";
+import { filterSidebarMenuItems } from "../registry/sidebarEntries";
 import { useSidebarStore } from "../../stores/sidebarStore";
 import { isFixedSidebarItemId } from "../../constants/sidebarItems";
 import type { MenuItem } from "../../plugins/registry/types";
@@ -176,9 +190,7 @@ function GroupTag({
   };
 
   const label = (group || "").trim();
-  const existingOptions = options.filter(
-    (opt) => opt && opt !== label,
-  );
+  const existingOptions = options.filter((opt) => opt && opt !== label);
 
   return (
     <Popover
@@ -226,7 +238,9 @@ function GroupTag({
       }
     >
       <span
-        className={`${styles.groupTag}${label ? "" : ` ${styles.groupTagEmpty}`}`}
+        className={`${styles.groupTag}${
+          label ? "" : ` ${styles.groupTagEmpty}`
+        }`}
         onClick={(e) => e.stopPropagation()}
         title={label ? `${label}（点击修改分组）` : "设置分组"}
       >
@@ -268,7 +282,9 @@ export default function DesignLayout({
   );
   const [createAgentOpen, setCreateAgentOpen] = useState(false);
   const [listTab, setListTab] = useState<"agents" | "groups">("agents");
-  const [detailTab, setDetailTab] = useState<"sessions" | "features">("sessions");
+  const [detailTab, setDetailTab] = useState<"sessions" | "features">(
+    "sessions",
+  );
   const [drawerAgent, setDrawerAgent] = useState<AgentSummary | null>(null);
   const [drawerTab, setDrawerTab] = useState("basic");
   const [searchQuery, setSearchQuery] = useState("");
@@ -309,8 +325,7 @@ export default function DesignLayout({
 
   const currentPath = location.pathname;
   const isChatActive =
-    currentPath.startsWith("/chat") ||
-    currentPath.startsWith("/groups/");
+    currentPath.startsWith("/chat") || currentPath.startsWith("/groups/");
   // 多实例聊天工作台：激活时，中间面板的新建聊天 / 打开会话
   // 操作会在工作台 store 中打开标签页，而不是路由到遗留的
   // 单聊天 `/chat/*` 页面。
@@ -318,12 +333,16 @@ export default function DesignLayout({
   const isWorkspaceActive = false;
   const agentsManagePath = routeIdToPath("core.agents", routes) ?? "/agents";
 
-// 多实例宿主标签页治理。
-// 已隐藏：useChatWorkspaceStore 导入已注释（A1 架构已采纳）。
-// const openWorkspaceTab = useChatWorkspaceStore((s) => s.openTab);
-// Noop 占位符，使 `if (isWorkspaceActive)` 分支能通过类型检查
-// （它们是死代码 — isWorkspaceActive 始终为 false）。
-const openWorkspaceTab = () => {};
+  // 多实例宿主标签页治理。
+  // 已隐藏：useChatWorkspaceStore 导入已注释（A1 架构已采纳）。
+  // const openWorkspaceTab = useChatWorkspaceStore((s) => s.openTab);
+  // Noop 占位符，使 `if (isWorkspaceActive)` 分支能通过类型检查
+  // （它们是死代码 — isWorkspaceActive 始终为 false）。
+  const openWorkspaceTab = (
+    _agentId: string,
+    _chatId?: string,
+    _title?: string,
+  ) => {};
 
   // ── Auto-collapse middle panel when content is unrelated to agents ────────
   // If the user hasn't manually toggled, auto-collapse when navigating away
@@ -489,7 +508,14 @@ const openWorkspaceTab = () => {};
     }
 
     return items;
-  }, [filteredAgentMenu, filteredSettingsMenu, routes, t, focusItemIdSet, hiddenPluginItemIdSet]);
+  }, [
+    filteredAgentMenu,
+    filteredSettingsMenu,
+    routes,
+    t,
+    focusItemIdSet,
+    hiddenPluginItemIdSet,
+  ]);
 
   // ── Derived: feature groups for the "功能" tab ─────────────────────────────
   const featureGroups = useMemo(() => {
@@ -501,7 +527,8 @@ const openWorkspaceTab = () => {};
       (i) => i.id === "core.control-group",
     ) as TreeMenuItem | undefined;
     for (const child of controlGroup?.__children ?? []) {
-      if (child.id === "core.inbox" || child.id === "core.marketplace") continue;
+      if (child.id === "core.inbox" || child.id === "core.marketplace")
+        continue;
       if (child.visible?.() === false) continue;
       control.push({
         key: child.id,
@@ -518,13 +545,13 @@ const openWorkspaceTab = () => {};
     const workspaceGroup = agentMenu.find(
       (i) => i.id === "core.workspace-group",
     ) as TreeMenuItem | undefined;
-    const HIDDEN_WORKSPACE_IDS = new Set([
-      "core.case-framework",
-    ]);
+    const HIDDEN_WORKSPACE_IDS = new Set(["core.case-framework"]);
     for (const child of workspaceGroup?.__children ?? []) {
-      if (child.id === "core.inbox" || child.id === "core.marketplace") continue;
+      if (child.id === "core.inbox" || child.id === "core.marketplace")
+        continue;
       if (HIDDEN_WORKSPACE_IDS.has(child.id)) continue;
-      if (child.id === "core.memory" || child.id === "core.knowledge-base") continue;
+      if (child.id === "core.memory" || child.id === "core.knowledge-base")
+        continue;
       if (child.visible?.() === false) continue;
       workspace.push({
         key: child.id,
@@ -540,7 +567,8 @@ const openWorkspaceTab = () => {};
     for (const item of agentMenu) {
       if (item.isGroup) continue;
       if (item.id === "core.inbox" || item.id === "core.marketplace") continue;
-      if (item.id === "core.memory" || item.id === "core.knowledge-base") continue;
+      if (item.id === "core.memory" || item.id === "core.knowledge-base")
+        continue;
       if (HIDDEN_WORKSPACE_IDS.has(item.id)) continue;
       const treeItem = item as TreeMenuItem;
       if (treeItem.__children && treeItem.__children.length > 0) continue;
@@ -557,8 +585,16 @@ const openWorkspaceTab = () => {};
     // diary/specific-kb/skills route into the right content panel).
     // Note: workspace-files moved to 工作区 group to avoid duplication.
     const profile: FeatureCardData[] = [
-      { key: "basic", icon: <Info size={FEATURE_ICON_SIZE} />, label: t("agent.basicInfo", "基本信息") },
-      { key: "persona", icon: <Sparkles size={FEATURE_ICON_SIZE} />, label: t("nav.agentFilesPersona", "灵魂人设") },
+      {
+        key: "basic",
+        icon: <Info size={FEATURE_ICON_SIZE} />,
+        label: t("agent.basicInfo", "基本信息"),
+      },
+      {
+        key: "persona",
+        icon: <Sparkles size={FEATURE_ICON_SIZE} />,
+        label: t("nav.agentFilesPersona", "灵魂人设"),
+      },
       {
         key: "diary",
         icon: <NotebookPen size={FEATURE_ICON_SIZE} />,
@@ -800,7 +836,9 @@ const openWorkspaceTab = () => {};
       message.success(t("agent.groupUpdated", "分组已更新"));
     } catch (err: unknown) {
       message.error(
-        err instanceof Error ? err.message : t("agent.groupUpdateFailed", "分组更新失败"),
+        err instanceof Error
+          ? err.message
+          : t("agent.groupUpdateFailed", "分组更新失败"),
       );
     }
   };
@@ -864,7 +902,9 @@ const openWorkspaceTab = () => {};
       message.success(t("agent.deleteSuccess", "删除成功"));
     } catch (err: unknown) {
       message.error(
-        err instanceof Error ? err.message : t("agent.deleteFailed", "删除失败"),
+        err instanceof Error
+          ? err.message
+          : t("agent.deleteFailed", "删除失败"),
       );
     }
   };
@@ -1001,21 +1041,41 @@ const openWorkspaceTab = () => {};
     >
       {agent.id !== "default" && (
         <>
-          <Tooltip title={agent.enabled ? t("agent.disable", "停用") : t("agent.enable", "启用")}>
+          <Tooltip
+            title={
+              agent.enabled
+                ? t("agent.disable", "停用")
+                : t("agent.enable", "启用")
+            }
+          >
             <button
               type="button"
               className={styles.hostAgentActionButton}
-              aria-label={agent.enabled ? t("agent.disable", "停用") : t("agent.enable", "启用")}
+              aria-label={
+                agent.enabled
+                  ? t("agent.disable", "停用")
+                  : t("agent.enable", "启用")
+              }
               onClick={() => handleToggleEnabled(agent)}
             >
               {agent.enabled ? <Power size={14} /> : <PowerOff size={14} />}
             </button>
           </Tooltip>
-          <Tooltip title={agent.pinned ? t("agent.unpinAgent", "取消置顶") : t("agent.pinAgent", "置顶")}>
+          <Tooltip
+            title={
+              agent.pinned
+                ? t("agent.unpinAgent", "取消置顶")
+                : t("agent.pinAgent", "置顶")
+            }
+          >
             <button
               type="button"
               className={styles.hostAgentActionButton}
-              aria-label={agent.pinned ? t("agent.unpinAgent", "取消置顶") : t("agent.pinAgent", "置顶")}
+              aria-label={
+                agent.pinned
+                  ? t("agent.unpinAgent", "取消置顶")
+                  : t("agent.pinAgent", "置顶")
+              }
               onClick={() => handleTogglePin(agent)}
             >
               {agent.pinned ? <Pin size={14} /> : <PinOff size={14} />}
@@ -1077,7 +1137,8 @@ const openWorkspaceTab = () => {};
           <span
             className={styles.agentStatusDot}
             style={{
-              backgroundColor: STATUS_COLORS[agent.startup_status ?? "disabled"],
+              backgroundColor:
+                STATUS_COLORS[agent.startup_status ?? "disabled"],
             }}
           />
         </div>
@@ -1128,7 +1189,9 @@ const openWorkspaceTab = () => {};
           >
             <Users2 size={18} />
           </Avatar>
-          <span className={styles.hostAvatarStackMini}>{memberCount || "?"}</span>
+          <span className={styles.hostAvatarStackMini}>
+            {memberCount || "?"}
+          </span>
         </div>
         <div className={styles.agentInfo}>
           <div className={styles.agentInfoRow}>
@@ -1140,14 +1203,14 @@ const openWorkspaceTab = () => {};
           </div>
           {modeLabel && <div className={styles.agentModeTag}>{modeLabel}</div>}
           <div className={styles.agentDesc}>
-            {cleanDesc ||
-              memberNames.join("、") ||
-              t("agent.noDescription")}
+            {cleanDesc || memberNames.join("、") || t("agent.noDescription")}
           </div>
           {memberCount > 0 && (
             <div className={styles.hostMemberCountPill}>
               {memberNames.slice(0, 3).join("、")}
-              {memberCount > 3 ? ` 等 ${memberCount} 人` : `（${memberCount} 人）`}
+              {memberCount > 3
+                ? ` 等 ${memberCount} 人`
+                : `（${memberCount} 人）`}
             </div>
           )}
         </div>
@@ -1172,10 +1235,7 @@ const openWorkspaceTab = () => {};
       }}
     >
       <div className={styles.agentAvatar}>
-        <Avatar
-          size={40}
-          style={{ backgroundColor: "var(--color-primary)" }}
-        >
+        <Avatar size={40} style={{ backgroundColor: "var(--color-primary)" }}>
           <MessageSquareText size={18} />
         </Avatar>
       </div>
@@ -1221,7 +1281,9 @@ const openWorkspaceTab = () => {};
               }`}
             />
             <span className={styles.groupHeaderTitle}>{group.label}</span>
-            <span className={styles.groupHeaderCount}>{group.items.length}</span>
+            <span className={styles.groupHeaderCount}>
+              {group.items.length}
+            </span>
           </div>
           {!collapsed &&
             group.items.map((agent) =>
@@ -1250,72 +1312,101 @@ const openWorkspaceTab = () => {};
   // ── Render ──────────────────────────────────────────────────────────────────
 
   return (
-    <div
-      className={`${styles.designLayout}${isDark ? ` ${styles.dark}` : ""}`}
-    >
+    <div className={`${styles.designLayout}${isDark ? ` ${styles.dark}` : ""}`}>
       {/* ── Column 1: Left Rail (floatable via DockableSidebar) ──────────── */}
-      <DockableSidebar
-        width={railCollapsed ? 72 : 240}
-        mobile={false}
-      >
-      <aside className={`${styles.leftRail}${railCollapsed ? ` ${styles.railCollapsed}` : ""}`}>
-        {/* Logo: collapsed → "A" letter, expanded → full SVG logo */}
-        <div className={styles.railLogo}>
-          {railCollapsed ? (
-            <span>A</span>
-          ) : (
-            <img
-              src={isDark ? "/logo-dark.svg" : "/logo-light.svg"}
-              alt="AI Arb"
-              className={styles.railLogoImg}
-            />
-          )}
-        </div>
+      <DockableSidebar width={railCollapsed ? 72 : 240} mobile={false}>
+        <aside
+          className={`${styles.leftRail}${
+            railCollapsed ? ` ${styles.railCollapsed}` : ""
+          }`}
+        >
+          {/* Logo: collapsed → "A" letter, expanded → full SVG logo */}
+          <div className={styles.railLogo}>
+            {railCollapsed ? (
+              <span>A</span>
+            ) : (
+              <img
+                src={isDark ? "/logo-dark.svg" : "/logo-light.svg"}
+                alt="AI Arb"
+                className={styles.railLogoImg}
+              />
+            )}
+          </div>
 
-        {/* Scrollable navigation area */}
-        <nav className={`${styles.railNavScroll} rail-nav-scroll`}>
-          {railItems.map((item) => {
-            // Group headers are hidden when collapsed
-            if (item.isGroupHeader) {
-              if (railCollapsed) return null;
-              return (
-                <div key={item.key} className={styles.railMenuGroup}>
-                  {item.label}
-                </div>
+          {/* Scrollable navigation area */}
+          <nav className={`${styles.railNavScroll} rail-nav-scroll`}>
+            {railItems.map((item) => {
+              // Group headers are hidden when collapsed
+              if (item.isGroupHeader) {
+                if (railCollapsed) return null;
+                return (
+                  <div key={item.key} className={styles.railMenuGroup}>
+                    {item.label}
+                  </div>
+                );
+              }
+
+              const isActive =
+                item.key === "core.chat"
+                  ? isChatActive
+                  : selectedKey === item.key;
+
+              const itemContent = (
+                <button
+                  type="button"
+                  className={`${styles.railMenuItem}${
+                    isActive ? ` ${styles.railMenuItemActive}` : ""
+                  }`}
+                  onClick={() => handleRailItemClickWithPanel(item)}
+                >
+                  <span className={styles.railMenuItemIcon}>
+                    {item.icon}
+                    {item.showBadge && (
+                      <Badge dot color="#ff3b30" offset={[-2, 2]}>
+                        <span />
+                      </Badge>
+                    )}
+                  </span>
+                  <span className={styles.railMenuItemLabel}>{item.label}</span>
+                </button>
               );
-            }
 
-            const isActive =
-              item.key === "core.chat"
-                ? isChatActive
-                : selectedKey === item.key;
+              if (railCollapsed) {
+                return (
+                  <Tooltip
+                    key={item.key}
+                    title={item.label}
+                    placement="right"
+                    styles={{
+                      body: {
+                        background: "rgba(0,0,0,0.75)",
+                        color: "#fff",
+                      },
+                    }}
+                  >
+                    {itemContent}
+                  </Tooltip>
+                );
+              }
+              return <div key={item.key}>{itemContent}</div>;
+            })}
+          </nav>
 
-            const itemContent = (
-              <button
-                type="button"
-                className={`${styles.railMenuItem}${
-                  isActive ? ` ${styles.railMenuItemActive}` : ""
-                }`}
-                onClick={() => handleRailItemClickWithPanel(item)}
-              >
-                <span className={styles.railMenuItemIcon}>
-                  {item.icon}
-                  {item.showBadge && (
-                    <Badge dot color="#ff3b30" offset={[-2, 2]}>
-                      <span />
-                    </Badge>
-                  )}
-                </span>
-                <span className={styles.railMenuItemLabel}>{item.label}</span>
-              </button>
-            );
-
-            if (railCollapsed) {
+          {/* Bottom controls (fixed) — mirrors full-mode Sidebar layout */}
+          <div className={styles.railBottom}>
+            {/* Inbox button — from primary.bottom toolbar */}
+            {(() => {
+              const inboxEntry = flattenMenu(
+                rawBottomMenu,
+                routes,
+                RAIL_ICON_SIZE,
+              ).find((e) => e.key === "core.inbox");
+              if (!inboxEntry) return null;
+              const isActive = selectedKey === inboxEntry.key;
               return (
                 <Tooltip
-                  key={item.key}
-                  title={item.label}
-                  placement="right"
+                  title={inboxEntry.label}
+                  placement={railCollapsed ? "right" : "top"}
                   styles={{
                     body: {
                       background: "rgba(0,0,0,0.75)",
@@ -1323,525 +1414,551 @@ const openWorkspaceTab = () => {};
                     },
                   }}
                 >
-                  {itemContent}
+                  <button
+                    type="button"
+                    className={`${styles.railBottomButton}${
+                      isActive ? ` ${styles.railMenuItemActive}` : ""
+                    }`}
+                    onClick={() => {
+                      if (inboxEntry.href) {
+                        window.open(
+                          inboxEntry.href,
+                          "_blank",
+                          "noopener,noreferrer",
+                        );
+                      } else {
+                        navigate(inboxEntry.path);
+                      }
+                    }}
+                  >
+                    {inboxEntry.icon}
+                  </button>
                 </Tooltip>
               );
-            }
-            return <div key={item.key}>{itemContent}</div>;
-          })}
-        </nav>
-
-        {/* Bottom controls (fixed) — mirrors full-mode Sidebar layout */}
-        <div className={styles.railBottom}>
-          {/* Inbox button — from primary.bottom toolbar */}
-          {(() => {
-            const inboxEntry = flattenMenu(rawBottomMenu, routes, RAIL_ICON_SIZE).find(
-              (e) => e.key === "core.inbox",
-            );
-            if (!inboxEntry) return null;
-            const isActive = selectedKey === inboxEntry.key;
-            return (
-              <Tooltip
-                title={inboxEntry.label}
-                placement={railCollapsed ? "right" : "top"}
-                styles={{
-                  body: {
-                    background: "rgba(0,0,0,0.75)",
-                    color: "#fff",
-                  },
-                }}
+            })()}
+            <Popover
+              open={settingsOpen}
+              onOpenChange={setSettingsOpen}
+              placement={railCollapsed ? "rightBottom" : "topRight"}
+              trigger="click"
+              content={
+                <SidebarSettingsPanel
+                  onClose={() => setSettingsOpen(false)}
+                  onOpenSettings={handleOpenSettings}
+                />
+              }
+            >
+              <button
+                ref={settingsButtonRef}
+                type="button"
+                className={styles.railBottomButton}
               >
-                <button
-                  type="button"
-                  className={`${styles.railBottomButton}${
-                    isActive ? ` ${styles.railMenuItemActive}` : ""
-                  }`}
-                  onClick={() => {
-                    if (inboxEntry.href) {
-                      window.open(inboxEntry.href, "_blank", "noopener,noreferrer");
-                    } else {
-                      navigate(inboxEntry.path);
-                    }
-                  }}
-                >
-                  {inboxEntry.icon}
-                </button>
-              </Tooltip>
-            );
-          })()}
-          <Popover
-            open={settingsOpen}
-            onOpenChange={setSettingsOpen}
-            placement={railCollapsed ? "rightBottom" : "topRight"}
-            trigger="click"
-            content={
-              <SidebarSettingsPanel
-                onClose={() => setSettingsOpen(false)}
-                onOpenSettings={handleOpenSettings}
-              />
-            }
-          >
-            <button
-              ref={settingsButtonRef}
-              type="button"
-              className={styles.railBottomButton}
+                <SparkSettingLine size={RAIL_ICON_SIZE} />
+              </button>
+            </Popover>
+            {/* Middle panel toggle — show/hide the agent list panel */}
+            <Tooltip
+              title={
+                middleCollapsed
+                  ? t("common.expand", "展开")
+                  : t("common.collapse", "收起")
+              }
+              placement={railCollapsed ? "right" : "top"}
             >
-              <SparkSettingLine size={RAIL_ICON_SIZE} />
-            </button>
-          </Popover>
-          {/* Middle panel toggle — show/hide the agent list panel */}
-          <Tooltip
-            title={middleCollapsed ? t("common.expand", "展开") : t("common.collapse", "收起")}
-            placement={railCollapsed ? "right" : "top"}
-          >
-            <button
-              type="button"
-              className={styles.railBottomButton}
-              onClick={handleMiddleToggle}
+              <button
+                type="button"
+                className={styles.railBottomButton}
+                onClick={handleMiddleToggle}
+              >
+                {middleCollapsed ? (
+                  <PanelLeft size={RAIL_ICON_SIZE} />
+                ) : (
+                  <PanelLeftClose size={RAIL_ICON_SIZE} />
+                )}
+              </button>
+            </Tooltip>
+            <Tooltip
+              title={railCollapsed ? t("common.expand") : t("common.collapse")}
+              placement={railCollapsed ? "right" : "top"}
             >
-              {middleCollapsed ? (
-                <PanelLeft size={RAIL_ICON_SIZE} />
-              ) : (
-                <PanelLeftClose size={RAIL_ICON_SIZE} />
-              )}
-            </button>
-          </Tooltip>
-          <Tooltip
-            title={railCollapsed ? t("common.expand") : t("common.collapse")}
-            placement={railCollapsed ? "right" : "top"}
-          >
-            <button
-              type="button"
-              className={styles.railBottomButton}
-              onClick={() => setRailCollapsed((prev) => !prev)}
-            >
-              {railCollapsed ? (
-                <SparkMenuExpandLine size={RAIL_ICON_SIZE} />
-              ) : (
-                <SparkMenuFoldLine size={RAIL_ICON_SIZE} />
-              )}
-            </button>
-          </Tooltip>
-        </div>
-      </aside>
+              <button
+                type="button"
+                className={styles.railBottomButton}
+                onClick={() => setRailCollapsed((prev) => !prev)}
+              >
+                {railCollapsed ? (
+                  <SparkMenuExpandLine size={RAIL_ICON_SIZE} />
+                ) : (
+                  <SparkMenuFoldLine size={RAIL_ICON_SIZE} />
+                )}
+              </button>
+            </Tooltip>
+          </div>
+        </aside>
       </DockableSidebar>
 
       {/* ── Column 2: Middle Panel (floatable via DockableSidebar) ─────────── */}
       {!middleCollapsed && (
-      <DockableSidebar
-        width={320}
-        mobile={false}
-      >
-      <section className={styles.middlePanel}>
-        {panelAgentId && panelAgent ? (
-          /* ── State B: Agent Detail ── */
-          <div className={styles.agentDetail}>
-            {/* Back button + agent name */}
-            <div className={styles.detailHeader}>
-              <button
-                type="button"
-                className={styles.backButton}
-                onClick={handleBackClick}
-              >
-                <ChevronLeft size={20} />
-              </button>
-              <span className={styles.detailTitle}>{panelAgent.name}</span>
-              <div className={styles.detailHeaderActions}>
-                {panelAgent.id !== "default" && (
-                  <>
-                    <Tooltip
-                      title={
-                        panelAgent.enabled
-                          ? t("agent.disable", "停用")
-                          : t("agent.enable", "启用")
-                      }
-                    >
-                      <button
-                        type="button"
-                        className={styles.hostAgentActionButton}
-                        aria-label={
-                          panelAgent.enabled
-                            ? t("agent.disable", "停用")
-                            : t("agent.enable", "启用")
-                        }
-                        onClick={() => handleToggleEnabled(panelAgent)}
-                      >
-                        {panelAgent.enabled ? (
-                          <Power size={14} />
-                        ) : (
-                          <PowerOff size={14} />
-                        )}
-                      </button>
-                    </Tooltip>
-                    <Tooltip
-                      title={
-                        panelAgent.pinned
-                          ? t("agent.unpinAgent", "取消置顶")
-                          : t("agent.pinAgent", "置顶")
-                      }
-                    >
-                      <button
-                        type="button"
-                        className={styles.hostAgentActionButton}
-                        aria-label={
-                          panelAgent.pinned
-                            ? t("agent.unpinAgent", "取消置顶")
-                            : t("agent.pinAgent", "置顶")
-                        }
-                        onClick={() => handleTogglePin(panelAgent)}
-                      >
-                        {panelAgent.pinned ? <Pin size={14} /> : <PinOff size={14} />}
-                      </button>
-                    </Tooltip>
-                    <Tooltip title={t("agent.copyTooltip", "复制智能体配置")}>
-                      <button
-                        type="button"
-                        className={styles.hostAgentActionButton}
-                        aria-label={t("agent.copyTooltip", "复制智能体配置")}
-                        onClick={() => handleCopyAgent(panelAgent)}
-                      >
-                        <Copy size={14} />
-                      </button>
-                    </Tooltip>
-                    <Tooltip title={t("agent.delete", "删除")}>
-                      <button
-                        type="button"
-                        className={styles.hostAgentActionButton}
-                        aria-label={t("agent.delete", "删除")}
-                        onClick={() => {
-                          modal.confirm({
-                            title: t("agent.deleteConfirm", "确认删除智能体"),
-                            content: t("agent.deleteConfirmDesc", "删除后智能体将不可用，但工作区文件会保留"),
-                            okText: t("common.confirm", "确认"),
-                            okType: "danger",
-                            cancelText: t("common.cancel", "取消"),
-                            onOk: () => handleDeleteAgent(panelAgent),
-                          });
-                        }}
-                      >
-                        <Trash2 size={14} />
-                      </button>
-                    </Tooltip>
-                  </>
-                )}
-              </div>
-            </div>
-
-            {/* Agent info — fixed, does not scroll */}
-            <div className={styles.detailInfo}>
-              {panelIsHost ? (
-                <div className={styles.hostAvatarStack}>
-                  <Avatar
-                    size={40}
-                    className={styles.hostAvatarStackMain}
-                    style={{ backgroundColor: "var(--color-primary)" }}
+        <DockableSidebar width={320} mobile={false}>
+          <section className={styles.middlePanel}>
+            {panelAgentId && panelAgent ? (
+              /* ── State B: Agent Detail ── */
+              <div className={styles.agentDetail}>
+                {/* Back button + agent name */}
+                <div className={styles.detailHeader}>
+                  <button
+                    type="button"
+                    className={styles.backButton}
+                    onClick={handleBackClick}
                   >
-                    <Users2 size={18} />
-                  </Avatar>
-                  <span className={styles.hostAvatarStackMini}>
-                    {panelHostMemberNames.length || "?"}
-                  </span>
-                </div>
-              ) : panelAvatarSrc ? (
-                <Avatar
-                  size={40}
-                  src={panelAvatarSrc}
-                  style={{ flexShrink: 0 }}
-                />
-              ) : (
-                <Avatar
-                  size={40}
-                  style={{
-                    backgroundColor: "var(--color-primary)",
-                    flexShrink: 0,
-                  }}
-                >
-                  {getInitials(panelAgent.name)}
-                </Avatar>
-              )}
-              <div className={styles.detailInfoText}>
-                <div className={styles.detailInfoName}>
-                  {panelAgent.name}
-                  {panelIsHost && (
-                    <span className={styles.agentItemHostBadge}>
-                      <Users2 size={10} />
-                      {t("hostModal.badge", "群聊")}
-                    </span>
-                  )}
-                  {/* Backend type badge */}
-                  {!panelIsHost && panelAgent.id !== "default" && (
-                    <span className={styles.agentBackendBadge}>
-                      {panelAgent.backend !== "aiarb" ? (
-                        <SquareTerminal size={10} />
-                      ) : (
-                        <PawPrint size={10} />
-                      )}
-                      {panelAgent.backend !== "aiarb"
-                        ? panelAgent.backend
-                        : "AIArb"}
-                    </span>
-                  )}
-                </div>
-                {/* Description (read-only; edit in drawer) */}
-                <div className={styles.detailInfoDesc}>
-                  {panelIsHost
-                    ? panelHostCleanDesc ||
-                      panelHostMemberNames.join("、") ||
-                      t("agent.noDescription")
-                    : panelAgent.description || t("agent.noDescription", "暂无简介")}
-                </div>
-                {panelIsHost && (
-                  <div className={styles.detailHostBadgeRow}>
-                    {panelHostModeLabel && (
-                      <span className={styles.agentModeTag}>
-                        {panelHostModeLabel}
-                      </span>
-                    )}
-                    {panelHostMemberNames.length > 0 && (
-                      <span className={styles.hostMemberCountPill}>
-                        {panelHostMemberNames.slice(0, 3).join("、")}
-                        {panelHostMemberNames.length > 3
-                          ? ` 等 ${panelHostMemberNames.length} 人`
-                          : `（${panelHostMemberNames.length} 人）`}
-                      </span>
+                    <ChevronLeft size={20} />
+                  </button>
+                  <span className={styles.detailTitle}>{panelAgent.name}</span>
+                  <div className={styles.detailHeaderActions}>
+                    {panelAgent.id !== "default" && (
+                      <>
+                        <Tooltip
+                          title={
+                            panelAgent.enabled
+                              ? t("agent.disable", "停用")
+                              : t("agent.enable", "启用")
+                          }
+                        >
+                          <button
+                            type="button"
+                            className={styles.hostAgentActionButton}
+                            aria-label={
+                              panelAgent.enabled
+                                ? t("agent.disable", "停用")
+                                : t("agent.enable", "启用")
+                            }
+                            onClick={() => handleToggleEnabled(panelAgent)}
+                          >
+                            {panelAgent.enabled ? (
+                              <Power size={14} />
+                            ) : (
+                              <PowerOff size={14} />
+                            )}
+                          </button>
+                        </Tooltip>
+                        <Tooltip
+                          title={
+                            panelAgent.pinned
+                              ? t("agent.unpinAgent", "取消置顶")
+                              : t("agent.pinAgent", "置顶")
+                          }
+                        >
+                          <button
+                            type="button"
+                            className={styles.hostAgentActionButton}
+                            aria-label={
+                              panelAgent.pinned
+                                ? t("agent.unpinAgent", "取消置顶")
+                                : t("agent.pinAgent", "置顶")
+                            }
+                            onClick={() => handleTogglePin(panelAgent)}
+                          >
+                            {panelAgent.pinned ? (
+                              <Pin size={14} />
+                            ) : (
+                              <PinOff size={14} />
+                            )}
+                          </button>
+                        </Tooltip>
+                        <Tooltip
+                          title={t("agent.copyTooltip", "复制智能体配置")}
+                        >
+                          <button
+                            type="button"
+                            className={styles.hostAgentActionButton}
+                            aria-label={t(
+                              "agent.copyTooltip",
+                              "复制智能体配置",
+                            )}
+                            onClick={() => handleCopyAgent(panelAgent)}
+                          >
+                            <Copy size={14} />
+                          </button>
+                        </Tooltip>
+                        <Tooltip title={t("agent.delete", "删除")}>
+                          <button
+                            type="button"
+                            className={styles.hostAgentActionButton}
+                            aria-label={t("agent.delete", "删除")}
+                            onClick={() => {
+                              modal.confirm({
+                                title: t(
+                                  "agent.deleteConfirm",
+                                  "确认删除智能体",
+                                ),
+                                content: t(
+                                  "agent.deleteConfirmDesc",
+                                  "删除后智能体将不可用，但工作区文件会保留",
+                                ),
+                                okText: t("common.confirm", "确认"),
+                                okType: "danger",
+                                cancelText: t("common.cancel", "取消"),
+                                onOk: () => handleDeleteAgent(panelAgent),
+                              });
+                            }}
+                          >
+                            <Trash2 size={14} />
+                          </button>
+                        </Tooltip>
+                      </>
                     )}
                   </div>
-                )}
-                <div
-                  className={styles.detailInfoMeta}
-                  onClick={(e) => e.stopPropagation()}
-                >
-                  <GroupTag
-                    group={panelAgent.group}
-                    options={existingGroups}
-                    onSave={(next) => handleGroupChange(panelAgent.id, next)}
-                  />
                 </div>
-              </div>
-            </div>
 
-            {/* Detail tabs: 会话 / 功能 */}
-            <div className={styles.detailTabs}>
-              <button
-                type="button"
-                className={`${styles.detailTab}${
-                  detailTab === "sessions" ? ` ${styles.detailTabActive}` : ""
-                }`}
-                onClick={() => setDetailTab("sessions")}
-              >
-                <MessageSquareText size={14} />
-                <span>{t("chat.historySessions", "会话")}</span>
-              </button>
-              <button
-                type="button"
-                className={`${styles.detailTab}${
-                  detailTab === "features" ? ` ${styles.detailTabActive}` : ""
-                }`}
-                onClick={() => setDetailTab("features")}
-              >
-                <Zap size={14} />
-                <span>{t("nav.features", "功能")}</span>
-              </button>
-            </div>
+                {/* Agent info — fixed, does not scroll */}
+                <div className={styles.detailInfo}>
+                  {panelIsHost ? (
+                    <div className={styles.hostAvatarStack}>
+                      <Avatar
+                        size={40}
+                        className={styles.hostAvatarStackMain}
+                        style={{ backgroundColor: "var(--color-primary)" }}
+                      >
+                        <Users2 size={18} />
+                      </Avatar>
+                      <span className={styles.hostAvatarStackMini}>
+                        {panelHostMemberNames.length || "?"}
+                      </span>
+                    </div>
+                  ) : panelAvatarSrc ? (
+                    <Avatar
+                      size={40}
+                      src={panelAvatarSrc}
+                      style={{ flexShrink: 0 }}
+                    />
+                  ) : (
+                    <Avatar
+                      size={40}
+                      style={{
+                        backgroundColor: "var(--color-primary)",
+                        flexShrink: 0,
+                      }}
+                    >
+                      {getInitials(panelAgent.name)}
+                    </Avatar>
+                  )}
+                  <div className={styles.detailInfoText}>
+                    <div className={styles.detailInfoName}>
+                      {panelAgent.name}
+                      {panelIsHost && (
+                        <span className={styles.agentItemHostBadge}>
+                          <Users2 size={10} />
+                          {t("hostModal.badge", "群聊")}
+                        </span>
+                      )}
+                      {/* Backend type badge */}
+                      {!panelIsHost && panelAgent.id !== "default" && (
+                        <span className={styles.agentBackendBadge}>
+                          {panelAgent.backend !== "aiarb" ? (
+                            <SquareTerminal size={10} />
+                          ) : (
+                            <PawPrint size={10} />
+                          )}
+                          {panelAgent.backend !== "aiarb"
+                            ? panelAgent.backend
+                            : "AIArb"}
+                        </span>
+                      )}
+                    </div>
+                    {/* Description (read-only; edit in drawer) */}
+                    <div className={styles.detailInfoDesc}>
+                      {panelIsHost
+                        ? panelHostCleanDesc ||
+                          panelHostMemberNames.join("、") ||
+                          t("agent.noDescription")
+                        : panelAgent.description ||
+                          t("agent.noDescription", "暂无简介")}
+                    </div>
+                    {panelIsHost && (
+                      <div className={styles.detailHostBadgeRow}>
+                        {panelHostModeLabel && (
+                          <span className={styles.agentModeTag}>
+                            {panelHostModeLabel}
+                          </span>
+                        )}
+                        {panelHostMemberNames.length > 0 && (
+                          <span className={styles.hostMemberCountPill}>
+                            {panelHostMemberNames.slice(0, 3).join("、")}
+                            {panelHostMemberNames.length > 3
+                              ? ` 等 ${panelHostMemberNames.length} 人`
+                              : `（${panelHostMemberNames.length} 人）`}
+                          </span>
+                        )}
+                      </div>
+                    )}
+                    <div
+                      className={styles.detailInfoMeta}
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      <GroupTag
+                        group={panelAgent.group}
+                        options={existingGroups}
+                        onSave={(next) =>
+                          handleGroupChange(panelAgent.id, next)
+                        }
+                      />
+                    </div>
+                  </div>
+                </div>
 
-            <Divider className={styles.detailDivider} />
+                {/* Detail tabs: 会话 / 功能 */}
+                <div className={styles.detailTabs}>
+                  <button
+                    type="button"
+                    className={`${styles.detailTab}${
+                      detailTab === "sessions"
+                        ? ` ${styles.detailTabActive}`
+                        : ""
+                    }`}
+                    onClick={() => setDetailTab("sessions")}
+                  >
+                    <MessageSquareText size={14} />
+                    <span>{t("chat.historySessions", "会话")}</span>
+                  </button>
+                  <button
+                    type="button"
+                    className={`${styles.detailTab}${
+                      detailTab === "features"
+                        ? ` ${styles.detailTabActive}`
+                        : ""
+                    }`}
+                    onClick={() => setDetailTab("features")}
+                  >
+                    <Zap size={14} />
+                    <span>{t("nav.features", "功能")}</span>
+                  </button>
+                </div>
 
-            {/* Tab content */}
-            {detailTab === "sessions" ? (
-              <div className={styles.detailSessionList}>
-                <SidebarSessionList
-                  onSessionClick={(chatId: string) => {
-                    navigate(buildChatPath(chatId));
-                  }}
-                />
+                <Divider className={styles.detailDivider} />
+
+                {/* Tab content */}
+                {detailTab === "sessions" ? (
+                  <div className={styles.detailSessionList}>
+                    <SidebarSessionList
+                      onSessionClick={(chatId: string) => {
+                        navigate(buildChatPath(chatId));
+                      }}
+                    />
+                  </div>
+                ) : (
+                  <div className={styles.detailFeatureTab}>
+                    {/* 控制区 */}
+                    {featureGroups.control.length > 0 && (
+                      <div className={styles.featureSection}>
+                        <div className={styles.featureSectionHeader}>
+                          {t("nav.control", "控制")}
+                        </div>
+                        <div className={styles.featureCards}>
+                          {featureGroups.control.map((card) => (
+                            <button
+                              key={card.key}
+                              type="button"
+                              className={styles.featureCard}
+                              onClick={() => handleFeatureClick(card)}
+                              title={
+                                typeof card.label === "string"
+                                  ? card.label
+                                  : undefined
+                              }
+                            >
+                              <span className={styles.featureCardIcon}>
+                                {card.icon}
+                              </span>
+                              <span className={styles.featureCardLabel}>
+                                {card.label}
+                              </span>
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    {/* 工作区 */}
+                    {featureGroups.workspace.length > 0 && (
+                      <div className={styles.featureSection}>
+                        <div className={styles.featureSectionHeader}>
+                          {t("nav.workspace", "工作区")}
+                        </div>
+                        <div className={styles.featureCards}>
+                          {featureGroups.workspace.map((card) => (
+                            <button
+                              key={card.key}
+                              type="button"
+                              className={styles.featureCard}
+                              onClick={() => handleFeatureClick(card)}
+                              title={
+                                typeof card.label === "string"
+                                  ? card.label
+                                  : undefined
+                              }
+                            >
+                              <span className={styles.featureCardIcon}>
+                                {card.icon}
+                              </span>
+                              <span className={styles.featureCardLabel}>
+                                {card.label}
+                              </span>
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    {/* 基本信息 */}
+                    <div className={styles.featureSection}>
+                      <div className={styles.featureSectionHeader}>
+                        {t("agent.basicInfo", "基本信息")}
+                      </div>
+                      <div className={styles.featureCards}>
+                        {featureGroups.profile.map((card) => (
+                          <button
+                            key={card.key}
+                            type="button"
+                            className={styles.featureCard}
+                            onClick={() => handleProfileCardClick(card)}
+                            title={
+                              typeof card.label === "string"
+                                ? card.label
+                                : undefined
+                            }
+                          >
+                            <span className={styles.featureCardIcon}>
+                              {card.icon}
+                            </span>
+                            <span className={styles.featureCardLabel}>
+                              {card.label}
+                            </span>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* New chat shortcut */}
+                    <div className={styles.featureSection}>
+                      <button
+                        type="button"
+                        className={styles.newChatShortcut}
+                        onClick={handleNewChat}
+                      >
+                        <MessageSquarePlus size={16} />
+                        <span>{t("chat.newChat", "新增聊天")}</span>
+                      </button>
+                      <button
+                        type="button"
+                        className={styles.newChatShortcut}
+                        onClick={() => handleOpenDrawer(panelAgent, "basic")}
+                      >
+                        <Info size={16} />
+                        <span>{t("agent.details", "详情")}</span>
+                      </button>
+                    </div>
+                  </div>
+                )}
               </div>
             ) : (
-              <div className={styles.detailFeatureTab}>
-                {/* 控制区 */}
-                {featureGroups.control.length > 0 && (
-                  <div className={styles.featureSection}>
-                    <div className={styles.featureSectionHeader}>
-                      {t("nav.control", "控制")}
-                    </div>
-                    <div className={styles.featureCards}>
-                      {featureGroups.control.map((card) => (
-                        <button
-                          key={card.key}
-                          type="button"
-                          className={styles.featureCard}
-                          onClick={() => handleFeatureClick(card)}
-                          title={typeof card.label === "string" ? card.label : undefined}
-                        >
-                          <span className={styles.featureCardIcon}>{card.icon}</span>
-                          <span className={styles.featureCardLabel}>{card.label}</span>
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                {/* 工作区 */}
-                {featureGroups.workspace.length > 0 && (
-                  <div className={styles.featureSection}>
-                    <div className={styles.featureSectionHeader}>
-                      {t("nav.workspace", "工作区")}
-                    </div>
-                    <div className={styles.featureCards}>
-                      {featureGroups.workspace.map((card) => (
-                        <button
-                          key={card.key}
-                          type="button"
-                          className={styles.featureCard}
-                          onClick={() => handleFeatureClick(card)}
-                          title={typeof card.label === "string" ? card.label : undefined}
-                        >
-                          <span className={styles.featureCardIcon}>{card.icon}</span>
-                          <span className={styles.featureCardLabel}>{card.label}</span>
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                {/* 基本信息 */}
-                <div className={styles.featureSection}>
-                  <div className={styles.featureSectionHeader}>
-                    {t("agent.basicInfo", "基本信息")}
-                  </div>
-                  <div className={styles.featureCards}>
-                    {featureGroups.profile.map((card) => (
-                      <button
-                        key={card.key}
-                        type="button"
-                        className={styles.featureCard}
-                        onClick={() => handleProfileCardClick(card)}
-                        title={typeof card.label === "string" ? card.label : undefined}
-                      >
-                        <span className={styles.featureCardIcon}>{card.icon}</span>
-                        <span className={styles.featureCardLabel}>{card.label}</span>
-                      </button>
-                    ))}
-                  </div>
+              /* ── State A: Agent List ── */
+              <div className={styles.agentList}>
+                {/* Tabs: 智能体 / 群聊 */}
+                <div className={styles.listTabs}>
+                  <button
+                    type="button"
+                    className={`${styles.listTab}${
+                      listTab === "agents" ? ` ${styles.listTabActive}` : ""
+                    }`}
+                    onClick={() => setListTab("agents")}
+                  >
+                    {t("agent.agents", "智能体")}
+                  </button>
+                  <button
+                    type="button"
+                    className={`${styles.listTab}${
+                      listTab === "groups" ? ` ${styles.listTabActive}` : ""
+                    }`}
+                    onClick={() => setListTab("groups")}
+                  >
+                    {t("nav.groups", "群聊")}
+                  </button>
                 </div>
 
-                {/* New chat shortcut */}
-                <div className={styles.featureSection}>
-                  <button
-                    type="button"
-                    className={styles.newChatShortcut}
-                    onClick={handleNewChat}
-                  >
-                    <MessageSquarePlus size={16} />
-                    <span>{t("chat.newChat", "新增聊天")}</span>
-                  </button>
-                  <button
-                    type="button"
-                    className={styles.newChatShortcut}
-                    onClick={() => handleOpenDrawer(panelAgent, "basic")}
-                  >
-                    <Info size={16} />
-                    <span>{t("agent.details", "详情")}</span>
-                  </button>
+                {/* Search + create/manage toolbar (below tabs) */}
+                <div className={styles.listToolbar}>
+                  <Input
+                    allowClear
+                    className={styles.agentSearchBox}
+                    prefix={<Search size={14} />}
+                    placeholder={t(
+                      "agentSearch.placeholder",
+                      "搜索智能体 / 会话",
+                    )}
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                  />
+                  {listTab === "agents" ? (
+                    <Tooltip title={t("agent.management", "智能体管理")}>
+                      <button
+                        type="button"
+                        className={styles.manageLinkButton}
+                        aria-label={t("agent.management", "智能体管理")}
+                        onClick={() =>
+                          navigate(`${agentsManagePath}?type=single`)
+                        }
+                      >
+                        <Settings size={14} />
+                      </button>
+                    </Tooltip>
+                  ) : (
+                    <Tooltip title={t("hostModal.manage", "群聊智能体管理")}>
+                      <button
+                        type="button"
+                        className={styles.manageLinkButton}
+                        aria-label={t("hostModal.manage", "群聊智能体管理")}
+                        onClick={() =>
+                          navigate(`${agentsManagePath}?type=group`)
+                        }
+                      >
+                        <Settings size={14} />
+                      </button>
+                    </Tooltip>
+                  )}
+                </div>
+
+                {/* List content */}
+                <div className={styles.listContent}>
+                  {queryNorm && sessionHits.length > 0 && (
+                    <div className={styles.sessionSearchSection}>
+                      <div className={styles.searchSectionHeader}>
+                        {t("agentSearch.sessions", "会话")}
+                        <span className={styles.groupHeaderCount}>
+                          {sessionHits.length}
+                        </span>
+                      </div>
+                      {sessionHits.map(renderSessionHitItem)}
+                    </div>
+                  )}
+
+                  {listTab === "agents" &&
+                    renderGroupedList(
+                      regularGrouped,
+                      t("agent.noAgents", "暂无智能体"),
+                      false,
+                    )}
+
+                  {listTab === "groups" &&
+                    renderGroupedList(
+                      hostGrouped,
+                      t("hostModal.empty", "暂无群聊"),
+                      true,
+                    )}
                 </div>
               </div>
             )}
-          </div>
-        ) : (
-          /* ── State A: Agent List ── */
-          <div className={styles.agentList}>
-            {/* Tabs: 智能体 / 群聊 */}
-            <div className={styles.listTabs}>
-              <button
-                type="button"
-                className={`${styles.listTab}${
-                  listTab === "agents" ? ` ${styles.listTabActive}` : ""
-                }`}
-                onClick={() => setListTab("agents")}
-              >
-                {t("agent.agents", "智能体")}
-              </button>
-              <button
-                type="button"
-                className={`${styles.listTab}${
-                  listTab === "groups" ? ` ${styles.listTabActive}` : ""
-                }`}
-                onClick={() => setListTab("groups")}
-              >
-                {t("nav.groups", "群聊")}
-              </button>
-            </div>
-
-            {/* Search + create/manage toolbar (below tabs) */}
-            <div className={styles.listToolbar}>
-              <Input
-                allowClear
-                className={styles.agentSearchBox}
-                prefix={<Search size={14} />}
-                placeholder={t(
-                  "agentSearch.placeholder",
-                  "搜索智能体 / 会话",
-                )}
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-              />
-              {listTab === "agents" ? (
-                <Tooltip title={t("agent.management", "智能体管理")}>
-                  <button
-                    type="button"
-                    className={styles.manageLinkButton}
-                    aria-label={t("agent.management", "智能体管理")}
-                    onClick={() => navigate(`${agentsManagePath}?type=single`)}
-                  >
-                    <Settings size={14} />
-                  </button>
-                </Tooltip>
-              ) : (
-                <Tooltip title={t("hostModal.manage", "群聊智能体管理")}>
-                  <button
-                    type="button"
-                    className={styles.manageLinkButton}
-                    aria-label={t("hostModal.manage", "群聊智能体管理")}
-                    onClick={() => navigate(`${agentsManagePath}?type=group`)}
-                  >
-                    <Settings size={14} />
-                  </button>
-                </Tooltip>
-              )}
-            </div>
-
-            {/* List content */}
-            <div className={styles.listContent}>
-              {queryNorm && sessionHits.length > 0 && (
-                <div className={styles.sessionSearchSection}>
-                  <div className={styles.searchSectionHeader}>
-                    {t("agentSearch.sessions", "会话")}
-                    <span className={styles.groupHeaderCount}>
-                      {sessionHits.length}
-                    </span>
-                  </div>
-                  {sessionHits.map(renderSessionHitItem)}
-                </div>
-              )}
-
-              {listTab === "agents" &&
-                renderGroupedList(
-                  regularGrouped,
-                  t("agent.noAgents", "暂无智能体"),
-                  false,
-                )}
-
-              {listTab === "groups" &&
-                renderGroupedList(
-                  hostGrouped,
-                  t("hostModal.empty", "暂无群聊"),
-                  true,
-                )}
-            </div>
-          </div>
-        )
-        }
-      </section>
-      </DockableSidebar>
+          </section>
+        </DockableSidebar>
       )}
 
       {/* ── Column 3: Content ────────────────────────────────────────────────── */}
@@ -1853,7 +1970,10 @@ const openWorkspaceTab = () => {};
              如需恢复，取消下方 ChatTabsBar 导入和渲染的注释。 */}
         {/* <ChatTabsBar /> */}
         <div className="page-content">
-          <ChunkErrorBoundary resetKey={currentPath} canRestartRuntime={hubMode}>
+          <ChunkErrorBoundary
+            resetKey={currentPath}
+            canRestartRuntime={hubMode}
+          >
             <Suspense
               fallback={
                 <Spin
@@ -1866,11 +1986,7 @@ const openWorkspaceTab = () => {};
             >
               <Routes>
                 {renderableRoutes.map((r) => (
-                  <Route
-                    key={r.id}
-                    path={r.path}
-                    element={<r.Component />}
-                  />
+                  <Route key={r.id} path={r.path} element={<r.Component />} />
                 ))}
               </Routes>
             </Suspense>

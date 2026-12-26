@@ -122,7 +122,7 @@ def begin_additions(site, files, context):
     worker.mkdir(mode=0o700)
     candidates = (
         Path(__file__).resolve().parent,
-        Path(context["support_root"]) / "qwenpaw/plugins",
+        Path(context["support_root"]) / "aiarb/plugins",
     )
     for name in ("dependency_recovery.py", "dependency_maintenance.py"):
         source = next(
@@ -257,7 +257,7 @@ sys.path[:0]=list(dict.fromkeys([plan['support_root'],*plan['sites']]))
 # Match the generic audit worker: metadata verification must not recursively
 # run application bootstrap or import any candidate plugin code.
 package=types.ModuleType('qwenpaw')
-package.__path__=[str(Path(plan['support_root'])/'qwenpaw')]
+package.__path__=[str(Path(plan['support_root'])/'aiarb')]
 sys.modules['qwenpaw']=package
 from aiarb.plugins import dependency_maintenance as maintenance
 maintenance.lease_environment(plan['sites'], parent_pid=os.getppid())

@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Integration tests for the skill_system module internals.
 
-Covers src/qwenpaw/agents/skill_system/* (store, registry,
+Covers src/aiarb/agents/skill_system/* (store, registry,
 pool_service, workspace_service) — Plugins module, 2,366 uncovered
 lines.
 """

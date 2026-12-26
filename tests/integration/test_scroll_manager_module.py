@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Integration tests for the Scroll context manager helpers.
 
-Covers src/qwenpaw/agents/context/scroll/manager.py (546 uncovered
+Covers src/aiarb/agents/context/scroll/manager.py (546 uncovered
 lines): compression trigger predicate, block metadata extraction,
 bounded summary rendering, metadata pointer extraction, recall input
 collection.

@@ -2,7 +2,7 @@
 """Integration tests for the MCP console-management surface.
 
 Third coverage-sprint batch, targeted at uncovered lines in
-src/qwenpaw/app/mcp/config_service.py (policy update path, access
+src/aiarb/app/mcp/config_service.py (policy update path, access
 principals, tool whitelist update).
 
 Tests cover:

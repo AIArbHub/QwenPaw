@@ -10,7 +10,9 @@ import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
+from aiarb.app.routers.envs import router
 from aiarb.envs import store
+from aiarb.utils.shell_resources import ShellGuard
 
 
 @pytest.fixture
@@ -132,7 +134,7 @@ async def test_shell_limit_catalog_hot_update_and_reset(
     monkeypatch,
 ):
     """Console writes validate, persist, apply and reset one live setting."""
-    key = "QWENPAW_SHELL_MEMORY_LIMIT_MB"
+    key = "AIARB_SHELL_MEMORY_LIMIT_MB"
     monkeypatch.delenv(key, raising=False)
     app = FastAPI()
     app.include_router(router)

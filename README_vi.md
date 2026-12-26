@@ -473,8 +473,8 @@ cd console && npm ci && npm run build
 cd ..
 
 # Sao chép đầu ra build console vào thư mục gói
-mkdir -p src/qwenpaw/console
-cp -R console/dist/. src/qwenpaw/console/
+mkdir -p src/aiarb/console
+cp -R console/dist/. src/aiarb/console/
 
 # Cài đặt gói Python
 pip install -e .

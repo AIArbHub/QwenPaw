@@ -80,7 +80,7 @@ def check(client: httpx.Client, pins: list[dict], *, generate: bool) -> list:
                 if isinstance(row, dict) and isinstance(row.get(f"id"), str)
             }
             shard = (
-                ROOT / f"src/qwenpaw/providers/data/providers/{provider}.json"
+                ROOT / f"src/aiarb/providers/data/providers/{provider}.json"
             )
             baseline = json.loads(shard.read_text(encoding=f"utf-8"))
             known = {model[f"id"] for model in baseline[f"models"]}

@@ -8,9 +8,6 @@ interface AIArbMascotProps {
   className?: string;
 }
 
-export function AIArbMascot({
-  size = 80,
-  className = "",
-}: AIArbMascotProps) {
+export function AIArbMascot({ size = 80, className = "" }: AIArbMascotProps) {
   return <CatPawIcon size={size} className={className} />;
 }

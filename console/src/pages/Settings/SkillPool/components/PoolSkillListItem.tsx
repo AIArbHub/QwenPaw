@@ -131,14 +131,24 @@ export function PoolSkillListItem({
       </div>
       <div className={styles.listItemRight}>
         {onTogglePin && (
-          <Tooltip title={isPinned ? t("skills.unpin", "取消置顶") : t("skills.pin", "置顶")}>
+          <Tooltip
+            title={
+              isPinned ? t("skills.unpin", "取消置顶") : t("skills.pin", "置顶")
+            }
+          >
             <button
-              className={`${styles.pinButton} ${isPinned ? styles.pinButtonActive : ""}`}
+              className={`${styles.pinButton} ${
+                isPinned ? styles.pinButtonActive : ""
+              }`}
               onClick={(e) => {
                 e.stopPropagation();
                 onTogglePin(skill.name);
               }}
-              aria-label={isPinned ? t("skills.unpin", "取消置顶") : t("skills.pin", "置顶")}
+              aria-label={
+                isPinned
+                  ? t("skills.unpin", "取消置顶")
+                  : t("skills.pin", "置顶")
+              }
             >
               {isPinned ? <PushpinFilled /> : <PushpinOutlined />}
             </button>

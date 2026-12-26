@@ -86,7 +86,14 @@ export default function DocumentToolsPage() {
       {/* Restore — in a drawer */}
       <Drawer
         title={
-          <div style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 16 }}>
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: 8,
+              fontSize: 16,
+            }}
+          >
             <UndoOutlined />
             {t("documentTools.restore.tab", "脱敏还原")}
           </div>
@@ -106,7 +113,14 @@ export default function DocumentToolsPage() {
       {/* OCR Config — in a drawer */}
       <Drawer
         title={
-          <div style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 16 }}>
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: 8,
+              fontSize: 16,
+            }}
+          >
             <ScanOutlined />
             {t("documentTools.ocr.tab", "OCR 设置")}
           </div>
@@ -126,7 +140,14 @@ export default function DocumentToolsPage() {
       {/* Intake / Document analysis — in a drawer */}
       <Drawer
         title={
-          <div style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 16 }}>
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: 8,
+              fontSize: 16,
+            }}
+          >
             <FileSearchOutlined />
             {t("documentTools.intake.tab", "文档解析")}
           </div>

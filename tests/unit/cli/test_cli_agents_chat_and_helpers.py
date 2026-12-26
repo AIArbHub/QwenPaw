@@ -346,7 +346,7 @@ def test_submit_background_task_prints_task_and_session_ids(
     assert "[SESSION: sid-bg]" in result.stdout
     assert "Task submitted successfully" in result.stdout
     assert (
-        "qwenpaw agents chat --background --task-id task-42" in result.stdout
+        "aiarb agents chat --background --task-id task-42" in result.stdout
     )
     assert calls["args"][3] == 90.0
 
@@ -537,7 +537,7 @@ def test_check_task_status_in_flight_states(status, expected, monkeypatch):
 
     assert result.exit_code == 0
     assert expected in result.stdout
-    assert "qwenpaw agents chat --background --task-id task-7" in result.stdout
+    assert "aiarb agents chat --background --task-id task-7" in result.stdout
 
 
 def test_check_task_status_running_defaults_started_at(monkeypatch) -> None:

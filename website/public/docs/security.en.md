@@ -88,7 +88,7 @@ In `config.json`:
 
 | Field                  | Description                                                                                                                                                                                                                                                                                                                                                                                                                           |
 | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `enabled`              | Enable or disable Tool Guard entirely. Can also be set via the `AIARB_TOOL_GUARD_ENABLED` environment variable (takes precedence).                                                                                                                                                                                                                                                                                                  |
+| `enabled`              | Enable or disable Tool Guard entirely. Can also be set via the `AIARB_TOOL_GUARD_ENABLED` environment variable (takes precedence).                                                                                                                                                                                                                                                                                                    |
 | `guarded_tools`        | Specify guard scope:<br>• `null` (default) — guard all built-in tools<br>• `[]` — guard nothing<br>• `["tool_a", "tool_b"]` — guard only listed tools                                                                                                                                                                                                                                                                                 |
 | `denied_tools`         | Tools that are always blocked regardless of parameters.                                                                                                                                                                                                                                                                                                                                                                               |
 | `custom_rules`         | User-defined regex rules (see format below).                                                                                                                                                                                                                                                                                                                                                                                          |
@@ -1010,11 +1010,11 @@ AIArb supports web login authentication to protect the Console from unauthorized
 
 ### Environment variables
 
-| Variable                | Description                                  | Required |
-| ----------------------- | -------------------------------------------- | -------- |
+| Variable              | Description                                                   | Required |
+| --------------------- | ------------------------------------------------------------- | -------- |
 | `AIARB_AUTH_ENABLED`  | Set to `false` to disable authentication (enabled by default) | Optional |
-| `AIARB_AUTH_USERNAME` | Pre-set admin username for auto-registration | Optional |
-| `AIARB_AUTH_PASSWORD` | Pre-set admin password for auto-registration | Optional |
+| `AIARB_AUTH_USERNAME` | Pre-set admin username for auto-registration                  | Optional |
+| `AIARB_AUTH_PASSWORD` | Pre-set admin password for auto-registration                  | Optional |
 
 ### Auth-bypass host whitelist
 

@@ -74,10 +74,10 @@ Computer Use has a global switch and an Agent-level switch. Both must be on
 before an Agent can use the feature; operating an application still requires
 separate approval for that application.
 
-| Switch                 | Location                               | Scope                                                     |
-| ---------------------- | -------------------------------------- | --------------------------------------------------------- |
+| Switch                 | Location                               | Scope                                                   |
+| ---------------------- | -------------------------------------- | ------------------------------------------------------- |
 | **Global switch**      | **Computer Use → Enable Computer Use** | Every Agent and chat in this AIArb Desktop installation |
-| **Agent-level switch** | **Agent → Tools → Computer Use**       | The currently selected Agent                              |
+| **Agent-level switch** | **Agent → Tools → Computer Use**       | The currently selected Agent                            |
 
 ### Global switch
 

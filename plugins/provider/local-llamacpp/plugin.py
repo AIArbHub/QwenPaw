@@ -35,8 +35,8 @@ class Plugin:
         provider = LocalProvider(ctx)
         provider.handle = ctx.register_provider(
             ProviderSpec(
-                id="qwenpaw-local",
-                label="QwenPaw Local",
+                id="aiarb-local",
+                label="AIArb Local",
                 protocol="openai-chat",
                 connect=provider.connect,
                 require_api_key=False,

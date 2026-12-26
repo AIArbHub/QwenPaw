@@ -110,10 +110,7 @@ export default function BackupsPage() {
 
   return (
     <div className={styles.page}>
-      <PageHeader
-        className={styles.pageHeader}
-        current={t("backup.title")}
-      />
+      <PageHeader className={styles.pageHeader} current={t("backup.title")} />
 
       <div className={styles.content}>
         {/* ===== Local Backups ===== */}

@@ -55,4 +55,3 @@
 1. `tsc --noEmit` 通过；`npm run test` 无回归。
 2. 核心实测：`/experiments/chat-workspace` 开 tab A、B（不同 agent），A 连发数条后立即切到 B 再发，两 tab 后台并行 SSE。抓包确认 A 请求 `session_id` 仍是 A 的 backend id、`X-Agent-Id` 各自正确，消息互不入对方会话；bg-task 面板各按各自 backendSessionId 过滤。
 3. 单聊回归：`/chat/{会话}` 验证新会话首发、agent 切换后发送、队列连发、会话列表归属与改动前一致（尤其 `resetWindowIdentity` 后首条不串 channel）。
-

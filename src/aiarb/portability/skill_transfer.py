@@ -37,12 +37,14 @@ def write_tree_entry(root: Path, entry: SkillTreeEntry) -> None:
 
 
 def _identity(info: os.stat_result) -> tuple[int, ...]:
+    # ctime is deliberately excluded: on Windows merely opening a file can
+    # update the filesystem change timestamp, which would otherwise make an
+    # untouched store look like it changed during the read.
     return (
         info.st_dev,
         info.st_ino,
         info.st_size,
         info.st_mtime_ns,
-        info.st_ctime_ns,
     )
 
 

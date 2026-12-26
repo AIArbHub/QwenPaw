@@ -138,12 +138,12 @@ async def test_reconnect_with_active_run_replays_buffer_and_marker(
     tracker = console_workspace.task_tracker
     app.state.relay_runs = RelayRuns()
     app.include_router(runtime_router)
-    monkeypatch.setenv("QWENPAW_RUNTIME_INTERNAL_TOKEN", "runtime-secret")
+    monkeypatch.setenv("AIARB_RUNTIME_INTERNAL_TOKEN", "runtime-secret")
     client = httpx.AsyncClient(transport=httpx.ASGITransport(app=app))
     hub = RelayLocalApi(
         lambda: (
             "http://127.0.0.1:19088",
-            {"X-QwenPaw-Runtime-Token": "runtime-secret"},
+            {"X-AIARB-Runtime-Token": "runtime-secret"},
         ),
         client=client,
     )
@@ -166,7 +166,7 @@ async def test_reconnect_with_active_run_replays_buffer_and_marker(
             "method": "POST",
             "path": "/api/console/chat",
             "query_string": b"",
-            "headers": [(b"x-qwenpaw-relay-run", run_id.encode())],
+            "headers": [(b"x-aiarb-relay-run", run_id.encode())],
             "app": app,
         },
     )

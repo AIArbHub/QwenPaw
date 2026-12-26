@@ -44,9 +44,7 @@ const CheckAgentTaskCard: React.FC<CheckAgentTaskCardProps> = ({
     (params.agent_id as string) ||
     (params.to_agent as string) ||
     sessionTargetAgentId(resultText);
-  const memberName = agentId
-    ? resolveAgentDisplayName(agentId, agents)
-    : "";
+  const memberName = agentId ? resolveAgentDisplayName(agentId, agents) : "";
   const taskId = (params.task_id || "") as string;
 
   let title: string;

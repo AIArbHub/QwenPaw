@@ -240,7 +240,7 @@ def test_local_provider_artifact_preserves_source_files(
         with zipfile.ZipFile(artifact, "w") as archive:
             for name, content in files.items():
                 archive.writestr(
-                    "qwenpaw/plugins/bundled/provider/local-llamacpp/" + name,
+                    "aiarb/plugins/bundled/provider/local-llamacpp/" + name,
                     content,
                 )
     else:

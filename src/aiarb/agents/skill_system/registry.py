@@ -742,6 +742,17 @@ def import_builtin_skills(
 
     registry = _get_packaged_builtin_registry()
     pref = get_builtin_skill_language_preference()
+    manifest = read_skill_pool_manifest()
+    pool_skills = manifest.get("skills", {})
+    candidates = {
+        skill_name: _build_builtin_import_candidate(
+            skill_name,
+            pool_skills=pool_skills,
+            registry=registry,
+            preferred_language=pref,
+        )
+        for skill_name in sorted(registry)
+    }
     # Build default import requests when none provided.
     if imports is None:
         selected_imports: list[dict[str, Any]] = []

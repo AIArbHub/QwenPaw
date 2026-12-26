@@ -185,8 +185,7 @@ it("uses the desktop browser for authorization from the report composer", async 
   const { invoke, isTauri } = await import("@/test/tauri-mock");
   isTauri.mockReturnValue(true);
   invoke.mockResolvedValue(undefined);
-  const url =
-    "https://platform.agentscope.io/cli/login?source=AIArb-community";
+  const url = "https://platform.agentscope.io/cli/login?source=AIArb-community";
   vi.mocked(communityConnectionApi.status).mockResolvedValue({
     status: "disconnected",
     sync_enabled: false,

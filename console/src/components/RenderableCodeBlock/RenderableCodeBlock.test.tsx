@@ -135,9 +135,7 @@ describe("RenderableCodeBlock", () => {
     expect(
       container.querySelector("[data-language='typescript']"),
     ).toHaveTextContent("const answer = 42;");
-    expect(container.querySelector("section")).toHaveClass(
-      "aiarb-code-block",
-    );
+    expect(container.querySelector("section")).toHaveClass("aiarb-code-block");
     expect(screen.queryByRole("tablist")).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Copy" })).toBeEnabled();
     expect(screen.getByRole("button", { name: "Download" })).toBeEnabled();

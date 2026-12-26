@@ -118,7 +118,12 @@ interface WorkspaceFileRowProps {
   onTreeItemFocus: (path: string) => void;
 }
 
-type NavigatorSource = "workspace" | "profile" | "daily" | "digest" | "knowledge";
+type NavigatorSource =
+  | "workspace"
+  | "profile"
+  | "daily"
+  | "digest"
+  | "knowledge";
 
 /** One knowledge library rendered as a top-level group in a merged tree. */
 export interface KnowledgeLibraryGroup {
@@ -981,7 +986,9 @@ export default function FilesNavigator({
               modified_at: "",
               preview_kind: "text" as const,
               children: await loadKnowledgeLibrary(library, group.name),
-              source: group.agentId ? ("digest" as const) : ("knowledge" as const),
+              source: group.agentId
+                ? ("digest" as const)
+                : ("knowledge" as const),
               agentId: group.agentId,
               badge: group.name,
             };
@@ -994,7 +1001,9 @@ export default function FilesNavigator({
               modified_at: "",
               preview_kind: "text" as const,
               children: [],
-              source: group.agentId ? ("digest" as const) : ("knowledge" as const),
+              source: group.agentId
+                ? ("digest" as const)
+                : ("knowledge" as const),
               agentId: group.agentId,
               badge: group.name,
             };

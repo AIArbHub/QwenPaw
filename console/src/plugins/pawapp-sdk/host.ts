@@ -319,9 +319,7 @@ export async function toast(
 ): Promise<void> {
   // Use AIArb host notification if available (same-origin)
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const aiarb = (window as any).AIARB as
-    | Record<string, unknown>
-    | undefined;
+  const aiarb = (window as any).AIARB as Record<string, unknown> | undefined;
   if (aiarb?.host) {
     const host = aiarb.host as {
       toast?: (msg: string, kind: string) => void;
@@ -424,8 +422,7 @@ export const hostNamespace = {
   storage,
   getSelectedAgentId: () =>
     window.AIARB.host?.getSelectedAgentId?.() ?? "default",
-  getCurrentSessionId: () =>
-    window.AIARB.host?.getCurrentSessionId?.() ?? null,
+  getCurrentSessionId: () => window.AIARB.host?.getCurrentSessionId?.() ?? null,
   toast,
   notify,
 };

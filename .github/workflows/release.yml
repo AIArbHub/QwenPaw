@@ -289,10 +289,10 @@ jobs:
           python -m pip install --upgrade "pip>=26.2.2"
           python -m pip install --upgrade "certifi>=2026.10.19"
 
-      - name: Validate tag matches src/qwenpaw/__version__.py
+      - name: Validate tag matches src/aiarb/__version__.py
         run: |
           python -m pip install --quiet packaging
-          ver="$(sed -n 's/^__version__[[:space:]]*=[[:space:]]*"\([^"]*\)".*/\1/p' src/qwenpaw/__version__.py)"
+          ver="$(sed -n 's/^__version__[[:space:]]*=[[:space:]]*"\([^"]*\)".*/\1/p' src/aiarb/__version__.py)"
           tag="${{ steps.pick.outputs.tag }}"
           python - "${tag#v}" "$ver" <<'PY'
           import sys
@@ -303,7 +303,7 @@ jobs:
               if Version(tag_ver) != Version(ver):
                   print(
                       f"::error::Draft tag '{tag_ver}' does not match "
-                      f"src/qwenpaw/__version__.py '{ver}'. "
+                      f"src/aiarb/__version__.py '{ver}'. "
                       f"Fix the tag or bump the version before releasing."
                   )
                   sys.exit(1)

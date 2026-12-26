@@ -278,18 +278,18 @@ def _enable_reasoning_content_fallback(
         formatter = getattr(current, "formatter", None)
         if formatter is not None and getattr(
             formatter,
-            "_AIARB_supports_reasoning_content_fallback",
+            "_aiarb_supports_reasoning_content_fallback",
             False,
         ):
             if getattr(
                 formatter,
-                "_AIARB_require_reasoning_content",
+                "_aiarb_require_reasoning_content",
                 False,
             ):
                 return True
             setattr(
                 formatter,
-                "_AIARB_require_reasoning_content",
+                "_aiarb_require_reasoning_content",
                 True,
             )
             # Exact replay and request-time thinking omission are mutually
@@ -300,7 +300,7 @@ def _enable_reasoning_content_fallback(
             if callable(set_omit_ids):
                 set_omit_ids(set())
             else:
-                setattr(formatter, "_AIARB_omit_thinking_ids", set())
+                setattr(formatter, "_aiarb_omit_thinking_ids", set())
             return True
 
         for attr in ("_inner", "_model"):

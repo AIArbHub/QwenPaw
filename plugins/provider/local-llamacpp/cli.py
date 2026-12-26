@@ -80,8 +80,8 @@ def build_cli(name, provider, call):
 
         \b
         Examples:
-          qwenpaw models download TheBloke/Mistral-7B-Instruct-v0.2-GGUF
-          qwenpaw models download Qwen/Qwen2-0.5B-Instruct-GGUF --source modelscope
+          aiarb models download TheBloke/Mistral-7B-Instruct-v0.2-GGUF
+          aiarb models download Qwen/Qwen2-0.5B-Instruct-GGUF --source modelscope
         """
         if filename:
             click.echo(
@@ -129,10 +129,10 @@ def build_cli(name, provider, call):
         argument = shlex.quote(model_id)
         click.echo(
             "\nIf this model is not configured yet, run:\n"
-            f"  qwenpaw models add-model qwenpaw-local "
+            f"  aiarb models add-model aiarb-local "
             f"-m {argument} -n {argument}\n"
-            "Then select it under QwenPaw Local:\n"
-            "  qwenpaw models set-llm",
+            "Then select it under AIArb Local:\n"
+            "  aiarb models set-llm",
         )
 
     @click.command("local")
@@ -147,7 +147,7 @@ def build_cli(name, provider, call):
         if not models:
             click.echo("No local models downloaded.")
             click.echo(
-                "Use 'qwenpaw models download <repo_id>' to download one.",
+                "Use 'aiarb models download <repo_id>' to download one.",
             )
             return
         click.echo(f"\n=== Local Models ({len(models)}) ===")

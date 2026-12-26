@@ -1,13 +1,25 @@
 # -*- coding: utf-8 -*-
-"""Regression tests for path-aware MCP OAuth metadata discovery."""
+"""Regression tests for MCP OAuth metadata discovery helpers.
+
+The helpers live with the optional MCP protocol plugin; import them through
+the repository ``plugins`` package after ``aiarb`` installs the legacy
+``qwenpaw`` alias used by plugin modules.
+"""
+
+from __future__ import annotations
+
+import logging
 
 import httpx
 import pytest
 
-from aiarb.app.routers.mcp_oauth import (
+import aiarb  # noqa: F401  (installs the qwenpaw compatibility alias)
+from plugins.protocol.mcp.oauth_helpers import (
     _fetch_as_metadata,
     _resolve_auth_server_url,
 )
+
+logger = logging.getLogger(__name__)
 
 
 @pytest.mark.asyncio
@@ -34,6 +46,7 @@ async def test_path_aware_protected_resource_metadata_discovery() -> None:
         result = await _resolve_auth_server_url(
             client,
             "https://mcp.example.com/coop/mcp",
+            logger,
         )
 
     assert result == "https://mcp.example.com"
@@ -64,6 +77,7 @@ async def test_authorization_server_metadata_discovery() -> None:
         result = await _fetch_as_metadata(
             client,
             "https://mcp.example.com",
+            logger,
         )
 
     assert result is not None

@@ -499,8 +499,7 @@ html.dark-mode .ant-picker-cell-in-range .ant-picker-cell-inner {
 }
 
 /* Range hover preview */
-html.dark-mode
-  .AIArb-picker-cell-in-view.AIArb-picker-cell-range-hover::before,
+html.dark-mode .AIArb-picker-cell-in-view.AIArb-picker-cell-range-hover::before,
 html.dark-mode .ant-picker-cell-in-view.ant-picker-cell-range-hover::before,
 html.dark-mode
   .AIArb-picker-cell-in-view.AIArb-picker-cell-range-hover-start::after,
@@ -662,10 +661,7 @@ html.dark-mode .ant-drawer-body .ant-form-item-label > label {
 }
 
 /* Tooltip info icon inside drawer (Form.Item tooltip only, not Alert icons) */
-html.dark-mode
-  .AIArb-drawer-body
-  .AIArb-form-item-label
-  .anticon-info-circle,
+html.dark-mode .AIArb-drawer-body .AIArb-form-item-label .anticon-info-circle,
 html.dark-mode .AIArb-drawer-body .ant-form-item-label .anticon-info-circle,
 html.dark-mode .ant-drawer-body .ant-form-item-label .anticon-info-circle {
   color: var(--app-text-quaternary) !important;

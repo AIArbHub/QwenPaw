@@ -359,7 +359,7 @@ AIArb 会返回预览和确认命令。`--dry-run` 与 `--confirm` 互斥；真�
 | 项目 `.git/`           | 排除，不修改项目历史                                                        |
 | `checkpoints/`         | 排除，避免影子仓库保存自身                                                  |
 | 凭据和运行时配置       | 排除，例如 `credentials.yaml`、`agent.json`、`access_control.json`          |
-| AIArb 运行时状态     | 排除，例如 `history.db`、cron 状态、缓存、派生记忆索引、媒体和工具结果      |
+| AIArb 运行时状态       | 排除，例如 `history.db`、cron 状态、缓存、派生记忆索引、媒体和工具结果      |
 | 人设与技能运行文件     | 排除，例如 `AGENTS.md`、`SOUL.md`、`skills/`                                |
 | 开发产物               | 排除，例如 `.venv/`、`node_modules/`、`dist/`、`build/`、日志和 Python 缓存 |
 
@@ -915,21 +915,21 @@ Use `/model openai:gpt-4o` to switch to this model.
 
 可在对话中发送 `/daemon <子命令>` 或短名（如 `/status`），也可在终端执行 `aiarb daemon <子命令>`。
 
-| 命令                                | 说明                                                                         | 对话 | 终端 |
-| ----------------------------------- | ---------------------------------------------------------------------------- | ---- | ---- |
-| `/stop`                             | 立即终止当前会话的运行中任务                                                 | ✅   | ❌   |
-| `/stop session=<session_id>`        | 终止指定会话的任务                                                           | ✅   | ❌   |
-| `/daemon status` 或 `/status`       | 查看运行状态（配置、工作目录、记忆服务）                                     | ✅   | ✅   |
-| `/daemon restart` 或 `/restart`     | 零停机重载（对话中）；终端中打印说明                                         | ✅   | ✅   |
-| `/daemon reload-config`             | 重新读取并校验配置文件                                                       | ✅   | ✅   |
-| `/daemon version`                   | 版本号、工作目录与日志路径                                                   | ✅   | ✅   |
+| 命令                                | 说明                                                                       | 对话 | 终端 |
+| ----------------------------------- | -------------------------------------------------------------------------- | ---- | ---- |
+| `/stop`                             | 立即终止当前会话的运行中任务                                               | ✅   | ❌   |
+| `/stop session=<session_id>`        | 终止指定会话的任务                                                         | ✅   | ❌   |
+| `/daemon status` 或 `/status`       | 查看运行状态（配置、工作目录、记忆服务）                                   | ✅   | ✅   |
+| `/daemon restart` 或 `/restart`     | 零停机重载（对话中）；终端中打印说明                                       | ✅   | ✅   |
+| `/daemon reload-config`             | 重新读取并校验配置文件                                                     | ✅   | ✅   |
+| `/daemon version`                   | 版本号、工作目录与日志路径                                                 | ✅   | ✅   |
 | `/daemon logs` 或 `/daemon logs 50` | 查看最近 N 行日志（默认 100 行，最大 2000 行，来自工作目录下 `aiarb.log`） | ✅   | ✅   |
-| `/approval approve [request_id]`    | 批准待审的工具调用（无 ID 则批准队首）                                       | ✅   | ❌   |
-| `/approval deny [request_id]`       | 拒绝待审的工具调用，可附理由                                                 | ✅   | ❌   |
-| `/approval list`                    | 列出所有待审批请求                                                           | ✅   | ❌   |
-| `/approval cancel <request_id>`     | 取消指定审批请求                                                             | ✅   | ❌   |
-| `/approve`                          | `/approval approve` 的快捷方式                                               | ✅   | ❌   |
-| `/deny`                             | `/approval deny` 的快捷方式                                                  | ✅   | ❌   |
+| `/approval approve [request_id]`    | 批准待审的工具调用（无 ID 则批准队首）                                     | ✅   | ❌   |
+| `/approval deny [request_id]`       | 拒绝待审的工具调用，可附理由                                               | ✅   | ❌   |
+| `/approval list`                    | 列出所有待审批请求                                                         | ✅   | ❌   |
+| `/approval cancel <request_id>`     | 取消指定审批请求                                                           | ✅   | ❌   |
+| `/approve`                          | `/approval approve` 的快捷方式                                             | ✅   | ❌   |
+| `/deny`                             | `/approval deny` 的快捷方式                                                | ✅   | ❌   |
 
 ---
 

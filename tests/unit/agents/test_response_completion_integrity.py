@@ -24,7 +24,7 @@ from agentscope.model import ChatModelBase
 from agentscope.model._model_response import ChatResponse, FinishedReason
 from agentscope.tool import Toolkit
 
-from qwenpaw.agents.react_agent import QwenPawAgent
+from qwenpaw.agents.react_agent import AIArbAgent
 from qwenpaw.config.config import AgentProfileConfig
 from qwenpaw.app.chats.utils import (
     agentscope_msg_to_message,
@@ -118,7 +118,7 @@ async def model_response(provider, stream, replies, body=None):
 
 def make_agent(model):
     """Build the ordinary agent with an empty toolkit and no plugins."""
-    return QwenPawAgent(
+    return AIArbAgent(
         name=f"test",
         model=RetryChatModel(model),
         system_prompt=f"Answer the question.",

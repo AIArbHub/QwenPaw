@@ -27,9 +27,9 @@ from aiarb.backup._utils import meta as bm
 # ---------------------------------------------------------------------------
 
 
-class TestGetQwenpawVersion:
+class TestGetAiarbVersion:
     def test_returns_version_string(self):
-        version = bm.get_AIARB_version()
+        version = bm.get_aiarb_version()
         assert isinstance(version, str)
         assert version != ""
 
@@ -46,15 +46,15 @@ class TestGetQwenpawVersion:
         monkeypatch.setattr(builtins, "__import__", fake_import)
         # Drop the cached module so the import actually runs.
         monkeypatch.delitem(sys.modules, "aiarb.__version__", raising=False)
-        assert bm.get_AIARB_version() == "unknown"
+        assert bm.get_aiarb_version() == "unknown"
 
 
 class TestGenerateBackupId:
     def test_format(self):
         backup_id = bm.generate_backup_id()
-        assert backup_id.startswith("qwenpaw-")
+        assert backup_id.startswith("aiarb-")
         parts = backup_id.split("-")
-        # qwenpaw-{version}-{ts}-{short8}
+        # aiarb-{version}-{ts}-{short8}
         assert len(parts[-1]) == 8
         assert parts[-2].endswith("Z")
 
@@ -81,12 +81,12 @@ class TestFinalizeBackupMeta:
     def test_populates_fields(self):
         meta = SimpleNamespace(
             agent_count=0,
-            AIARB_version="",
+            aiarb_version="",
             system_info={},
         )
         bm.finalize_backup_meta(meta, 3)
         assert meta.agent_count == 3
-        assert meta.AIARB_version != ""
+        assert meta.aiarb_version != ""
         assert meta.system_info["os"]
 
 

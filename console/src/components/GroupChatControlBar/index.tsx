@@ -161,7 +161,10 @@ export default function GroupChatControlBar({
           <span style={{ fontSize: 12, fontWeight: 500 }}>
             {m.name || m.agent_id}
           </span>
-          <ControllerTag controller={m.controller} t={(key, fb) => t(key, fb ?? "") as string} />
+          <ControllerTag
+            controller={m.controller}
+            t={(key, fb) => t(key, fb ?? "") as string}
+          />
           {m.human_pending && (
             <Tooltip title={t("chat.groupChat.waitingForHuman", "等待您发言…")}>
               <span style={{ fontSize: 11, color: "#fa8c16" }}>⏳</span>
@@ -238,10 +241,7 @@ export default function GroupChatControlBar({
               >
                 {t("common.confirm", "确定")}
               </Button>
-              <Button
-                size="small"
-                onClick={() => setAssistEditId(null)}
-              >
+              <Button size="small" onClick={() => setAssistEditId(null)}>
                 {t("common.cancel", "取消")}
               </Button>
             </div>

@@ -28,7 +28,7 @@ import qwenpaw
 from qwenpaw.agents.acp import server as acp_server
 from qwenpaw.agents.acp.server import (
     ACP_KEEPALIVE_META_KEY,
-    QwenPawACPAgent,
+    AIArbACPAgent,
 )
 from qwenpaw.schemas import MessageType, RunStatus
 
@@ -78,7 +78,7 @@ def _unmapped_event():
 
 
 async def _agent_with_stream(monkeypatch, stream):
-    agent = QwenPawACPAgent(agent_id="default")
+    agent = AIArbACPAgent(agent_id="default")
     monkeypatch.setattr(agent, "_require_mcp", AsyncMock())
     conn = _RecordingConn()
     agent.on_connect(conn)
@@ -141,7 +141,7 @@ async def test_keepalive_covers_workspace_initialization(monkeypatch):
     async def _normal_stream():
         yield _content_event("ok")
 
-    agent = QwenPawACPAgent(agent_id="default")
+    agent = AIArbACPAgent(agent_id="default")
     monkeypatch.setattr(agent, "_require_mcp", AsyncMock())
     conn = _RecordingConn()
     agent.on_connect(conn)
@@ -517,6 +517,6 @@ async def test_subprocess_preserves_failure_contract(tmp_path, scenario):
             with pytest.raises(RequestError) as caught:
                 await prompt
             assert caught.value.code == -32603
-            assert caught.value.data == {f"details": f"QwenPaw runtime failed"}
+            assert caught.value.data == {f"details": f"AIArb runtime failed"}
     assert process.returncode == 0
     assert f"data_inspection_failed" not in str(client.updates)

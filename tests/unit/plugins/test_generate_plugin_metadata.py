@@ -38,7 +38,7 @@ REPO_ROOT = Path(__file__).resolve().parents[3]
 
 def test_official_channel_publication_matches_bundled_content(tmp_path):
     inventory = runpy.run_path(
-        str(REPO_ROOT / "src/qwenpaw/plugins/official_channel_catalog.py"),
+        str(REPO_ROOT / "src/aiarb/plugins/official_channel_catalog.py"),
     )["OFFICIAL_CHANNELS"]
     owners = {row["plugin_id"] for row in inventory}
     public = tmp_path / "public"
@@ -374,7 +374,7 @@ def test_channel_template_packages_named_dependencies_and_public_entry(
     from qwenpaw.plugins.compliance import check_plugin
 
     source = tmp_path / "mailbox"
-    template = REPO_ROOT / "src/qwenpaw/plugins/templates/channel"
+    template = REPO_ROOT / "src/aiarb/plugins/templates/channel"
     shutil.copytree(template, source)
     manifest_path = source / "plugin.json"
     manifest = json.loads(manifest_path.read_text())

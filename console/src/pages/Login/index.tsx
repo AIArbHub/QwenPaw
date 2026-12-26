@@ -1,7 +1,15 @@
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { Button, Checkbox, Form, Input, Modal, Spin, message as antMessage } from "antd";
+import {
+  Button,
+  Checkbox,
+  Form,
+  Input,
+  Modal,
+  Spin,
+  message as antMessage,
+} from "antd";
 import { useAppMessage } from "../../hooks/useAppMessage";
 import {
   Github,
@@ -11,7 +19,10 @@ import {
   ShieldAlert,
   UserRound,
 } from "lucide-react";
-import { authApi, type PasswordResetGuideResponse } from "../../api/modules/auth";
+import {
+  authApi,
+  type PasswordResetGuideResponse,
+} from "../../api/modules/auth";
 import { setAuthToken, setHubMode } from "../../api/config";
 import { useTheme } from "../../contexts/ThemeContext";
 import { getPostLoginHref } from "../../utils/navigationMode";
@@ -37,7 +48,8 @@ export default function LoginPage() {
     invite_code?: string;
   } | null>(null);
   const [forgotOpen, setForgotOpen] = useState(false);
-  const [resetGuide, setResetGuide] = useState<PasswordResetGuideResponse | null>(null);
+  const [resetGuide, setResetGuide] =
+    useState<PasswordResetGuideResponse | null>(null);
   const [resetGuideLoading, setResetGuideLoading] = useState(false);
   const [copied, setCopied] = useState(false);
   const { message } = useAppMessage();
@@ -172,7 +184,8 @@ export default function LoginPage() {
       setResetGuide({
         cli_command: "aiarb auth reset-password",
         manual_method: {
-          description: "Delete the auth file and restart the service to re-register.",
+          description:
+            "Delete the auth file and restart the service to re-register.",
           file_path: "~/.aiarb.secret/auth.json",
           command: 'rm "~/.aiarb.secret/auth.json"',
         },
@@ -501,9 +514,7 @@ export default function LoginPage() {
               </p>
             </div>
 
-            <div className={styles.resetWarning}>
-              {t("login.resetWarning")}
-            </div>
+            <div className={styles.resetWarning}>{t("login.resetWarning")}</div>
           </div>
         ) : null}
       </Modal>

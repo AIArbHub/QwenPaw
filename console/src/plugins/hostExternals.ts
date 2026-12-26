@@ -225,6 +225,8 @@ export interface WindowNamespace {
 declare global {
   interface Window {
     AIARB: WindowNamespace;
+    /** Historical camel-case spelling; always the same object as AIARB. */
+    AIArb: WindowNamespace;
   }
 }
 
@@ -256,9 +258,17 @@ function ensurePluginsGroup(): void {
 }
 
 export function installHostExternals(): void {
-  if (!window.AIARB) {
-    (window as any).AIARB = {} as WindowNamespace;
+  const ns = window.AIARB ?? ((window as any).AIARB = {} as WindowNamespace);
+
+  // Runtime-loaded plugin bundles (agent-kanban, flow-manager, …) read the
+  // historical camel-case spelling `window.AIArb`. Keep it as an alias of
+  // the very same namespace object so `host.React`, `registerRoutes`, `chat`
+  // and `modules` are all reachable through either spelling.
+  const legacy = (window as any).AIArb as WindowNamespace | undefined;
+  if (legacy && legacy !== ns && legacy.modules && !ns.modules) {
+    ns.modules = legacy.modules;
   }
+  if ((window as any).AIArb !== ns) (window as any).AIArb = ns;
 
   if (!window.AIARB.host) {
     window.AIARB.host = {

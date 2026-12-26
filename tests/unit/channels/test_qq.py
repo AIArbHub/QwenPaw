@@ -526,7 +526,7 @@ async def test_native_events_follow_host_mention_policy(
         support_root=ROOT / f"src",
         instance_id=identity[f"instance_id"],
         generation=identity[f"generation"],
-        qwenpaw_version=f"1.0.0",
+        AIARB_version=f"1.0.0",
         prepared_config=prepared,
     )
     queued = []
@@ -894,7 +894,7 @@ async def test_host_falls_back_only_when_qq_rejects_opening(
             source_revision="test",
             descriptor=descriptor,
             requirements=(),
-            qwenpaw_version="1.0.0",
+            AIARB_version="1.0.0",
             config={"streaming_enabled": True},
             **identity,
         ),

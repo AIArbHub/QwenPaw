@@ -67,7 +67,11 @@ export const useSessionTabsStore = create<SessionTabsState>()(
         set((state) => {
           const nextTitle = title?.trim();
           if (!nextTitle) return state;
-          if (!state.tabs.some((t) => t.chatId === chatId && t.title !== nextTitle)) {
+          if (
+            !state.tabs.some(
+              (t) => t.chatId === chatId && t.title !== nextTitle,
+            )
+          ) {
             return state;
           }
           return {

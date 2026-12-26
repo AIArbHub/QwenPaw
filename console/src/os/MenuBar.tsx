@@ -30,7 +30,10 @@ import { useOsNotify } from "./osNotifyStore";
 import { resolveAppDef } from "./osAppRegistry";
 import { useOsStyles } from "./useOsStyles";
 import { getConsoleRootHref } from "../utils/navigationMode";
-import { useSidebarModeStore, type SidebarMode } from "../stores/sidebarModeStore";
+import {
+  useSidebarModeStore,
+  type SidebarMode,
+} from "../stores/sidebarModeStore";
 import { LANGUAGE_LIST } from "../components/LanguageSwitcher";
 import { languageApi } from "../api/modules/language";
 

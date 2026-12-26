@@ -79,7 +79,7 @@ def check_local_provider_artifact(artifact: Path, source: Path) -> None:
     ) as archive:
         names = archive.namelist() if wheel else archive.getnames()
         prefix = (
-            "qwenpaw/plugins/bundled/provider/local-llamacpp"
+            "aiarb/plugins/bundled/provider/local-llamacpp"
             if wheel
             else names[0].split("/")[0] + "/plugins/provider/local-llamacpp"
         )
@@ -220,7 +220,7 @@ def main():
             assert not any(
                 name.startswith(
                     (
-                        "qwenpaw/harnesses/",
+                        "aiarb/harnesses/",
                         "openai_codex/",
                         "codex_cli_bin/",
                         "qoder_agent_sdk/",
@@ -242,13 +242,13 @@ def main():
                     "codex-cli-bin",
                     "qoder-agent-sdk",
                 }, "Optional Harness dependency required by core wheel"
-                if requirement.name.lower() == "qwenpaw":
+                if requirement.name.lower() == "aiarb":
                     assert not {"codex", "qoder"} & requirement.extras
-            assert "qwenpaw/plugins/frontend/package.json" in names
-            assert "qwenpaw/plugins/frontend/index.js" in names
-            assert "qwenpaw/plugins/templates/hello/plugin.json" in names
-            assert "qwenpawmail_mcp/__init__.py" in names
-            whisper = "qwenpaw/plugins/bundled/transcription/local-whisper"
+            assert "aiarb/plugins/frontend/package.json" in names
+            assert "aiarb/plugins/frontend/index.js" in names
+            assert "aiarb/plugins/templates/hello/plugin.json" in names
+            assert "aiarbmail_mcp/__init__.py" in names
+            whisper = "aiarb/plugins/bundled/transcription/local-whisper"
             assert {f"{whisper}/plugin.py", f"{whisper}/plugin.json"} <= set(
                 names,
             ), "Missing bundled Local Whisper plugin"
@@ -278,25 +278,25 @@ def main():
 import hashlib, importlib.metadata, json, zipfile
 from email.parser import BytesParser
 from pathlib import Path
-import qwenpaw
-location = Path(qwenpaw.__file__).resolve()
+import aiarb
+location = Path(aiarb.__file__).resolve()
 assert "site-packages" in location.parts, location
 assert not location.is_relative_to(Path({str(source)!r})), location
 package_root = location.parent.parent
 distributions = [
     dist for dist in importlib.metadata.distributions(path=[str(package_root)])
-    if dist.metadata["Name"].lower().replace("_", "-") == "qwenpaw"
+    if dist.metadata["Name"].lower().replace("_", "-") == "aiarb"
 ]
-assert distributions, "Missing qwenpaw metadata in imported package directory"
+assert distributions, "Missing aiarb metadata in imported package directory"
 assert len(distributions) == 1, (
-    "Multiple qwenpaw metadata records in imported package directory"
+    "Multiple aiarb metadata records in imported package directory"
 )
-selected = importlib.metadata.distribution("qwenpaw")
+selected = importlib.metadata.distribution("aiarb")
 assert Path(selected.locate_file("")).resolve() == package_root, (
-    "Selected qwenpaw metadata belongs to a different installation"
+    "Selected aiarb metadata belongs to a different installation"
 )
-assert Path(selected.locate_file("qwenpaw/__init__.py")).resolve() == location, (
-    "Selected qwenpaw metadata does not match the imported package"
+assert Path(selected.locate_file("aiarb/__init__.py")).resolve() == location, (
+    "Selected aiarb metadata does not match the imported package"
 )
 with zipfile.ZipFile({str(args.wheel.resolve())!r}) as archive:
     metadata = next(
@@ -308,7 +308,7 @@ with zipfile.ZipFile({str(args.wheel.resolve())!r}) as archive:
         "Installed wheel version mismatch"
     )
     for name in archive.namelist():
-        if name.startswith("qwenpaw/") and not name.endswith("/"):
+        if name.startswith("aiarb/") and not name.endswith("/"):
             installed = package_root / name
             assert installed.is_file(), f"Missing installed wheel file: {{name}}"
             assert hashlib.sha256(installed.read_bytes()).digest() == hashlib.sha256(
@@ -316,7 +316,7 @@ with zipfile.ZipFile({str(args.wheel.resolve())!r}) as archive:
             ).digest(), f"Installed wheel bytes mismatch: {{name}}"
 versions = {{
     name: importlib.metadata.version(name)
-    for name in ("qwenpaw", "agentscope", "fastapi", "pytest")
+    for name in ("aiarb", "agentscope", "fastapi", "pytest")
 }}
 print(json.dumps({{
     "import_path": str(location), "versions": versions,
@@ -329,7 +329,7 @@ print(json.dumps({{
         "native-app-import",
         "-c",
         "from importlib.util import find_spec; "
-        "from qwenpaw.app._app import app; "
+        "from aiarb.app._app import app; "
         "assert app is not None; "
         "assert all(find_spec(name) is None for name in "
         "('openai_codex', 'codex_cli_bin', 'qoder_agent_sdk'))",
@@ -355,21 +355,21 @@ print(json.dumps({{
     run(
         "export-template",
         "-m",
-        "qwenpaw.plugins.check",
+        "aiarb.plugins.check",
         "--template",
         str(template),
     )
     run(
         "export-frontend",
         "-m",
-        "qwenpaw.plugins.check",
+        "aiarb.plugins.check",
         "--frontend",
         str(frontend),
     )
     run(
         "template-compliance",
         "-m",
-        "qwenpaw.plugins.check",
+        "aiarb.plugins.check",
         str(template),
         "--runtime",
     )
@@ -379,7 +379,7 @@ print(json.dumps({{
         f"""
 import asyncio
 from pathlib import Path
-from qwenpaw.plugins.testing import PluginTestHost
+from aiarb.plugins.testing import PluginTestHost
 async def main():
     async with PluginTestHost(Path({str(root / "template-host")!r})) as host:
         await host.load(Path({str(template)!r}))

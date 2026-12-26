@@ -12,7 +12,10 @@ import { useTranslation } from "react-i18next";
 import { useAgentStore } from "../../stores/agentStore";
 import FilesWorkspace from "../../features/files-workspace/FilesWorkspace";
 import workspaceStyles from "../../features/files-workspace/FilesWorkspace.module.less";
-import { knowledgeApi, type KnowledgeSearchHit } from "../../api/modules/knowledge";
+import {
+  knowledgeApi,
+  type KnowledgeSearchHit,
+} from "../../api/modules/knowledge";
 import type { FileTarget } from "../../features/files-workspace/types";
 
 interface KnowledgeLibraryGroup {
@@ -68,7 +71,9 @@ export default function KnowledgeBasePage() {
   // Search over the shared knowledge base.
   const [searchQuery, setSearchQuery] = useState("");
   const [searching, setSearching] = useState(false);
-  const [searchResults, setSearchResults] = useState<KnowledgeSearchHit[] | null>(null);
+  const [searchResults, setSearchResults] = useState<
+    KnowledgeSearchHit[] | null
+  >(null);
   const [searchError, setSearchError] = useState("");
 
   useEffect(() => {
@@ -90,8 +95,14 @@ export default function KnowledgeBasePage() {
       value: a.id,
     }));
     return [
-      { label: t("knowledge.shared", "通用知识库"), value: GLOBAL_KEY as string },
-      { label: t("knowledge.allLibraries", "全部知识库"), value: ALL_KEY as string },
+      {
+        label: t("knowledge.shared", "通用知识库"),
+        value: GLOBAL_KEY as string,
+      },
+      {
+        label: t("knowledge.allLibraries", "全部知识库"),
+        value: ALL_KEY as string,
+      },
       {
         label: t("knowledge.dedicatedGroup", "智能体专属知识库"),
         value: SEPARATOR_KEY as string,
@@ -160,7 +171,10 @@ export default function KnowledgeBasePage() {
   }, [allGroups, dedicatedAgents, viewValue]);
 
   return (
-    <section className={styles.page} aria-label={t("nav.knowledgeBase", "知识库")}>
+    <section
+      className={styles.page}
+      aria-label={t("nav.knowledgeBase", "知识库")}
+    >
       <header className={workspaceStyles.drawerHeader}>
         <div className={workspaceStyles.fileMark} aria-hidden="true">
           <BookOpen size={17} />
@@ -248,10 +262,16 @@ export default function KnowledgeBasePage() {
                   >
                     <div className={styles.searchResultInfo}>
                       <FileTextOutlined className={styles.searchResultIcon} />
-                      <span className={styles.searchResultPath}>{hit.path}</span>
-                      <span className={styles.searchResultLine}>:{hit.line}</span>
+                      <span className={styles.searchResultPath}>
+                        {hit.path}
+                      </span>
+                      <span className={styles.searchResultLine}>
+                        :{hit.line}
+                      </span>
                     </div>
-                    <div className={styles.searchResultSnippet}>{hit.snippet}</div>
+                    <div className={styles.searchResultSnippet}>
+                      {hit.snippet}
+                    </div>
                   </button>
                 ))}
               </div>

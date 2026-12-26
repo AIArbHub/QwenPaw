@@ -319,7 +319,7 @@ def test_local_commands_use_plugin_ownership_and_existing_model_files(
         str(requests[0].url)
         == "http://127.0.0.1:54321/api/local-models/diagnostics"
     )
-    assert requests[0].headers["X-QwenPaw-Runtime-Token"] == "test-token"
+    assert requests[0].headers["X-AIARB-Runtime-Token"] == "test-token"
     remove = ["models", "remove-local", "example/small", "-y"]
     monkeypatch.delenv("QWENPAW_RUNTIME_ID")
 

@@ -201,7 +201,7 @@ The two memory layers serve different roles:
 | When structure is chosen | At query time through structured recall or agent-authored code | During ingestion, indexing, and retrieval routing                |
 | Best role                | Interaction provenance and unanticipated computation           | Connected knowledge, abstraction, cross-source semantic recall   |
 
-The two layers can operate together within one system. Semantic long-term memory supports knowledge abstraction, semantic recall, and relational inference; Scroll supplies the recoverable event substrate and original evidence beneath it. An agent can retrieve an entity, concept, or relationship from the semantic layer, verify the corresponding Event Log record and, when needed, its saved tool output, then continue computing from that evidence. AIArb can therefore support different long-term memory implementations without changing Scroll's durable-history and context-management mechanisms. 
+The two layers can operate together within one system. Semantic long-term memory supports knowledge abstraction, semantic recall, and relational inference; Scroll supplies the recoverable event substrate and original evidence beneath it. An agent can retrieve an entity, concept, or relationship from the semantic layer, verify the corresponding Event Log record and, when needed, its saved tool output, then continue computing from that evidence. AIArb can therefore support different long-term memory implementations without changing Scroll's durable-history and context-management mechanisms.
 
 ## 7. Evaluation
 

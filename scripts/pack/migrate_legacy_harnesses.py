@@ -23,7 +23,7 @@ def main():
     source = Path(__file__).resolve().parents[2] / "src"
     if source.is_dir():
         sys.path.insert(0, str(source))
-    from qwenpaw.plugins.harness_migration import migrate_legacy_harnesses
+    from aiarb.plugins.harness_migration import migrate_legacy_harnesses
 
     report = asyncio.run(
         migrate_legacy_harnesses(args.plugin_dir, apply=args.apply),

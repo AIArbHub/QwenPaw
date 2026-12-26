@@ -8,7 +8,7 @@ import uuid
 from dataclasses import dataclass
 from typing import Any
 
-from ...schemas import (
+from ..schemas import (
     AgentResponse,
     ContentType,
     DataContent,
@@ -20,7 +20,7 @@ from ...schemas import (
     RunStatus,
     TextContent,
 )
-from ...plugins.harnesses import HarnessEvent
+from ..plugins.harnesses import HarnessEvent
 
 
 def _new_message(message_type: MessageType, role: Role) -> Message:

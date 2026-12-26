@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Tests for QwenPawAgent media classification, stripping, and retry.
+"""Tests for AIArbAgent media classification, stripping, and retry.
 
 Covers _is_media_block (dict/object/data-block detection) and
 _strip_media_blocks_from_memory (top-level media removal, nested
@@ -34,7 +34,7 @@ from agentscope.message import (
 )
 
 from qwenpaw.agents import model_factory
-from qwenpaw.agents.react_agent import QwenPawAgent
+from qwenpaw.agents.react_agent import AIArbAgent
 from qwenpaw.agents.tools import view_media
 from qwenpaw.agents.tools.send_file import send_file_to_user
 from qwenpaw.agents.utils.image_resize import downscale_image_bytes
@@ -68,9 +68,9 @@ _VIDEO_ZERO_LIMIT = (
 )
 
 
-def _agent_with_context(context: list) -> QwenPawAgent:
+def _agent_with_context(context: list) -> AIArbAgent:
     """Build a bare agent with only a state.context — no model needed."""
-    agent = object.__new__(QwenPawAgent)
+    agent = object.__new__(AIArbAgent)
     agent.state = SimpleNamespace(context=context)
     return agent
 
@@ -87,9 +87,9 @@ def _msg_with(blocks: list) -> Msg:
     return msg
 
 
-def _reasoning_agent() -> QwenPawAgent:
+def _reasoning_agent() -> AIArbAgent:
     """Build the attributes read by the reasoning retry wrapper."""
-    agent = object.__new__(QwenPawAgent)
+    agent = object.__new__(AIArbAgent)
     agent._context_manager = None
     agent._gate_pending_stop = None
     agent._request_context = {}
@@ -180,7 +180,7 @@ def _omitted_media_ids(context: list[Msg]) -> set[str]:
         metadata = getattr(msg, "metadata", None)
         if not isinstance(metadata, dict):
             continue
-        ids = metadata.get("qwenpaw_omitted_media_ids")
+        ids = metadata.get("AIARB_omitted_media_ids")
         if isinstance(ids, list):
             omitted.update(str(item) for item in ids)
     return omitted
@@ -192,20 +192,20 @@ def _dump_without_omissions(context: list[Msg]) -> list[dict]:
     for message in dumped:
         metadata = message.get("metadata")
         if isinstance(metadata, dict):
-            metadata.pop("qwenpaw_omitted_media_ids", None)
+            metadata.pop("AIARB_omitted_media_ids", None)
     return dumped
 
 
 def _formatter(wire_media_count: int = 1) -> SimpleNamespace:
     """Build the formatter state used by media fallback tests."""
     return SimpleNamespace(
-        _qwenpaw_last_wire_media_count=wire_media_count,
-        _qwenpaw_last_wire_audio_count=0,
+        _aiarb_last_wire_media_count=wire_media_count,
+        _aiarb_last_wire_audio_count=0,
         # The images these tests send are base64 and can be re-encoded, so
         # tightening the limits can change the payload.
-        _qwenpaw_last_wire_resizable_images=1,
-        _qwenpaw_force_strip_media=False,
-        _qwenpaw_force_strip_audio=False,
+        _aiarb_last_wire_resizable_images=1,
+        _aiarb_force_strip_media=False,
+        _aiarb_force_strip_audio=False,
     )
 
 
@@ -406,7 +406,7 @@ def test_media_payload_rejection_classifier(
 ) -> None:
     """Classify payload failures without matching capability errors."""
     assert (
-        QwenPawAgent._is_media_payload_rejection_error(RuntimeError(error))
+        AIArbAgent._is_media_payload_rejection_error(RuntimeError(error))
         is expected
     )
 
@@ -456,7 +456,7 @@ async def test_payload_rejection_without_history_tightens_limits(
         # The tighter limits are borrowed for that one retry only.
         assert agent.formatter.max_image_side == 8192
         assert agent.formatter.max_bytes == 2 * 1024 * 1024
-        assert agent.formatter._qwenpaw_force_strip_media is False
+        assert agent.formatter._aiarb_force_strip_media is False
     finally:
         cache.clear()
 
@@ -499,10 +499,10 @@ async def test_payload_rejection_uses_request_only_retry(
             raise RuntimeError(_DEEPSEEK_UNSUPPORTED_IMAGE_ERROR)
         # Only the historical copy is omitted; the active-turn block stays,
         # so a retry with history marked is not a media-free request.
-        assert agent.formatter._qwenpaw_force_strip_media is (
+        assert agent.formatter._aiarb_force_strip_media is (
             expected_omitted == 0
         )
-        assert agent.formatter._qwenpaw_force_strip_audio is False
+        assert agent.formatter._aiarb_force_strip_audio is False
         assert agent.state.context is original_context
         assert len(_omitted_media_ids(agent.state.context)) == expected_omitted
         yield Msg(
@@ -537,7 +537,7 @@ async def test_payload_rejection_uses_request_only_retry(
             )
             is False
         )
-        assert agent.formatter._qwenpaw_force_strip_media is False
+        assert agent.formatter._aiarb_force_strip_media is False
     finally:
         cache.clear()
 
@@ -570,7 +570,7 @@ async def test_failed_payload_retry_preserves_context(monkeypatch) -> None:
     assert calls == 2
     assert agent.state.context is original_context
     assert _dump_context(agent.state.context) == original_dump
-    assert agent.formatter._qwenpaw_force_strip_media is False
+    assert agent.formatter._aiarb_force_strip_media is False
 
 
 @pytest.mark.asyncio
@@ -799,7 +799,7 @@ def _assert_recovery(session, video_counts, learned):
     assert {
         kind: getattr(
             session.agent.formatter,
-            f"_qwenpaw_force_strip_{kind}",
+            f"_aiarb_force_strip_{kind}",
             False,
         )
         for kind in ("video", "audio", "media")
@@ -890,7 +890,7 @@ async def test_generic_400_with_historical_tool_video_recovers_each_turn(
         assert "File sent successfully." in tool_results["send_file_to_user"]
     for key in ("rejects_video", "rejects_audio", "rejects_media"):
         assert not session.cache.get("test:video", key, False)
-    assert not agent.formatter._qwenpaw_force_strip_media
+    assert not agent.formatter._aiarb_force_strip_media
 
 
 async def test_generic_400_reports_omitted_current_attachments(video_session):
@@ -1015,7 +1015,7 @@ async def test_generic_400_media_free_retry_is_attempted_only_once(
         model_factory._count_wire_media_blocks(request)
         for request in session.requests
     ] == [4, 0]
-    assert not session.agent.formatter._qwenpaw_force_strip_media
+    assert not session.agent.formatter._aiarb_force_strip_media
 
 
 @pytest.mark.parametrize(
@@ -1075,7 +1075,7 @@ async def test_mixed_media_rejection_uses_media_free_retry(
     assert {
         kind: getattr(
             session.agent.formatter,
-            f"_qwenpaw_force_strip_{kind}",
+            f"_aiarb_force_strip_{kind}",
             False,
         )
         for kind in ("video", "audio", "media")
@@ -1149,7 +1149,7 @@ async def test_cached_audio_and_video_flags_clear_after_unrelated_failure(
         if part.get("type") in ("image_url", "input_audio", "video_url")
     ] == session.other_media[:1]
     assert {
-        kind: getattr(session.agent.formatter, f"_qwenpaw_force_strip_{kind}")
+        kind: getattr(session.agent.formatter, f"_aiarb_force_strip_{kind}")
         for kind in ("video", "audio")
     } == {"video": False, "audio": False}
 
@@ -1202,8 +1202,8 @@ def test_video_classifier_distinguishes_capability_from_request_limits(
 ):
     error = RuntimeError(message)
     assert {
-        "retry": QwenPawAgent._is_video_fallback_error(error),
-        "learn": QwenPawAgent._is_video_capability_error(error),
+        "retry": AIArbAgent._is_video_fallback_error(error),
+        "learn": AIArbAgent._is_video_capability_error(error),
     } == {"retry": retry, "learn": learn}
 
 
@@ -1220,7 +1220,7 @@ async def test_video_only_rejection_keeps_historical_images() -> None:
     block as omitted, so a follow-up question about the image could no
     longer be answered.
     """
-    agent: QwenPawAgent = object.__new__(QwenPawAgent)
+    agent: AIArbAgent = object.__new__(AIArbAgent)
     agent._last_wire_request_had_video = lambda: True
     agent._last_wire_request_had_media = lambda: True
 
@@ -1249,7 +1249,7 @@ def test_tighten_never_raises_a_limit_toward_its_floor() -> None:
     ``256 px / 64 KiB`` used to become ``512 px / 128 KiB``, which allows a
     larger image after the provider rejected the previous one.
     """
-    agent: QwenPawAgent = object.__new__(QwenPawAgent)
+    agent: AIArbAgent = object.__new__(AIArbAgent)
     formatter = _formatter()
     formatter.max_image_side = 256
     formatter.max_bytes = 64 * 1024
@@ -1259,7 +1259,7 @@ def test_tighten_never_raises_a_limit_toward_its_floor() -> None:
     assert formatter.max_image_side == 256
     assert formatter.max_bytes == 64 * 1024
     assert (
-        getattr(formatter, "_qwenpaw_media_limits_tightened", False) is False
+        getattr(formatter, "_aiarb_media_limits_tightened", False) is False
     )
 
 
@@ -1269,11 +1269,11 @@ def test_tighten_starts_from_the_rejected_image_side() -> None:
     Halving the configured cap to 4096 px left the image untouched, so the
     retry resent byte-for-byte identical data.
     """
-    agent: QwenPawAgent = object.__new__(QwenPawAgent)
+    agent: AIArbAgent = object.__new__(AIArbAgent)
     formatter = _formatter()
     formatter.max_image_side = 8192
     formatter.max_bytes = 2 * 1024 * 1024
-    formatter._qwenpaw_last_wire_max_image_side = 2000
+    formatter._aiarb_last_wire_max_image_side = 2000
     agent._get_active_formatter = lambda: formatter
 
     saved = agent._tighten_media_limits()
@@ -1285,7 +1285,7 @@ def test_tighten_starts_from_the_rejected_image_side() -> None:
 
 def test_tighten_skips_the_retry_when_only_the_bytes_change() -> None:
     """One limit can still tighten while the other stays put."""
-    agent: QwenPawAgent = object.__new__(QwenPawAgent)
+    agent: AIArbAgent = object.__new__(AIArbAgent)
     formatter = _formatter()
     formatter.max_image_side = 256
     formatter.max_bytes = 8 * 1024 * 1024
@@ -1360,7 +1360,7 @@ async def test_the_omission_notice_rides_an_event_consumers_receive():
     """
     from qwenpaw.runtime.envelope import Envelope
 
-    agent: QwenPawAgent = object.__new__(QwenPawAgent)
+    agent: AIArbAgent = object.__new__(AIArbAgent)
     agent._media_omission_notice = {
         "count": 2,
         "reason": "provider media limit",
@@ -1394,12 +1394,12 @@ def test_an_image_url_does_not_spend_the_resize_retry() -> None:
     byte for byte identical — that is what produced three requests carrying
     the same URL before the turn failed.
     """
-    agent: QwenPawAgent = object.__new__(QwenPawAgent)
+    agent: AIArbAgent = object.__new__(AIArbAgent)
     formatter = _formatter()
     formatter.max_image_side = 8192
     formatter.max_bytes = 2 * 1024 * 1024
-    formatter._qwenpaw_last_wire_max_image_side = 0
-    formatter._qwenpaw_last_wire_resizable_images = 0
+    formatter._aiarb_last_wire_max_image_side = 0
+    formatter._aiarb_last_wire_resizable_images = 0
     agent._get_active_formatter = lambda: formatter
 
     assert agent._tighten_media_limits() is None
@@ -1417,7 +1417,7 @@ def test_audio_and_video_count_limits_are_modality_specific() -> None:
         "Multiple videos: at most 1 video may be provided.",
         "unknown variant `video_url`",
     ):
-        assert QwenPawAgent._is_modality_specific_media_rejection(
+        assert AIArbAgent._is_modality_specific_media_rejection(
             RuntimeError(message),
         ), message
 
@@ -1427,7 +1427,7 @@ def test_audio_and_video_count_limits_are_modality_specific() -> None:
         "too many media items",
         "At most 3 images and 2 videos may be provided",
     ):
-        assert not QwenPawAgent._is_modality_specific_media_rejection(
+        assert not AIArbAgent._is_modality_specific_media_rejection(
             RuntimeError(message),
         ), message
 
@@ -1477,7 +1477,7 @@ async def test_a_successful_resize_does_not_report_an_omission(
     agent.formatter = _formatter()
     agent.formatter.max_image_side = 8192
     agent.formatter.max_bytes = 2 * 1024 * 1024
-    agent.formatter._qwenpaw_last_wire_max_image_side = 2000
+    agent.formatter._aiarb_last_wire_max_image_side = 2000
     agent._media_omission_notice = None
     calls = 0
 
@@ -1513,12 +1513,12 @@ def test_a_positive_audio_limit_routes_to_the_audio_handler() -> None:
         "At most 2 audio(s) may be provided in one prompt.",
         "At most 0 audio(s) may be provided in one prompt.",
     ):
-        assert QwenPawAgent._is_audio_count_limit_error(
+        assert AIArbAgent._is_audio_count_limit_error(
             RuntimeError(message),
         ), message
 
     # A refusal about images is not this handler's job.
-    assert not QwenPawAgent._is_audio_count_limit_error(
+    assert not AIArbAgent._is_audio_count_limit_error(
         RuntimeError("At most 1 image may be provided in one prompt."),
     )
 
@@ -1537,7 +1537,7 @@ def test_a_tool_schema_error_is_not_media_recovery() -> None:
         "function resize_image: parameters must have dimensions', "
         "'param': 'tools[0].function.parameters'}}",
     )
-    assert not QwenPawAgent._is_media_payload_rejection_error(error)
+    assert not AIArbAgent._is_media_payload_rejection_error(error)
 
 
 @pytest.mark.asyncio
@@ -1566,7 +1566,7 @@ async def test_media_shape_rejections_skip_the_resize_retry(
     agent.formatter = _formatter()
     agent.formatter.max_image_side = 8192
     agent.formatter.max_bytes = 2 * 1024 * 1024
-    agent.formatter._qwenpaw_last_wire_max_image_side = 2000
+    agent.formatter._aiarb_last_wire_max_image_side = 2000
     agent._media_omission_notice = None
     seen: dict[str, object] = {}
     calls = 0
@@ -1576,7 +1576,7 @@ async def test_media_shape_rejections_skip_the_resize_retry(
         calls += 1
         if calls == 1:
             raise RuntimeError(message)
-        seen["strip"] = agent.formatter._qwenpaw_force_strip_media
+        seen["strip"] = agent.formatter._aiarb_force_strip_media
         seen["side"] = agent.formatter.max_image_side
         yield Msg(
             name="agent",
@@ -1595,7 +1595,7 @@ async def test_media_shape_rejections_skip_the_resize_retry(
     assert (
         getattr(
             agent.formatter,
-            "_qwenpaw_media_limits_tightened",
+            "_aiarb_media_limits_tightened",
             False,
         )
         is False
@@ -1657,7 +1657,7 @@ async def test_omitting_history_keeps_the_active_turn_image(
         calls += 1
         if calls == 1:
             raise RuntimeError("image dimensions exceed the maximum")
-        seen["strip"] = agent.formatter._qwenpaw_force_strip_media
+        seen["strip"] = agent.formatter._aiarb_force_strip_media
         yield Msg(
             name="agent",
             role="assistant",
@@ -1722,7 +1722,7 @@ async def test_audio_count_limit_keeps_the_historical_image(
         Msg(name="user", role="user", content=[TextBlock(text="continue")]),
     ]
     agent.formatter = _formatter(wire_media_count=3)
-    agent.formatter._qwenpaw_last_wire_audio_count = 2
+    agent.formatter._aiarb_last_wire_audio_count = 2
     agent._media_omission_notice = None
     seen: dict[str, object] = {}
     calls = 0
@@ -1734,8 +1734,8 @@ async def test_audio_count_limit_keeps_the_historical_image(
             raise RuntimeError(
                 "Multiple audio(s): at most 1 audio(s) may be provided.",
             )
-        seen["audio_strip"] = agent.formatter._qwenpaw_force_strip_audio
-        seen["media_strip"] = agent.formatter._qwenpaw_force_strip_media
+        seen["audio_strip"] = agent.formatter._aiarb_force_strip_audio
+        seen["media_strip"] = agent.formatter._aiarb_force_strip_media
         seen["omitted"] = len(_omitted_media_ids(agent.state.context))
         yield Msg(
             name="agent",
@@ -1767,8 +1767,8 @@ def test_a_later_call_reuses_the_accepted_rendition() -> None:
     formatter = _formatter()
     formatter.max_image_side = 8192
     formatter.max_bytes = 2 * 1024 * 1024
-    formatter._qwenpaw_last_wire_max_image_side = 2000
-    formatter._qwenpaw_last_wire_resizable_images = 1
+    formatter._aiarb_last_wire_max_image_side = 2000
+    formatter._aiarb_last_wire_resizable_images = 1
     agent.formatter = formatter
 
     saved = agent._tighten_media_limits()
@@ -1782,7 +1782,7 @@ def test_a_later_call_reuses_the_accepted_rendition() -> None:
 
     agent._restore_media_limits(saved)
     assert formatter.max_image_side == 8192
-    formatter._qwenpaw_last_wire_max_image_side = 2000
+    formatter._aiarb_last_wire_max_image_side = 2000
 
     reused = agent._tighten_media_limits()
 
@@ -1812,7 +1812,7 @@ def test_a_structured_tool_schema_error_is_not_media_recovery() -> None:
         },
     }
 
-    assert not QwenPawAgent._is_media_payload_rejection_error(exc)
+    assert not AIArbAgent._is_media_payload_rejection_error(exc)
 
 
 @pytest.mark.asyncio
@@ -1830,8 +1830,8 @@ async def test_the_inner_recovery_does_not_resize_an_animation(
     formatter = _formatter()
     formatter.max_image_side = 8192
     formatter.max_bytes = 2 * 1024 * 1024
-    formatter._qwenpaw_last_wire_max_image_side = 2000
-    formatter._qwenpaw_last_wire_resizable_images = 1
+    formatter._aiarb_last_wire_max_image_side = 2000
+    formatter._aiarb_last_wire_resizable_images = 1
     agent.formatter = formatter
     seen: dict[str, object] = {}
 
@@ -1841,7 +1841,7 @@ async def test_the_inner_recovery_does_not_resize_an_animation(
     monkeypatch.setattr(agent, "_prepare_model_input", fake_prepare)
 
     async def retry(*_args, **_kwargs):
-        seen["strip"] = formatter._qwenpaw_force_strip_media
+        seen["strip"] = formatter._aiarb_force_strip_media
         seen["side"] = formatter.max_image_side
         return "retried"
 
@@ -1861,7 +1861,7 @@ async def test_the_inner_recovery_does_not_resize_an_animation(
 # ---------------------------------------------------------------------------
 
 
-def _tightening_agent() -> tuple[QwenPawAgent, SimpleNamespace]:
+def _tightening_agent() -> tuple[AIArbAgent, SimpleNamespace]:
     """Build an agent whose formatter exposes the request-scoped limits."""
     agent = _agent_with_context([])
     formatter = _formatter()
@@ -1920,7 +1920,7 @@ def test_each_refusal_shrinks_below_the_image_that_was_sent():
     """2000 → 1000 → 512, never 2000 → 1000 → 1000."""
     agent, formatter = _tightening_agent()
 
-    formatter._qwenpaw_last_wire_max_image_side = 2000
+    formatter._aiarb_last_wire_max_image_side = 2000
     assert agent._tighten_media_limits() == (8192, 2 * 1024 * 1024)
     assert formatter.max_image_side == 1000
     # The size stays a guess until a call completes.
@@ -1928,14 +1928,14 @@ def test_each_refusal_shrinks_below_the_image_that_was_sent():
     agent._restore_media_limits((8192, 2 * 1024 * 1024))
 
     # What the refused request actually carried, produced by the real path.
-    formatter._qwenpaw_last_wire_max_image_side = _sent_side(2000, 1000)
+    formatter._aiarb_last_wire_max_image_side = _sent_side(2000, 1000)
     assert agent._tighten_media_limits() == (8192, 2 * 1024 * 1024)
     assert formatter.max_image_side == 512
     agent._restore_media_limits((8192, 2 * 1024 * 1024))
 
     # At the floor the byte budget can still cut the payload, so the retry
     # stays available instead of dropping the image outright.
-    formatter._qwenpaw_last_wire_max_image_side = _sent_side(2000, 512)
+    formatter._aiarb_last_wire_max_image_side = _sent_side(2000, 512)
     saved = agent._tighten_media_limits()
     assert saved is not None
     assert formatter.max_bytes < 2 * 1024 * 1024
@@ -1948,7 +1948,7 @@ def test_a_byte_refusal_on_a_small_image_keeps_the_retry():
     # The provider's per-image budget, not our default: 530 kB refuses the
     # ~750 kB file below even though its longest side is only 500 px.
     formatter.max_bytes = 530_000
-    formatter._qwenpaw_last_wire_max_image_side = 500
+    formatter._aiarb_last_wire_max_image_side = 500
 
     saved = agent._tighten_media_limits()
     assert saved == (8192, 530_000)
@@ -1975,7 +1975,7 @@ def test_a_byte_refusal_on_a_small_image_keeps_the_retry():
 def test_an_accepted_rendition_is_reused_in_the_same_turn():
     """A later call reuses the size the provider already accepted."""
     agent, formatter = _tightening_agent()
-    formatter._qwenpaw_last_wire_max_image_side = 2000
+    formatter._aiarb_last_wire_max_image_side = 2000
 
     assert agent._tighten_media_limits() == (8192, 2 * 1024 * 1024)
     agent._accept_media_rendition()
@@ -2056,7 +2056,7 @@ def test_an_oversized_image_is_clamped_to_the_limit():
 def test_the_side_never_climbs_back_after_reaching_the_floor():
     """Refusals keep shrinking; they never send a bigger image than before."""
     agent, formatter = _tightening_agent()
-    formatter._qwenpaw_last_wire_max_image_side = 2000
+    formatter._aiarb_last_wire_max_image_side = 2000
 
     sequence: list[int] = []
     for _ in range(6):
@@ -2066,7 +2066,7 @@ def test_the_side_never_climbs_back_after_reaching_the_floor():
         sent = formatter.max_image_side
         sequence.append(sent)
         agent._restore_media_limits(saved)
-        formatter._qwenpaw_last_wire_max_image_side = sent
+        formatter._aiarb_last_wire_max_image_side = sent
 
     assert sequence
     assert all(
@@ -2079,7 +2079,7 @@ def test_a_disabled_side_limit_still_cuts_bytes():
     """``max_image_side=0`` disables the side limit, not the byte budget."""
     agent, formatter = _tightening_agent()
     formatter.max_image_side = 0
-    formatter._qwenpaw_last_wire_max_image_side = 0
+    formatter._aiarb_last_wire_max_image_side = 0
 
     saved = agent._tighten_media_limits()
     assert saved == (0, 2 * 1024 * 1024)
@@ -2091,7 +2091,7 @@ def test_both_limits_at_their_floor_stop_the_retry():
     agent, formatter = _tightening_agent()
     formatter.max_image_side = 512
     formatter.max_bytes = 128 * 1024
-    formatter._qwenpaw_last_wire_max_image_side = 512
+    formatter._aiarb_last_wire_max_image_side = 512
 
     assert agent._tighten_media_limits() is None
 
@@ -2099,8 +2099,8 @@ def test_both_limits_at_their_floor_stop_the_retry():
 def test_nothing_resizable_stops_the_retry():
     """A request with no resizable image has no reason to be retried."""
     agent, formatter = _tightening_agent()
-    formatter._qwenpaw_last_wire_resizable_images = 0
-    formatter._qwenpaw_last_wire_max_image_side = 2000
+    formatter._aiarb_last_wire_resizable_images = 0
+    formatter._aiarb_last_wire_max_image_side = 2000
 
     assert agent._tighten_media_limits() is None
 
@@ -2108,7 +2108,7 @@ def test_nothing_resizable_stops_the_retry():
 def test_accepting_twice_is_a_no_op():
     """A second acceptance must not resurrect the promoted target."""
     agent, formatter = _tightening_agent()
-    formatter._qwenpaw_last_wire_max_image_side = 2000
+    formatter._aiarb_last_wire_max_image_side = 2000
 
     agent._tighten_media_limits()
     agent._accept_media_rendition()

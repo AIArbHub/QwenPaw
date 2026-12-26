@@ -16,9 +16,17 @@ import httpx
 from ..constant import EnvVarLoader
 from .http import trust_env_for_url
 
-_TOKEN_ENV = "QWENPAW_RUNTIME_INTERNAL_TOKEN"
-_TOKEN_HEADER = "X-QwenPaw-Runtime-Token"
-PROFILE_PROBE_HEADER = "X-QwenPaw-Profile-Probe"
+# AIARB_-prefixed keys are canonical after the rebrand; the QWENPAW_*
+# spellings remain readable so Hub-managed processes launched before the
+# rename keep authenticating.
+_TOKEN_ENV = "AIARB_RUNTIME_INTERNAL_TOKEN"
+_TOKEN_ENV_LEGACY = "QWENPAW_RUNTIME_INTERNAL_TOKEN"
+_RUNTIME_ID_ENV = "AIARB_RUNTIME_ID"
+_RUNTIME_ID_ENV_LEGACY = "QWENPAW_RUNTIME_ID"
+_RUNTIME_API_URL_ENV = "AIARB_RUNTIME_API_URL"
+_RUNTIME_API_URL_ENV_LEGACY = "QWENPAW_RUNTIME_API_URL"
+_TOKEN_HEADER = "X-AIARB-Runtime-Token"
+PROFILE_PROBE_HEADER = "X-AIARB-Profile-Probe"
 
 
 def _profile_digest(nonce: str) -> str:
@@ -46,12 +54,34 @@ def profile_probe_reply(probe: str) -> str | None:
     return None
 
 
+def runtime_id() -> str:
+    """Return the Hub-managed runtime id, accepting the legacy spelling."""
+    return EnvVarLoader.get_str_fallback(
+        _RUNTIME_ID_ENV,
+        _RUNTIME_ID_ENV_LEGACY,
+    )
+
+
+def is_managed_runtime() -> bool:
+    """Whether this process runs inside a Hub-managed runtime."""
+    return bool(runtime_id())
+
+
 def _runtime_url() -> httpx.URL | None:
     """Read the endpoint supplied by Hub, never a user API override."""
-    runtime_id = EnvVarLoader.get_str("QWENPAW_RUNTIME_ID")
-    if not runtime_id or not EnvVarLoader.get_str(_TOKEN_ENV):
+    managed_id = EnvVarLoader.get_str_fallback(
+        _RUNTIME_ID_ENV,
+        _RUNTIME_ID_ENV_LEGACY,
+    )
+    if not managed_id or not EnvVarLoader.get_str_fallback(
+        _TOKEN_ENV,
+        _TOKEN_ENV_LEGACY,
+    ):
         return None
-    value = EnvVarLoader.get_str("QWENPAW_RUNTIME_API_URL")
+    value = EnvVarLoader.get_str_fallback(
+        _RUNTIME_API_URL_ENV,
+        _RUNTIME_API_URL_ENV_LEGACY,
+    )
     if not value:
         return None
     try:
@@ -97,7 +127,10 @@ def _add_runtime_token(
     target = request.url
     request.headers.pop(_TOKEN_HEADER, None)
     if _same_origin(base_url, runtime) and _same_origin(target, runtime):
-        request.headers[_TOKEN_HEADER] = EnvVarLoader.get_str(_TOKEN_ENV)
+        request.headers[_TOKEN_HEADER] = EnvVarLoader.get_str_fallback(
+            _TOKEN_ENV,
+            _TOKEN_ENV_LEGACY,
+        )
 
 
 async def _add_runtime_token_async(

@@ -24,7 +24,7 @@ from acp import RequestError, text_block
 from qwenpaw.agents.acp import server as acp_server
 from qwenpaw.agents.acp.server import (
     ACP_KEEPALIVE_META_KEY,
-    QwenPawACPAgent,
+    AIArbACPAgent,
     _EnvelopeTracker,
 )
 from qwenpaw.providers.retry_chat_model import StreamIdleTimeoutError
@@ -96,7 +96,7 @@ def _tool_output_event(call_id: str):
 
 
 async def _agent_with_stream(monkeypatch, stream):
-    agent = QwenPawACPAgent(agent_id="default")
+    agent = AIArbACPAgent(agent_id="default")
     monkeypatch.setattr(agent, "_require_mcp", AsyncMock())
     conn = _RecordingConn()
     agent.on_connect(conn)
@@ -199,7 +199,7 @@ async def test_report_failure_does_not_hide_internal_error(
         )
 
     assert caught.value.code == -32603
-    assert caught.value.data == {"details": "QwenPaw runtime failed"}
+    assert caught.value.data == {"details": "AIArb runtime failed"}
 
 
 async def _install_noop(self):
@@ -227,12 +227,12 @@ async def test_entry_point_reraises_unrelated_errors(monkeypatch, exc):
         calls.append("shutdown")
 
     monkeypatch.setattr(
-        acp_server.QwenPawACPAgent,
+        acp_server.AIArbACPAgent,
         "_install_runtime_provider",
         _install_noop,
     )
     monkeypatch.setattr(
-        acp_server.QwenPawACPAgent,
+        acp_server.AIArbACPAgent,
         "_shutdown_workspace",
         _shutdown,
     )
@@ -256,12 +256,12 @@ async def test_entry_point_swallows_verified_disconnect(monkeypatch):
         calls.append("shutdown")
 
     monkeypatch.setattr(
-        acp_server.QwenPawACPAgent,
+        acp_server.AIArbACPAgent,
         "_install_runtime_provider",
         _install_noop,
     )
     monkeypatch.setattr(
-        acp_server.QwenPawACPAgent,
+        acp_server.AIArbACPAgent,
         "_shutdown_workspace",
         _shutdown,
     )
@@ -364,7 +364,7 @@ async def test_disconnect_does_not_write_an_error_frame(monkeypatch):
         yield _content_event(f"tail")
 
     monkeypatch.setattr(
-        QwenPawACPAgent,
+        AIArbACPAgent,
         f"_advertise_commands",
         AsyncMock(),
     )

@@ -148,7 +148,7 @@ export function AgentBackendFields({ form, open }: AgentBackendFieldsProps) {
               backendId={backend}
               value={settings}
               open={open}
-              onChange={(value) =>
+              onChange={(value: Record<string, unknown>) =>
                 form.setFieldValue("backend_settings", value)
               }
             />

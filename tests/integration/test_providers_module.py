@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Integration tests for Providers module internals.
 
-Covers src/qwenpaw/providers/openai_chat_model_compat.py (80
+Covers src/aiarb/providers/openai_chat_model_compat.py (80
 uncovered) — stream/chunk sanitization helpers.
 """
 

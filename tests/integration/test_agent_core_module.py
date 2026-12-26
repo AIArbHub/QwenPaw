@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Integration tests for Agent Core internals.
 
-Covers src/qwenpaw/agents/* (command_handler, middlewares, prompt,
+Covers src/aiarb/agents/* (command_handler, middlewares, prompt,
 utils/file_handling) — several thousand uncovered lines.
 """
 

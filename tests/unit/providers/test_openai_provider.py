@@ -14,6 +14,7 @@ from agentscope.message import UserMsg
 import httpx
 import pytest
 
+from aiarb.agents.context.scroll.manager import ScrollContextManager
 import aiarb.providers.openai_provider as openai_provider_module
 from aiarb.providers.openai_provider import (
     KiloProvider,
@@ -21,6 +22,7 @@ from aiarb.providers.openai_provider import (
     OpenAIProvider,
 )
 from aiarb.providers.provider import ModelInfo
+from aiarb.providers.services.azure import AzureOpenAIProvider
 from aiarb.providers.thinking import ThinkingControl
 
 

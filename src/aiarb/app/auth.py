@@ -393,7 +393,7 @@ def platform_runtime_headers() -> dict[str, str]:
     """Authenticate owned Relay calls without exporting local credentials."""
     runtime_token = EnvVarLoader.get_str(_RUNTIME_TOKEN_ENV, "")
     headers = (
-        {"X-QwenPaw-Runtime-Token": runtime_token} if runtime_token else {}
+        {"X-AIARB-Runtime-Token": runtime_token} if runtime_token else {}
     )
     if is_auth_enabled():
         username = _load_auth_data().get("user", {}).get("username")

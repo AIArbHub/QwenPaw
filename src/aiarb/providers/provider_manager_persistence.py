@@ -53,7 +53,7 @@ from .provider_update_fields import (
 
 logger = logging.getLogger(__name__)
 
-_LEGACY_LOCAL_PROVIDER_NAME = "QwenPaw Local"
+_LEGACY_LOCAL_PROVIDER_NAME = "AIArb Local"
 
 ProviderStorageKind = Literal["builtin", "custom", "plugin"]
 
@@ -1112,8 +1112,11 @@ class ProviderManagerPersistenceMixin(
     def _migrate_copaw_config(self) -> None:
         """Keep legacy model selections and move local provider settings."""
         for model_type, slot in self.default_models.items():
-            if slot is not None and slot.provider_id == "copaw-local":
-                slot.provider_id = "qwenpaw-local"
+            if slot is not None and slot.provider_id in {
+                "copaw-local",
+                "qwenpaw-local",
+            }:
+                slot.provider_id = "aiarb-local"
                 self.save_active_model(slot, model_type=model_type)
 
         try:
@@ -1124,13 +1127,13 @@ class ProviderManagerPersistenceMixin(
     def _migrate_local_provider_snapshots(self) -> None:
         sources = [
             source
-            for name in ("qwenpaw-local", "copaw-local")
+            for name in ("aiarb-local", "qwenpaw-local", "copaw-local")
             if (source := self.builtin_path / f"{name}.json").is_file()
         ]
         if not sources:
             return
 
-        target = self.plugin_path / "qwenpaw-local.json"
+        target = self.plugin_path / "aiarb-local.json"
         with get_sync_path_lock(target):
             if target.exists():
                 return
@@ -1144,7 +1147,7 @@ class ProviderManagerPersistenceMixin(
                     if not isinstance(snapshot, dict):
                         raise ValueError("Provider snapshot must be an object")
                     migrate_provider_snapshot(snapshot)
-                    merged = {**payload, **snapshot, "id": "qwenpaw-local"}
+                    merged = {**payload, **snapshot, "id": "aiarb-local"}
                     merged.setdefault("name", _LEGACY_LOCAL_PROVIDER_NAME)
                     OpenAIProvider.model_validate(merged)
                 except (OSError, ValueError, TypeError):
@@ -1179,8 +1182,12 @@ class ProviderManagerPersistenceMixin(
             active_model = legacy_data.get("active_llm", {})
             # Migrate built-in providers
             for provider_id, config in builtin_providers.items():
-                if provider_id in {"qwenpaw-local", "copaw-local"}:
-                    target = self.plugin_path / "qwenpaw-local.json"
+                if provider_id in {
+                    "aiarb-local",
+                    "qwenpaw-local",
+                    "copaw-local",
+                }:
+                    target = self.plugin_path / "aiarb-local.json"
                     with get_sync_path_lock(target):
                         if not target.exists():
                             provider = OpenAIProvider(
@@ -1189,7 +1196,7 @@ class ProviderManagerPersistenceMixin(
                                     "is_local": True,
                                     "require_api_key": False,
                                     **config,
-                                    "id": "qwenpaw-local",
+                                    "id": "aiarb-local",
                                 },
                             )
                             provider_persistence.write_provider_snapshot(
@@ -1259,8 +1266,11 @@ class ProviderManagerPersistenceMixin(
         if not active_model:
             return
         try:
-            if active_model.get("provider_id") == "copaw-local":
-                active_model["provider_id"] = "qwenpaw-local"
+            if active_model.get("provider_id") in {
+                "copaw-local",
+                "qwenpaw-local",
+            }:
+                active_model["provider_id"] = "aiarb-local"
             migrated = ModelSlotConfig.model_validate(active_model)
             self.active_model = migrated
             self.save_active_model(migrated)
@@ -1322,7 +1332,7 @@ class ProviderManagerPersistenceMixin(
                 model_type,
             )
 
-        # Migrate copaw-local to qwenpaw-local for backwards compatibility
+        # Migrate legacy local provider ids to aiarb-local.
         self._migrate_copaw_config()
 
     @staticmethod

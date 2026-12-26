@@ -684,13 +684,13 @@ class TestConfigureProvidersInteractive:
         manager,
         monkeypatch,
     ):
-        p = FakeProvider("qwenpaw-local", is_local=True, require_api_key=False)
-        manager._providers["qwenpaw-local"] = p
+        p = FakeProvider("aiarb-local", is_local=True, require_api_key=False)
+        manager._providers["aiarb-local"] = p
         activated = []
         monkeypatch.setattr(
             pcmd,
             "_configure_provider_api_key",
-            lambda provider_id, api: "qwenpaw-local",
+            lambda provider_id, api: "aiarb-local",
         )
         monkeypatch.setattr(
             pcmd,
@@ -1364,7 +1364,7 @@ def test_unavailable_plugin_provider_connection_change_invalidates_snapshot(
     from qwenpaw.providers import provider_manager as managers
     from qwenpaw.providers import provider_manager_persistence as persistence
 
-    monkeypatch.setattr(utils, "is_qwenpaw_running", lambda: False)
+    monkeypatch.setattr(utils, "is_aiarb_running", lambda: False)
     # Exercise persistence without reading the user's encryption key store.
     monkeypatch.setattr(
         persistence,
@@ -1477,7 +1477,7 @@ def test_plugin_model_command_persists_owned_snapshot(
     from qwenpaw.providers.openai_provider import OpenAIProvider
 
     monkeypatch.setattr(managers, "SECRET_DIR", tmp_path)
-    monkeypatch.setattr(utils, "is_qwenpaw_running", lambda: False)
+    monkeypatch.setattr(utils, "is_aiarb_running", lambda: False)
     manager = managers.ProviderManager()
     asyncio.run(
         manager.register_plugin_provider_async(

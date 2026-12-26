@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
 """Integration tests for backup restore helpers + config agent ids.
 
-Covers src/qwenpaw/backup/_ops/restore.py (145 uncovered) and
-src/qwenpaw/config/config.py agent-id helpers (167 uncovered).
+Covers src/aiarb/backup/_ops/restore.py (145 uncovered) and
+src/aiarb/config/config.py agent-id helpers (167 uncovered).
 """
 
 from __future__ import annotations

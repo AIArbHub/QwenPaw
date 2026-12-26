@@ -173,7 +173,9 @@ export default function SettingsApp() {
             <ChunkRecoverySuspense
               fallback={
                 <div className={styles.loading}>
-                  <Spin tip={t("common.loading")}><div /></Spin>
+                  <Spin tip={t("common.loading")}>
+                    <div />
+                  </Spin>
                 </div>
               }
             >

@@ -1419,8 +1419,8 @@ def test_inject_reasoning_content_empty_list() -> None:
 
 def test_enable_reasoning_fallback_for_agentscope_messages() -> None:
     formatter = SimpleNamespace(
-        _AIARB_supports_reasoning_content_fallback=True,
-        _AIARB_require_reasoning_content=False,
+        _aiarb_supports_reasoning_content_fallback=True,
+        _aiarb_require_reasoning_content=False,
     )
     provider_model = SimpleNamespace(formatter=formatter)
     token_wrapper = SimpleNamespace(_model=provider_model)
@@ -1440,7 +1440,7 @@ def test_enable_reasoning_fallback_for_agentscope_messages() -> None:
     )
 
     assert result is True
-    assert formatter._AIARB_require_reasoning_content is True
+    assert formatter._aiarb_require_reasoning_content is True
     assert len(messages[0].content) == 1
     assert isinstance(messages[0].content[0], TextBlock)
     assert messages[0].content[0].text == "previous reply"
@@ -1448,8 +1448,8 @@ def test_enable_reasoning_fallback_for_agentscope_messages() -> None:
 
 def test_enabled_reasoning_fallback_allows_concurrent_retry() -> None:
     formatter = SimpleNamespace(
-        _AIARB_supports_reasoning_content_fallback=True,
-        _AIARB_require_reasoning_content=True,
+        _aiarb_supports_reasoning_content_fallback=True,
+        _aiarb_require_reasoning_content=True,
     )
     model = SimpleNamespace(formatter=formatter)
     messages = [
@@ -1467,7 +1467,7 @@ def test_enabled_reasoning_fallback_allows_concurrent_retry() -> None:
         (),
         {"messages": messages},
     )
-    assert formatter._AIARB_require_reasoning_content is True
+    assert formatter._aiarb_require_reasoning_content is True
 
 
 def test_reasoning_fallback_rejects_unsupported_formatter() -> None:
@@ -1718,8 +1718,8 @@ async def test_stream_recovers_agentscope_msg_via_formatter_fallback() -> None:
             "real tool reasoning",
             " ",
         ]
-        assert inner.formatter._AIARB_require_reasoning_content is True
-        assert inner.formatter._AIARB_omit_thinking_ids == set()
+        assert inner.formatter._aiarb_require_reasoning_content is True
+        assert inner.formatter._aiarb_omit_thinking_ids == set()
         assert cache.get(model_key, "needs_reasoning_content") is True
         assert [block.type for block in messages[0].content] == [
             "thinking",

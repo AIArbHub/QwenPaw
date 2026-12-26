@@ -202,15 +202,15 @@ function SkillPoolPage() {
                   <button
                     type="button"
                     className={
-                      pool.activeCategory === "all"
+                      pool.activeCategory === "__all__"
                         ? styles.categoryTabActive
                         : styles.categoryTab
                     }
-                    onClick={() => pool.setActiveCategory("all")}
+                    onClick={() => pool.setActiveCategory("__all__")}
                   >
                     {t("skills.allCategories", "全部")}
                   </button>
-                  {pool.categories.map((cat) => (
+                  {pool.categories.map(([cat]) => (
                     <button
                       key={cat}
                       type="button"
@@ -240,17 +240,11 @@ function SkillPoolPage() {
                     },
                     {
                       key: "ask",
-                      label: t(
-                        "skillPool.policyAsk",
-                        "每次询问",
-                      ),
+                      label: t("skillPool.policyAsk", "每次询问"),
                     },
                     {
                       key: "never",
-                      label: t(
-                        "skillPool.policyNever",
-                        "从不自动更新",
-                      ),
+                      label: t("skillPool.policyNever", "从不自动更新"),
                     },
                   ],
                   selectedKeys: [builtinUpdatePolicy],
@@ -271,8 +265,8 @@ function SkillPoolPage() {
                   {builtinUpdatePolicy === "safe_update"
                     ? t("skillPool.policySafeUpdateShort", "智能")
                     : builtinUpdatePolicy === "ask"
-                      ? t("skillPool.policyAskShort", "询问")
-                      : t("skillPool.policyNeverShort", "从不")}
+                    ? t("skillPool.policyAskShort", "询问")
+                    : t("skillPool.policyNeverShort", "从不")}
                 </Button>
               </Dropdown>
             </>

@@ -468,8 +468,8 @@ cd console && npm ci && npm run build
 cd ..
 
 # Copy console build output to package directory
-mkdir -p src/qwenpaw/console
-cp -R console/dist/. src/qwenpaw/console/
+mkdir -p src/aiarb/console
+cp -R console/dist/. src/aiarb/console/
 
 # Install Python package
 pip install -e .

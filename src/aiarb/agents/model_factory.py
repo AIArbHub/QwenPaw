@@ -695,13 +695,13 @@ async def _normalize_messages_for_formatter(
         base_formatter_class,
         OpenAIResponseFormatter,
     )
-    if getattr(formatter_instance, "_qwenpaw_force_strip_media", False):
+    if getattr(formatter_instance, "_aiarb_force_strip_media", False):
         supports_multimodal = False
     strip_audio = bool(
-        getattr(formatter_instance, "_qwenpaw_force_strip_audio", False),
+        getattr(formatter_instance, "_aiarb_force_strip_audio", False),
     )
     strip_video = bool(
-        getattr(formatter_instance, "_qwenpaw_force_strip_video", False),
+        getattr(formatter_instance, "_aiarb_force_strip_video", False),
     )
 
     if is_anthropic_formatter:
@@ -739,10 +739,10 @@ async def _normalize_messages_for_formatter(
     # the payload and the retry must not be spent on it.
     try:
         # pylint: disable=protected-access
-        formatter_instance._qwenpaw_last_wire_max_image_side = (
+        formatter_instance._aiarb_last_wire_max_image_side = (
             max(observed_sides) if observed_sides else 0
         )
-        formatter_instance._qwenpaw_last_wire_resizable_images = len(
+        formatter_instance._aiarb_last_wire_resizable_images = len(
             observed_sides,
         )
     except (AttributeError, TypeError):
@@ -775,7 +775,7 @@ def _carries_media_payload(formatted: Any) -> bool:
     )
 
 
-def _qwenpaw_cap_media(
+def _aiarb_cap_media(
     formatter: Any,
     source: Any,
     kind: str,
@@ -1623,13 +1623,13 @@ def _is_block_dropped_by_formatter(
 
 def _effective_thinking_omit_ids(formatter: "FormatterBase") -> set[str]:
     """Share active reasoning omissions between wire relay and counting."""
-    if getattr(formatter, "_qwenpaw_require_reasoning_content", False) or not (
+    if getattr(formatter, "_aiarb_require_reasoning_content", False) or not (
         getattr(formatter, "relay_reasoning_content", True)
     ):
         return set()
     return {
         str(item)
-        for item in getattr(formatter, "_qwenpaw_omit_thinking_ids", set())
+        for item in getattr(formatter, "_aiarb_omit_thinking_ids", set())
     }
 
 
@@ -1937,13 +1937,13 @@ def _create_file_block_support_formatter(
             """
             can_omit = supports_thinking_omission and not getattr(
                 self,
-                "_qwenpaw_require_reasoning_content",
+                "_aiarb_require_reasoning_content",
                 False,
             )
             accepted_ids = (
                 {str(item) for item in block_ids} if can_omit else set()
             )
-            setattr(self, "_qwenpaw_omit_thinking_ids", accepted_ids)
+            setattr(self, "_aiarb_omit_thinking_ids", accepted_ids)
             return can_omit
 
         def _prepare_messages_for_token_counting(
@@ -2026,7 +2026,7 @@ def _create_file_block_support_formatter(
                 # at all.  Account it here — at the block's own position
                 # in the wire order — so a request carrying video is
                 # bounded like any other media.
-                capped = _qwenpaw_cap_media(self, source, "video")
+                capped = _aiarb_cap_media(self, source, "video")
                 if capped is not None:
                     return capped
                 formatted = _format_anthropic_video_data_block(
@@ -2041,7 +2041,7 @@ def _create_file_block_support_formatter(
                 seen.add(key)
             return formatted
 
-        def _qwenpaw_video_block(self, block):
+        def _aiarb_video_block(self, block):
             """Render a marked video block as its substitution placeholder.
 
             Video is substituted into the request around the formatter's
@@ -2058,7 +2058,7 @@ def _create_file_block_support_formatter(
             if marker is None:
                 return None
             source = getattr(block, "source", None)
-            capped = _qwenpaw_cap_media(self, source, "video")
+            capped = _aiarb_cap_media(self, source, "video")
             if capped is not None:
                 return capped
             return {
@@ -2078,7 +2078,7 @@ def _create_file_block_support_formatter(
             Only a base that defines this hook calls it — on the other
             bases it lives on our subclass as dead code.
             """
-            video = self._qwenpaw_video_block(block)
+            video = self._aiarb_video_block(block)
             if video is not None:
                 return video
             return super()._format_openai_data_block(block)
@@ -2091,7 +2091,7 @@ def _create_file_block_support_formatter(
             subclass as dead code for the OpenAI / Anthropic / Gemini
             bases.
             """
-            video = self._qwenpaw_video_block(block)
+            video = self._aiarb_video_block(block)
             if video is not None:
                 return video
             return super()._format_dashscope_data_block(block)
@@ -2104,9 +2104,9 @@ def _create_file_block_support_formatter(
 
             # A formatter failure must not leave media evidence from a
             # previous request behind for the capability fallback layer.
-            self._qwenpaw_last_wire_media_count = 0
-            self._qwenpaw_last_wire_audio_count = 0
-            self._qwenpaw_last_wire_video_count = 0
+            self._aiarb_last_wire_media_count = 0
+            self._aiarb_last_wire_audio_count = 0
+            self._aiarb_last_wire_video_count = 0
 
             def _battr(block, key, default=None):
                 """Get attribute from dict or Pydantic block."""
@@ -2273,7 +2273,7 @@ def _create_file_block_support_formatter(
             )
             require_reasoning = getattr(
                 self,
-                "_qwenpaw_require_reasoning_content",
+                "_aiarb_require_reasoning_content",
                 False,
             )
             should_inject_reasoning = has_reasoning or require_reasoning
@@ -2349,24 +2349,24 @@ def _create_file_block_support_formatter(
                             out_msg.setdefault("reasoning_content", " ")
 
             wire_messages = _strip_top_level_message_name(messages)
-            self._qwenpaw_last_wire_media_count = _count_wire_media_blocks(
+            self._aiarb_last_wire_media_count = _count_wire_media_blocks(
                 wire_messages,
             )
             # Largest encoded image on this wire payload. The media recovery
             # uses it to notice that a smaller budget cannot change the
             # image, which would make the retry byte-for-byte identical.
-            self._qwenpaw_last_wire_max_image_bytes = _max_wire_image_bytes(
+            self._aiarb_last_wire_max_image_bytes = _max_wire_image_bytes(
                 wire_messages,
             )
             # Same traversal as the count, so a rejection can name the blocks
             # it is about to strip instead of only saying "some media".
-            self._qwenpaw_last_wire_media_summary = (
+            self._aiarb_last_wire_media_summary = (
                 _describe_wire_media_blocks(wire_messages)
             )
-            self._qwenpaw_last_wire_audio_count = _count_wire_audio_blocks(
+            self._aiarb_last_wire_audio_count = _count_wire_audio_blocks(
                 wire_messages,
             )
-            self._qwenpaw_last_wire_video_count = _count_wire_video_blocks(
+            self._aiarb_last_wire_video_count = _count_wire_video_blocks(
                 wire_messages,
             )
             return wire_messages
@@ -2460,7 +2460,11 @@ def _bind_provider_id_to_model(
     provider_id: str,
 ) -> str:
     """Bind the provider identity resolved by ``ProviderManager``."""
-    bind_provider_id = getattr(model, "bind_qwenpaw_provider_id", None)
+    bind_provider_id = (
+        getattr(model, "bind_aiarb_provider_id", None)
+        or getattr(model, "bind_AIARB_provider_id", None)
+        or getattr(model, "bind_qwenpaw_provider_id", None)
+    )
     if callable(bind_provider_id):
         bind_provider_id(provider_id)
     return provider_id

@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Integration tests for CLI doctor-check helpers.
 
-Covers src/qwenpaw/cli/doctor_checks.py (766 uncovered lines):
+Covers src/aiarb/cli/doctor_checks.py (766 uncovered lines):
 log-path writability, unknown config key scanning, raw config
 loading, URL sanity, environment summary helpers.
 """

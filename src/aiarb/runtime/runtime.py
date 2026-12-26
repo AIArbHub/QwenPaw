@@ -303,7 +303,7 @@ class Runtime:
         finally:
             # Close agent first so governor can flush audit log and persist
             # policy before downstream FINALLY hooks observe the context.
-            # See ``QwenPawAgent.close`` (agents/react_agent.py).
+            # See ``AIArbAgent.close`` (agents/react_agent.py).
             try:
                 agent = getattr(ctx, "agent", None)
                 if agent is not None and hasattr(agent, "close"):

@@ -1093,6 +1093,24 @@ class SkillPoolService:
             )
             if (
                 ws_recorded_hash
+                and ws_actual_hash
+                and ws_recorded_hash != ws_actual_hash
+            ):
+                # The workspace copy no longer matches the content hash
+                # recorded for it — the user edited it. Block unless
+                # overwrite is explicitly requested.
+                return {
+                    "success": False,
+                    "reason": "user_modified",
+                    "workspace_id": ws_id,
+                    "workspace_name": ws_name,
+                    "skill_name": final_name,
+                    "source_version_text": pool_ver,
+                    "current_version_text": ws_ver,
+                    "suggested_name": suggest_conflict_name(final_name),
+                }
+            if (
+                ws_recorded_hash
                 and pool_recorded_hash
                 and ws_recorded_hash == pool_recorded_hash
                 and ws_actual_hash == ws_recorded_hash
@@ -1109,17 +1127,16 @@ class SkillPoolService:
                     "source_version_text": pool_ver,
                     "current_version_text": ws_ver,
                 }
-            # User has edited the workspace copy — block unless
-            # overwrite is explicitly requested.
+            # Version changed but the workspace copy cannot be proven
+            # untouched — require confirmation before upgrading.
             return {
                 "success": False,
-                "reason": "user_modified",
+                "reason": "builtin_upgrade",
                 "workspace_id": ws_id,
                 "workspace_name": ws_name,
                 "skill_name": final_name,
                 "source_version_text": pool_ver,
                 "current_version_text": ws_ver,
-                "suggested_name": suggest_conflict_name(final_name),
             }
         return {
             "success": False,

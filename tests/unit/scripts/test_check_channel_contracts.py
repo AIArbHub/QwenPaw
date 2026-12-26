@@ -67,7 +67,7 @@ def _alpha_contract(
 def _build_repo(repo_root: Path) -> None:
     _write(
         repo_root,
-        "src/qwenpaw/app/channels/registry.py",
+        "src/aiarb/app/channels/registry.py",
         """
         _BUILTIN_SPECS = {
             "alpha": (".alpha", "AlphaChannel"),
@@ -77,17 +77,17 @@ def _build_repo(repo_root: Path) -> None:
     )
     _write(
         repo_root,
-        "src/qwenpaw/app/channels/base.py",
+        "src/aiarb/app/channels/base.py",
         "class BaseChannel: pass\n",
     )
     _write(
         repo_root,
-        "src/qwenpaw/app/channels/alpha/__init__.py",
+        "src/aiarb/app/channels/alpha/__init__.py",
         "from .channel import AlphaChannel\n",
     )
     _write(
         repo_root,
-        "src/qwenpaw/app/channels/alpha/channel.py",
+        "src/aiarb/app/channels/alpha/channel.py",
         """
         from ..base import BaseChannel
 
@@ -103,7 +103,7 @@ def _build_repo(repo_root: Path) -> None:
     )
     _write(
         repo_root,
-        "src/qwenpaw/app/channels/sip/__init__.py",
+        "src/aiarb/app/channels/sip/__init__.py",
         """
         # UTF-8 fixture: 中文 — SIP can live in a package initializer.
         from ..base import BaseChannel
@@ -156,7 +156,7 @@ def test_analyze_repository_uses_registry_and_utf8_ast(
 
 def test_registry_key_drives_canonical_test_filename(tmp_path: Path) -> None:
     _build_repo(tmp_path)
-    registry = tmp_path / "src/qwenpaw/app/channels/registry.py"
+    registry = tmp_path / "src/aiarb/app/channels/registry.py"
     registry.write_text(
         registry.read_text(encoding="utf-8").replace('"alpha"', '"primary"'),
         encoding="utf-8",
@@ -196,7 +196,7 @@ def test_dynamic_registry_fails_closed(
     _build_repo(tmp_path)
     _write(
         tmp_path,
-        "src/qwenpaw/app/channels/registry.py",
+        "src/aiarb/app/channels/registry.py",
         registry_source,
     )
 
@@ -206,7 +206,7 @@ def test_dynamic_registry_fails_closed(
 
 def test_registry_allows_known_read_only_views(tmp_path: Path) -> None:
     _build_repo(tmp_path)
-    registry = tmp_path / "src/qwenpaw/app/channels/registry.py"
+    registry = tmp_path / "src/aiarb/app/channels/registry.py"
     registry.write_text(
         registry.read_text(encoding="utf-8")
         + "\nkeys = frozenset(_BUILTIN_SPECS.keys())\n"
@@ -224,7 +224,7 @@ def test_registry_key_must_be_runner_safe(tmp_path: Path, key: str) -> None:
     _build_repo(tmp_path)
     _write(
         tmp_path,
-        "src/qwenpaw/app/channels/registry.py",
+        "src/aiarb/app/channels/registry.py",
         f'_BUILTIN_SPECS = {{{key!r}: (".alpha", "AlphaChannel")}}',
     )
 
@@ -236,7 +236,7 @@ def test_package_must_export_registered_class(tmp_path: Path) -> None:
     _build_repo(tmp_path)
     _write(
         tmp_path,
-        "src/qwenpaw/app/channels/alpha/__init__.py",
+        "src/aiarb/app/channels/alpha/__init__.py",
         "# AlphaChannel is intentionally not exported.\n",
     )
 
@@ -258,7 +258,7 @@ def test_source_export_rebinding_is_rejected(
     mutation: str,
 ) -> None:
     _build_repo(tmp_path)
-    package = tmp_path / "src/qwenpaw/app/channels/alpha/__init__.py"
+    package = tmp_path / "src/aiarb/app/channels/alpha/__init__.py"
     package.write_text(
         package.read_text(encoding="utf-8") + "\n" + mutation + "\n",
         encoding="utf-8",
@@ -273,7 +273,7 @@ def test_local_fake_base_channel_is_rejected(tmp_path: Path) -> None:
     _build_repo(tmp_path)
     _write(
         tmp_path,
-        "src/qwenpaw/app/channels/alpha/channel.py",
+        "src/aiarb/app/channels/alpha/channel.py",
         """
         class BaseChannel:
             pass
@@ -292,7 +292,7 @@ def test_unbound_dotted_base_channel_is_rejected(tmp_path: Path) -> None:
     _build_repo(tmp_path)
     _write(
         tmp_path,
-        "src/qwenpaw/app/channels/alpha/channel.py",
+        "src/aiarb/app/channels/alpha/channel.py",
         """
         class AlphaChannel(qwenpaw.app.channels.base.BaseChannel):
             pass

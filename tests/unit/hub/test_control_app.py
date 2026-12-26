@@ -262,7 +262,8 @@ def test_websocket_proxy_relays_real_text_and_binary_frames(
             thread.join(timeout=2)
 
     assert upstream_path == "/api/ws/echo?mode=test"
-    assert upstream_headers["x-AIARB-runtime-token"]
+    # websockets normalizes received header names to lowercase.
+    assert upstream_headers["x-aiarb-runtime-token"]
 
 
 def test_websocket_proxy_rejects_unavailable_runtime(tmp_path: Path) -> None:
@@ -2263,8 +2264,8 @@ def test_community_password_through_authenticated_hub(
         def start(self, record, credentials):
             # Emulate the per-runtime token delivered by the real provisioner.
             monkeypatch.setenv(
-                "QWENPAW_RUNTIME_INTERNAL_TOKEN",
-                credentials["QWENPAW_RUNTIME_INTERNAL_TOKEN"],
+                "AIARB_RUNTIME_INTERNAL_TOKEN",
+                credentials["AIARB_RUNTIME_INTERNAL_TOKEN"],
             )
             return super().start(record, credentials)
 

@@ -110,7 +110,7 @@ async def test_resolves_mcp_secrets_without_fingerprinting_values(
             meta={"updated_at": 42},
         ),
     )
-    await driver_config.save_card(
+    await driver_config.card_store.save(
         DriverCard(
             name="example",
             protocol="mcp",
@@ -153,7 +153,6 @@ async def test_resolves_mcp_secrets_without_fingerprinting_values(
                 ],
             ),
         ),
-        reload_driver=False,
     )
     resolver = HarnessCapabilityResolver(tmp_path, workspace)
 
@@ -200,7 +199,7 @@ async def test_resolves_mcp_secrets_without_fingerprinting_values(
 async def test_skips_disabled_mcp_server(tmp_path: Path) -> None:
     workspace = SimpleNamespace(workspace_dir=tmp_path)
     driver_config = DriverConfigService(workspace)
-    await driver_config.save_card(
+    await driver_config.card_store.save(
         DriverCard(
             name="disabled",
             protocol="mcp",
@@ -210,7 +209,6 @@ async def test_skips_disabled_mcp_server(tmp_path: Path) -> None:
             },
             enabled=False,
         ),
-        reload_driver=False,
     )
 
     capabilities = await HarnessCapabilityResolver(

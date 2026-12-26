@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Integration tests for the QwenPaw CLI surface (coverage sprint 4).
 
-Covers src/qwenpaw/cli/* (CLI & Diagnostics module, 4,390 uncovered
+Covers src/aiarb/cli/* (CLI & Diagnostics module, 4,390 uncovered
 lines, integration coverage 1.9%).
 
 Two tiers:

@@ -469,7 +469,7 @@ def register_native(context, spec):
     provider_class = Adapter
     if (
         context.plugin_id == "local-llamacpp"
-        and spec.id == "qwenpaw-local"
+        and spec.id == "aiarb-local"
         and spec.is_local
     ):
         # Only the managed llama.cpp runtime implements native SystemOne.

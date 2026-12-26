@@ -117,7 +117,7 @@ async def test_management_one_shot_identity_cleanup(
         channel_key="sdk-managed",
         instance_id="management",
         generation=1,
-        qwenpaw_version=__version__,
+        AIARB_version=__version__,
         config={},
         plugin_id="sdk-managed",
         workspace_id=str(tmp_path / "workspace"),

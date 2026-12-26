@@ -67,7 +67,7 @@ def _turn_state(
 
 def _select_backend(
     monkeypatch: pytest.MonkeyPatch,
-    backend: str = "qwenpaw",
+    backend: str = "aiarb",
 ) -> None:
     monkeypatch.setattr(
         "qwenpaw.app.workspace.workspace.load_agent_config_async",

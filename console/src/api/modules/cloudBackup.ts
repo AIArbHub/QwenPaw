@@ -9,8 +9,7 @@ import type {
 } from "../types/cloudBackup";
 
 export const cloudBackupApi = {
-  getConfig: () =>
-    request<CloudBackupConfig>("/cloud-backups/config"),
+  getConfig: () => request<CloudBackupConfig>("/cloud-backups/config"),
 
   saveConfig: (config: CloudBackupConfig) =>
     request<{ ok: boolean }>("/cloud-backups/config", {

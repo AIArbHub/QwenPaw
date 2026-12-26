@@ -3,8 +3,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { DEFAULT_FOCUS_ITEM_IDS, useSidebarStore } from "./sidebarStore";
 
 const FOCUS_ITEMS_STORAGE_KEY = "AIArb_sidebar_focus_items_v4";
-const HIDDEN_PLUGIN_ITEMS_STORAGE_KEY =
-  "AIArb_sidebar_hidden_plugin_items_v4";
+const HIDDEN_PLUGIN_ITEMS_STORAGE_KEY = "AIArb_sidebar_hidden_plugin_items_v4";
 
 describe("sidebarStore", () => {
   beforeEach(() => {

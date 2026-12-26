@@ -39,6 +39,12 @@ class EnvVarSpec:
 
 ENV_VAR_SPECS = (
     EnvVarSpec(
+        "AIARB_SHELL_MEMORY_LIMIT_MB",
+        "0",
+        "hot_runtime",
+        validator=parse_shell_memory_limit,
+    ),
+    EnvVarSpec(
         "AIARB_LLM_STREAM_FIRST_CONTENT_TIMEOUT",
         "30",
         "hot_runtime",

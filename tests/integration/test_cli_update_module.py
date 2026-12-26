@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Integration tests for CLI update command internals.
 
-Covers src/qwenpaw/cli/update_cmd.py (391 uncovered lines):
+Covers src/aiarb/cli/update_cmd.py (391 uncovered lines):
 version comparison, PyPI release selection, install source
 detection, service probing dataclasses.
 """
@@ -179,12 +179,12 @@ def test_detect_source_type_editable() -> None:
     from aiarb.cli.update_cmd import _detect_source_type
 
     direct = {
-        "url": "file:///src/qwenpaw",
+        "url": "file:///src/aiarb",
         "dir_info": {"editable": True},
     }
     kind, url = _detect_source_type(direct)
     assert kind == "editable"
-    assert url == "file:///src/qwenpaw"
+    assert url == "file:///src/aiarb"
 
 
 @pytest.mark.integration

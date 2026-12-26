@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Integration tests for the skills-hub client internals.
 
-Covers src/qwenpaw/agents/skill_system/hub.py (663 uncovered lines):
+Covers src/aiarb/agents/skill_system/hub.py (663 uncovered lines):
 env-driven HTTP configuration, backoff computation, URL building,
 conflict payload construction, cancellation hooks, GitHub response
 cache management.

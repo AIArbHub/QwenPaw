@@ -965,9 +965,7 @@ describe("installed SDK session lifecycle with CoPaw's blank-new hook", () => {
       await waitFor(() => expect(host.adapter.isReady(A)).toBe(true));
       expect(host.current().messages.getMessages()).toEqual([]);
       for (const id of [A, localId]) {
-        expect(
-          localStorage.getItem(`AIArb_pending_user_msg_${id}`),
-        ).toBeNull();
+        expect(localStorage.getItem(`AIArb_pending_user_msg_${id}`)).toBeNull();
       }
 
       await act(async () => host.current().navigate(`/chat/${B}`));

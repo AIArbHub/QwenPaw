@@ -42,7 +42,10 @@ export function useChatCurrentSessionId(): string | null {
   if (scoped !== undefined) return scoped ?? null;
   // The global is set by SessionApi and typed in ChatPage's import graph; a
   // runtime-safe cast keeps this shared module self-contained.
-  return (window as unknown as { currentSessionId?: string }).currentSessionId ?? null;
+  return (
+    (window as unknown as { currentSessionId?: string }).currentSessionId ??
+    null
+  );
 }
 
 /** The agent binding for the current session (scoped or global). */

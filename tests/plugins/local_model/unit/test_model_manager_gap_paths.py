@@ -464,36 +464,47 @@ class TestRecommendedModels:
             lambda: memory_gb,
         )
         models = manager.get_recommended_models()
-        expected = dict.fromkeys(
-            (
-                "agentscope-ai/QwenPaw-Flash-9B-Q4_K_M",
-                "agentscope-ai/QwenPaw-Flash-9B-Q8_0",
-            ),
-            DownloadSource.HUGGINGFACE,
-        )
+        expected = [
+            ("AgentScope/AIArb-Flash-9B-Q4_K_M", DownloadSource.HUGGINGFACE),
+            ("AgentScope/AIArb-Flash-9B-Q8_0", DownloadSource.HUGGINGFACE),
+        ]
         for size, minimum in ((4, 16), (9, 24), (27, 48)):
             if memory_gb >= minimum:
-                model_id = f"agentscope-ai/Piccolo-{size}B-Q8_0"
-                expected[model_id] = DownloadSource.HUGGINGFACE
+                expected.append(
+                    (
+                        f"agentscope-ai/Piccolo-{size}B-Q8_0",
+                        DownloadSource.HUGGINGFACE,
+                    )
+                )
         for size, minimum in ((4, 24), (9, 32), (27, 80)):
             if memory_gb >= minimum:
-                model_id = f"agentscope-ai/Piccolo-{size}B-BF16"
-                expected[model_id] = DownloadSource.HUGGINGFACE
+                expected.append(
+                    (
+                        f"agentscope-ai/Piccolo-{size}B-BF16",
+                        DownloadSource.HUGGINGFACE,
+                    )
+                )
         for size in ("27B", "35B-A3B"):
             for quantization in large_quantizations:
-                model_id = f"agentscope-ai/QwenPaw-Flash-{size}-{quantization}"
-                expected[model_id] = DownloadSource.HUGGINGFACE
-        expected.update(
-            {
-                model_id.replace(
-                    "agentscope-ai/",
-                    "AgentScope/",
-                ): DownloadSource.MODELSCOPE
-                for model_id in list(expected)
-            },
+                expected.append(
+                    (
+                        f"agentscope-ai/QwenPaw-Flash-{size}-{quantization}",
+                        DownloadSource.HUGGINGFACE,
+                    )
+                )
+        # Official mirrors are appended for every recommendation. Newer
+        # AIArb repositories use the same owner on both platforms, so the
+        # mirror can legitimately duplicate an id with a different source.
+        expected.extend(
+            (
+                model_id.replace("agentscope-ai/", "AgentScope/"),
+                DownloadSource.MODELSCOPE,
+            )
+            for model_id, _source in list(expected)
         )
-        assert len(models) == len(expected)
-        assert {model.id: model.source for model in models} == expected
+        assert sorted(
+            (model.id, model.source.value) for model in models
+        ) == sorted((model_id, source.value) for model_id, source in expected)
 
 
 # ---------------------------------------------------------------------------

@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Integration tests for Context & Scroll module internals.
 
-Covers src/qwenpaw/agents/context/* (visual_compression budget +
+Covers src/aiarb/agents/context/* (visual_compression budget +
 precision, scroll sync) — 1,783 uncovered lines.
 """
 

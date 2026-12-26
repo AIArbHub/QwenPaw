@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Integration tests for the ACP server adapter internals.
 
-Covers src/qwenpaw/agents/acp/server.py (671 uncovered lines):
+Covers src/aiarb/agents/acp/server.py (671 uncovered lines):
 prompt text extraction, tool-call input parsing, tool result status
 classification, envelope tracking for stream events.
 """
@@ -21,7 +21,7 @@ async def test_plain_acp_session_requires_mcp_before_session_creation(
 ):
     from unittest.mock import AsyncMock
     from acp import RequestError, text_block
-    from qwenpaw.agents.acp.server import QwenPawACPAgent
+    from qwenpaw.agents.acp.server import AIArbACPAgent
     from qwenpaw.app.mcp import feature_gate
 
     async def unavailable(*_args, **_kwargs):
@@ -31,7 +31,7 @@ async def test_plain_acp_session_requires_mcp_before_session_creation(
 
     async with PluginTestHost(tmp_path / "host"):
         monkeypatch.setattr(feature_gate, "prepare_mcp_for_use", unavailable)
-        agent = QwenPawACPAgent(agent_id="default")
+        agent = AIArbACPAgent(agent_id="default")
         try:
             with pytest.raises(RequestError) as failure:
                 await agent.new_session(cwd="/task", mcp_servers=[])

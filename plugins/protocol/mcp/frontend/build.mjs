@@ -11,7 +11,7 @@ await build({
   alias: {
     "@qwenpaw/plugin-sdk": fileURLToPath(
       new URL(
-        "../../../../src/qwenpaw/plugins/frontend/index.js",
+        "../../../../src/aiarb/plugins/frontend/index.js",
         import.meta.url,
       ),
     ),

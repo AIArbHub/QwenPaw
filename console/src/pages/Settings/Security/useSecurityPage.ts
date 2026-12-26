@@ -188,13 +188,10 @@ export function useSecurityPage() {
     setEditModal(true);
   }, []);
 
-  const openEditRule = useCallback(
-    (rule: MergedRule) => {
-      setEditingRule(rule);
-      setEditModal(true);
-    },
-    [],
-  );
+  const openEditRule = useCallback((rule: MergedRule) => {
+    setEditingRule(rule);
+    setEditModal(true);
+  }, []);
 
   const handleEditSave = useCallback(async () => {
     try {

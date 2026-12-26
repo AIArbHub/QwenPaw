@@ -1,9 +1,4 @@
-import {
-  useState,
-  useEffect,
-  useCallback,
-  useMemo,
-} from "react";
+import { useState, useEffect, useCallback, useMemo } from "react";
 import {
   Input,
   Button,
@@ -70,8 +65,18 @@ function getDateParts(isoTime: string) {
 }
 
 const MONTH_NAMES_ZH = [
-  "1月", "2月", "3月", "4月", "5月", "6月",
-  "7月", "8月", "9月", "10月", "11月", "12月",
+  "1月",
+  "2月",
+  "3月",
+  "4月",
+  "5月",
+  "6月",
+  "7月",
+  "8月",
+  "9月",
+  "10月",
+  "11月",
+  "12月",
 ];
 
 interface TaggedMdFileInfo extends MdFileInfo {
@@ -97,7 +102,9 @@ export default function MemoryPage() {
   const [expandedKeys, setExpandedKeys] = useState<string[]>([]);
 
   const [searchQuery, setSearchQuery] = useState("");
-  const [searchResults, setSearchResults] = useState<TaggedMdFileInfo[] | null>(null);
+  const [searchResults, setSearchResults] = useState<TaggedMdFileInfo[] | null>(
+    null,
+  );
 
   const [reindexing, setReindexing] = useState(false);
   const [uploading, setUploading] = useState(false);
@@ -127,15 +134,25 @@ export default function MemoryPage() {
         const results = await Promise.allSettled(
           agents.map((a) =>
             Promise.all([
-              workspaceApi.listMemoryFiles("daily" as MemorySection, a.id).catch(() => [] as MdFileInfo[]),
-              workspaceApi.listMemoryFiles("digest" as MemorySection, a.id).catch(() => [] as MdFileInfo[]),
+              workspaceApi
+                .listMemoryFiles("daily" as MemorySection, a.id)
+                .catch(() => [] as MdFileInfo[]),
+              workspaceApi
+                .listMemoryFiles("digest" as MemorySection, a.id)
+                .catch(() => [] as MdFileInfo[]),
               workspaceApi.listFiles(a.id).catch(() => [] as MdFileInfo[]),
             ]).then(([daily, digest, working]) => {
               const tag = (arr: MdFileInfo[]): TaggedMdFileInfo[] =>
-                arr.map((f) => ({ ...f, _agentId: a.id, _agentName: a.name || a.id }));
+                arr.map((f) => ({
+                  ...f,
+                  _agentId: a.id,
+                  _agentName: a.name || a.id,
+                }));
               return {
                 files: [...tag(daily), ...tag(digest)],
-                working: tag(working).filter((f) => f.filename.toUpperCase() === "MEMORY.MD"),
+                working: tag(working).filter(
+                  (f) => f.filename.toUpperCase() === "MEMORY.MD",
+                ),
               };
             }),
           ),
@@ -149,17 +166,23 @@ export default function MemoryPage() {
         setFiles(allFiles);
         setWorkingFiles(allWorking);
       } else {
-        const agentId = selectedAgentId === ALL_AGENTS ? undefined : selectedAgentId;
+        const agentId =
+          selectedAgentId === ALL_AGENTS ? undefined : selectedAgentId;
         const [daily, digest, workingList] = await Promise.all([
           workspaceApi.listMemoryFiles("daily" as MemorySection, agentId),
           workspaceApi.listMemoryFiles("digest" as MemorySection, agentId),
           workspaceApi.listFiles(agentId).catch(() => [] as MdFileInfo[]),
         ]);
         setFiles([...daily, ...digest]);
-        setWorkingFiles(workingList.filter((f) => f.filename.toUpperCase() === "MEMORY.MD"));
+        setWorkingFiles(
+          workingList.filter((f) => f.filename.toUpperCase() === "MEMORY.MD"),
+        );
       }
     } catch (err: any) {
-      message.error(err?.message || t("memoryCenter.loadFilesError", "加载记忆文件列表失败"));
+      message.error(
+        err?.message ||
+          t("memoryCenter.loadFilesError", "加载记忆文件列表失败"),
+      );
     } finally {
       setLoading(false);
     }
@@ -193,10 +216,15 @@ export default function MemoryPage() {
       filename: f.filename,
       fileType: "memory" as const,
       agentId: f._agentId,
-      section: f.filename.startsWith("digest/") ? "digest" as const : "daily" as const,
+      section: f.filename.startsWith("digest/")
+        ? ("digest" as const)
+        : ("daily" as const),
     });
 
-    const yearMap = new Map<string, Map<string, Map<string, TaggedMdFileInfo[]>>>();
+    const yearMap = new Map<
+      string,
+      Map<string, Map<string, TaggedMdFileInfo[]>>
+    >();
     for (const f of dailyFiles) {
       const parts = getDateParts(f.modified_time);
       if (!parts) {
@@ -219,22 +247,33 @@ export default function MemoryPage() {
     }
 
     const yearNodes: MemoryTreeNode[] = [];
-    for (const [year, monthMap] of [...yearMap.entries()].sort((a, b) => b[0].localeCompare(a[0]))) {
+    for (const [year, monthMap] of [...yearMap.entries()].sort((a, b) =>
+      b[0].localeCompare(a[0]),
+    )) {
       const yearKey = `daily-${year}`;
       const monthNodes: MemoryTreeNode[] = [];
       let yearCount = 0;
-      for (const [month, dayMap] of [...monthMap.entries()].sort((a, b) => b[0].localeCompare(a[0]))) {
+      for (const [month, dayMap] of [...monthMap.entries()].sort((a, b) =>
+        b[0].localeCompare(a[0]),
+      )) {
         const monthKey = `${yearKey}-${month}`;
         const dayNodes: MemoryTreeNode[] = [];
         let monthCount = 0;
-        for (const [day, dayFiles] of [...dayMap.entries()].sort((a, b) => b[0].localeCompare(a[0]))) {
+        for (const [day, dayFiles] of [...dayMap.entries()].sort((a, b) =>
+          b[0].localeCompare(a[0]),
+        )) {
           const dayKey = `${monthKey}-${day}`;
-          const sorted = dayFiles.sort((a, b) => b.modified_time.localeCompare(a.modified_time));
+          const sorted = dayFiles.sort((a, b) =>
+            b.modified_time.localeCompare(a.modified_time),
+          );
           monthCount += sorted.length;
           yearCount += sorted.length;
-          const dayLabel = year === "unknown"
-            ? t("memoryCenter.noFiles", "暂无")
-            : isZh ? `${parseInt(day)}日` : `Day ${parseInt(day)}`;
+          const dayLabel =
+            year === "unknown"
+              ? t("memoryCenter.noFiles", "暂无")
+              : isZh
+              ? `${parseInt(day)}日`
+              : `Day ${parseInt(day)}`;
           dayNodes.push({
             key: dayKey,
             title: `${dayLabel} (${sorted.length})`,
@@ -242,9 +281,14 @@ export default function MemoryPage() {
             children: sorted.map(buildLeaf),
           });
         }
-        const monthLabel = year === "unknown" ? "—" : isZh
-          ? (MONTH_NAMES_ZH[parseInt(month) - 1] || month)
-          : new Date(2000, parseInt(month) - 1).toLocaleString("en", { month: "long" });
+        const monthLabel =
+          year === "unknown"
+            ? "—"
+            : isZh
+            ? MONTH_NAMES_ZH[parseInt(month) - 1] || month
+            : new Date(2000, parseInt(month) - 1).toLocaleString("en", {
+                month: "long",
+              });
         monthNodes.push({
           key: monthKey,
           title: `${monthLabel} (${monthCount})`,
@@ -295,7 +339,11 @@ export default function MemoryPage() {
           if (node.children && node.children.length > 0) {
             keys.push(node.key);
             const first = node.children[0];
-            if (first.children && first.children.length > 0 && node.key !== "overview") {
+            if (
+              first.children &&
+              first.children.length > 0 &&
+              node.key !== "overview"
+            ) {
               keys.push(first.key);
             }
           }
@@ -310,14 +358,20 @@ export default function MemoryPage() {
       if (!node.filename || !node.fileType) return;
 
       // Determine the agent for the right-side editor
-      const agentId = node.agentId || (selectedAgentId !== ALL_AGENTS ? selectedAgentId : "default");
+      const agentId =
+        node.agentId ||
+        (selectedAgentId !== ALL_AGENTS ? selectedAgentId : "default");
       setEditorAgentId(agentId);
 
       // Build the FileTarget for FilesWorkspace's initialTarget
       if (node.fileType === "working") {
         setInitialTarget({ source: "profile", path: node.filename });
       } else {
-        const section = node.section || (node.filename.startsWith("digest/") ? "digest" : "daily") as "daily" | "digest";
+        const section =
+          node.section ||
+          ((node.filename.startsWith("digest/") ? "digest" : "daily") as
+            | "daily"
+            | "digest");
         setInitialTarget({ source: section, path: node.filename });
       }
     },
@@ -329,16 +383,21 @@ export default function MemoryPage() {
     try {
       if (selectedAgentId === ALL_AGENTS && agents.length > 0) {
         await Promise.allSettled(
-          agents.map((a) => agentsApi.rebuildMemoryIndex(a.id).catch(() => null)),
+          agents.map((a) =>
+            agentsApi.rebuildMemoryIndex(a.id).catch(() => null),
+          ),
         );
         message.success(t("memoryCenter.reindexSuccess", "记忆索引重建成功"));
       } else {
-        const agentId = selectedAgentId === ALL_AGENTS ? undefined : selectedAgentId;
+        const agentId =
+          selectedAgentId === ALL_AGENTS ? undefined : selectedAgentId;
         await agentsApi.rebuildMemoryIndex(agentId || "default");
         message.success(t("memoryCenter.reindexSuccess", "记忆索引重建成功"));
       }
     } catch (err: any) {
-      message.error(err?.message || t("memoryCenter.reindexFailed", "重建索引失败"));
+      message.error(
+        err?.message || t("memoryCenter.reindexFailed", "重建索引失败"),
+      );
     } finally {
       setReindexing(false);
     }
@@ -369,7 +428,13 @@ export default function MemoryPage() {
 
   const agentOptions = useMemo(() => {
     const opts = agents.map((a) => ({ label: a.name || a.id, value: a.id }));
-    return [{ label: t("memoryCenter.allAgents", "全部智能体"), value: ALL_AGENTS as string }, ...opts];
+    return [
+      {
+        label: t("memoryCenter.allAgents", "全部智能体"),
+        value: ALL_AGENTS as string,
+      },
+      ...opts,
+    ];
   }, [agents, t]);
 
   const dailyCount = useMemo(
@@ -382,8 +447,10 @@ export default function MemoryPage() {
   );
 
   const isGroupKey = (key: string): boolean =>
-    key === "daily" || key === "digest" || key === "overview" || key.startsWith("daily-");
-
+    key === "daily" ||
+    key === "digest" ||
+    key === "overview" ||
+    key.startsWith("daily-");
 
   return (
     <section className={styles.page} aria-label={t("nav.memory", "记忆中心")}>
@@ -410,10 +477,18 @@ export default function MemoryPage() {
             optionFilterProp="label"
           />
           <Tooltip title={t("common.refresh", "刷新")}>
-            <Button icon={<ReloadOutlined />} onClick={fetchAll} loading={loading} />
+            <Button
+              icon={<ReloadOutlined />}
+              onClick={fetchAll}
+              loading={loading}
+            />
           </Tooltip>
           <Tooltip title={t("memoryCenter.reindex", "重建索引")}>
-            <Button icon={<CloudSyncOutlined />} onClick={handleReindex} loading={reindexing} />
+            <Button
+              icon={<CloudSyncOutlined />}
+              onClick={handleReindex}
+              loading={reindexing}
+            />
           </Tooltip>
         </div>
       </header>
@@ -446,7 +521,9 @@ export default function MemoryPage() {
             ) : (
               <>
                 <div className={styles.searchResultsHeader}>
-                  {t("memoryCenter.searchResultsCount", "{{count}} 条结果", { count: searchResults.length })}
+                  {t("memoryCenter.searchResultsCount", "{{count}} 条结果", {
+                    count: searchResults.length,
+                  })}
                 </div>
                 <div className={styles.searchResultsList}>
                   {searchResults.map((f, idx) => (
@@ -456,7 +533,11 @@ export default function MemoryPage() {
                       className={styles.searchResultItem}
                       title={f.filename}
                       onClick={() => {
-                        const agentId = f._agentId || (selectedAgentId !== ALL_AGENTS ? selectedAgentId : "default");
+                        const agentId =
+                          f._agentId ||
+                          (selectedAgentId !== ALL_AGENTS
+                            ? selectedAgentId
+                            : "default");
                         setEditorAgentId(agentId);
                         const section: "daily" | "digest" =
                           f.filename.startsWith("digest/") ? "digest" : "daily";
@@ -467,11 +548,15 @@ export default function MemoryPage() {
                     >
                       <div className={styles.searchResultInfo}>
                         <FileTextOutlined className={styles.searchResultIcon} />
-                        <span className={styles.searchResultPath}>{f.filename}</span>
+                        <span className={styles.searchResultPath}>
+                          {f.filename}
+                        </span>
                       </div>
                       {f._agentName && selectedAgentId === ALL_AGENTS && (
                         <div className={styles.searchResultSnippet}>
-                          <Tag color="blue" className={styles.agentTag}>{f._agentName}</Tag>
+                          <Tag color="blue" className={styles.agentTag}>
+                            {f._agentName}
+                          </Tag>
                         </div>
                       )}
                     </button>
@@ -513,7 +598,9 @@ export default function MemoryPage() {
               </div>
             </div>
             {loading ? (
-              <div className={styles.loadingCenter}><Spin /></div>
+              <div className={styles.loadingCenter}>
+                <Spin />
+              </div>
             ) : files.length === 0 && workingFiles.length === 0 ? (
               <div className={styles.emptyEditor}>
                 <InboxOutlined className={styles.emptyEditorIcon} />
@@ -526,12 +613,16 @@ export default function MemoryPage() {
                 <Tree
                   treeData={treeData}
                   expandedKeys={expandedKeys}
-                  onExpand={(keys: React.Key[]) => setExpandedKeys(keys as string[])}
+                  onExpand={(keys: React.Key[]) =>
+                    setExpandedKeys(keys as string[])
+                  }
                   onSelect={(keys, _info) => {
                     const key = keys[0] as string;
                     if (!key || isGroupKey(key)) return;
                     // Find the node from treeData
-                    const findNode = (nodes: MemoryTreeNode[]): MemoryTreeNode | undefined => {
+                    const findNode = (
+                      nodes: MemoryTreeNode[],
+                    ): MemoryTreeNode | undefined => {
                       for (const n of nodes) {
                         if (n.key === key) return n;
                         if (n.children) {
@@ -552,7 +643,9 @@ export default function MemoryPage() {
                         <span className={styles.groupNodeTitle}>
                           <HomeOutlined className={styles.groupNodeIcon} />
                           {t("memoryCenter.overview", "概览")}
-                          <span className={styles.groupNodeCount}>({workingFiles.length})</span>
+                          <span className={styles.groupNodeCount}>
+                            ({workingFiles.length})
+                          </span>
                         </span>
                       );
                     }
@@ -561,7 +654,9 @@ export default function MemoryPage() {
                         <span className={styles.groupNodeTitle}>
                           <CalendarOutlined className={styles.groupNodeIcon} />
                           {t("memoryCenter.dailyMemory", "每日记忆")}
-                          <span className={styles.groupNodeCount}>({dailyCount})</span>
+                          <span className={styles.groupNodeCount}>
+                            ({dailyCount})
+                          </span>
                         </span>
                       );
                     }
@@ -570,18 +665,32 @@ export default function MemoryPage() {
                         <span className={styles.groupNodeTitle}>
                           <BulbOutlined className={styles.groupNodeIcon} />
                           {t("memoryCenter.digestMemory", "长期知识")}
-                          <span className={styles.groupNodeCount}>({digestCount})</span>
+                          <span className={styles.groupNodeCount}>
+                            ({digestCount})
+                          </span>
                         </span>
                       );
                     }
                     if (isGroupKey(node.key)) {
-                      return <span className={styles.dateNodeTitle}>{node.title}</span>;
+                      return (
+                        <span className={styles.dateNodeTitle}>
+                          {node.title}
+                        </span>
+                      );
                     }
                     if (node.isLeaf && node.filename) {
                       const isWorking = node.fileType === "working";
                       const fileInfo = isWorking
-                        ? workingFiles.find((f) => f.filename === node.filename && f._agentId === node.agentId)
-                        : files.find((f) => f.filename === node.filename && f._agentId === node.agentId);
+                        ? workingFiles.find(
+                            (f) =>
+                              f.filename === node.filename &&
+                              f._agentId === node.agentId,
+                          )
+                        : files.find(
+                            (f) =>
+                              f.filename === node.filename &&
+                              f._agentId === node.agentId,
+                          );
                       const agentLabel = fileInfo?._agentName;
                       const isCrossAgent = selectedAgentId === ALL_AGENTS;
                       return (
@@ -589,10 +698,14 @@ export default function MemoryPage() {
                           <div className={styles.fileInfo}>
                             <FileTextOutlined className={styles.fileIcon} />
                             <Tooltip title={node.filename} placement="topLeft">
-                              <span className={styles.fileName}>{shortName(node.filename)}</span>
+                              <span className={styles.fileName}>
+                                {shortName(node.filename)}
+                              </span>
                             </Tooltip>
                             {isCrossAgent && agentLabel && (
-                              <Tag color="blue" className={styles.agentTag}>{agentLabel}</Tag>
+                              <Tag color="blue" className={styles.agentTag}>
+                                {agentLabel}
+                              </Tag>
                             )}
                             {fileInfo && (
                               <span className={styles.fileSize}>

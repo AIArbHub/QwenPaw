@@ -167,9 +167,7 @@ describe("Sidebar navigation — A#84552933 应用导航入口", () => {
   });
 
   it("inbox is in primary.bottom location (parallel to settings gear)", () => {
-    const inboxEntry = BUILTIN_MENU.find(
-      (item) => item.id === "core.inbox",
-    );
+    const inboxEntry = BUILTIN_MENU.find((item) => item.id === "core.inbox");
     expect(inboxEntry).toBeDefined();
     expect(inboxEntry!.location).toBe("primary.bottom");
   });

@@ -247,7 +247,11 @@ export const workspaceApi = {
   },
 
   listFiles: (agentId?: string) =>
-    request<MdFileInfo[]>(agentId ? `/workspace/files?agent_id=${encodeURIComponent(agentId)}` : "/workspace/files").then((files) =>
+    request<MdFileInfo[]>(
+      agentId
+        ? `/workspace/files?agent_id=${encodeURIComponent(agentId)}`
+        : "/workspace/files",
+    ).then((files) =>
       files.map((file) => ({
         ...file,
         updated_at: new Date(file.modified_time).getTime(),
@@ -314,7 +318,9 @@ export const workspaceApi = {
     return await response.json();
   },
   listMemoryFiles: (section: MemorySection, agentId?: string) =>
-    request<MdFileInfo[]>(workspaceQuery("/workspace/memory", { section, agent_id: agentId })),
+    request<MdFileInfo[]>(
+      workspaceQuery("/workspace/memory", { section, agent_id: agentId }),
+    ),
 
   loadMemoryFile: (memoryPath: string, section: MemorySection) =>
     request<MdFileContent>(
@@ -366,13 +372,26 @@ export const workspaceApi = {
 
   // System prompt files management
   getSystemPromptFiles: (agentId?: string) =>
-    request<string[]>(agentId ? `/workspace/system-prompt-files?agent_id=${encodeURIComponent(agentId)}` : "/workspace/system-prompt-files"),
+    request<string[]>(
+      agentId
+        ? `/workspace/system-prompt-files?agent_id=${encodeURIComponent(
+            agentId,
+          )}`
+        : "/workspace/system-prompt-files",
+    ),
 
   setSystemPromptFiles: (files: string[], agentId?: string) =>
-    request<string[]>(agentId ? `/workspace/system-prompt-files?agent_id=${encodeURIComponent(agentId)}` : "/workspace/system-prompt-files", {
-      method: "PUT",
-      body: JSON.stringify(files),
-    }),
+    request<string[]>(
+      agentId
+        ? `/workspace/system-prompt-files?agent_id=${encodeURIComponent(
+            agentId,
+          )}`
+        : "/workspace/system-prompt-files",
+      {
+        method: "PUT",
+        body: JSON.stringify(files),
+      },
+    ),
 
   // Coding Mode – full file tree (all file types)
   listCodeFiles: () =>

@@ -718,11 +718,11 @@ AIARB also supports spawning ephemeral sub-tasks **within the current project**.
 
 ### fork=True Behavior by Environment
 
-| Environment                              | Behavior                                                                                                         |
-| ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| Coding Mode ON + project_dir is git repo | Creates a **git worktree** under `<project_dir>/.AIARB/worktrees/`. Subagent works in the isolated worktree.   |
-| Coding Mode OFF + workspace is git repo  | Creates a **git worktree** under `<workspace_dir>/.AIARB/worktrees/`. Subagent works in the isolated worktree. |
-| No git repo available                    | **In-place fork**: inherits conversation context, works in the same directory as the parent. No file isolation.  |
+| Environment                              | Behavior                                                                                                        |
+| ---------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| Coding Mode ON + project_dir is git repo | Creates a **git worktree** under `<project_dir>/.AIARB/worktrees/`. Subagent works in the isolated worktree.    |
+| Coding Mode OFF + workspace is git repo  | Creates a **git worktree** under `<workspace_dir>/.AIARB/worktrees/`. Subagent works in the isolated worktree.  |
+| No git repo available                    | **In-place fork**: inherits conversation context, works in the same directory as the parent. No file isolation. |
 
 The core guarantee of `fork=True` is **conversation context inheritance**. Git worktree isolation is an automatic bonus when the project is a git repository.
 

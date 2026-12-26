@@ -22,7 +22,7 @@ only adds the parts those tests leave out:
   failure);
 * ``load_config``/``save_config`` behaviour when ``stat`` fails;
 * legacy heartbeat / last-dispatch / last-api fallbacks;
-* ``is_qwenpaw_running`` socket probing;
+* ``is_aiarb_running`` socket probing;
 * ``sanitize_mcp_clients`` in-place pruning.
 
 🔴 Isolation note (measured, not assumed): ``qwenpaw.agents.tools`` calls
@@ -1566,7 +1566,7 @@ class TestRuntimeFilePaths:
 
 
 # ---------------------------------------------------------------------------
-# is_qwenpaw_running
+# is_aiarb_running
 # ---------------------------------------------------------------------------
 
 
@@ -1608,7 +1608,7 @@ class TestIsQwenpawRunning:
     def test_no_api_address_means_not_running(self, monkeypatch, fake_socket):
         monkeypatch.setattr(cu, "read_last_api", lambda: None)
 
-        assert cu.is_qwenpaw_running() is False
+        assert cu.is_aiarb_running() is False
         assert fake_socket.created == []
 
     @pytest.mark.parametrize(
@@ -1619,7 +1619,7 @@ class TestIsQwenpawRunning:
         monkeypatch.setattr(cu, "read_last_api", lambda: (host, 8000))
         fake_socket.results = [0]
 
-        assert cu.is_qwenpaw_running() is True
+        assert cu.is_aiarb_running() is True
         assert fake_socket.probed == (host, 8000)
         assert fake_socket.created == [(family, socket.SOCK_STREAM)]
 
@@ -1627,13 +1627,13 @@ class TestIsQwenpawRunning:
         monkeypatch.setattr(cu, "read_last_api", lambda: ("127.0.0.1", 8000))
         fake_socket.results = [getattr(socket, "ECONNREFUSED", 111)]
 
-        assert cu.is_qwenpaw_running() is False
+        assert cu.is_aiarb_running() is False
 
     def test_socket_exception_is_swallowed(self, monkeypatch, fake_socket):
         monkeypatch.setattr(cu, "read_last_api", lambda: ("127.0.0.1", 8000))
         fake_socket.raised = OSError("network unreachable")
 
-        assert cu.is_qwenpaw_running() is False
+        assert cu.is_aiarb_running() is False
 
     def test_read_failure_is_swallowed(self, monkeypatch, fake_socket):
         def boom():
@@ -1641,7 +1641,7 @@ class TestIsQwenpawRunning:
 
         monkeypatch.setattr(cu, "read_last_api", boom)
 
-        assert cu.is_qwenpaw_running() is False
+        assert cu.is_aiarb_running() is False
 
     def test_socket_construction_failure_is_swallowed(
         self,
@@ -1655,7 +1655,7 @@ class TestIsQwenpawRunning:
 
         monkeypatch.setattr(cu.socket, "socket", deny)
 
-        assert cu.is_qwenpaw_running() is False
+        assert cu.is_aiarb_running() is False
 
 
 # ---------------------------------------------------------------------------

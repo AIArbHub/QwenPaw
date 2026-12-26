@@ -115,10 +115,7 @@ function StatusBadge({ status }: { status: ReMeMemoryRuntimeStatus | null }) {
 
   if (isError) {
     return (
-      <Badge
-        status="error"
-        text={t("memoryCenter.statusError", "需要关注")}
-      />
+      <Badge status="error" text={t("memoryCenter.statusError", "需要关注")} />
     );
   }
   if (isBusy) {
@@ -138,10 +135,7 @@ function StatusBadge({ status }: { status: ReMeMemoryRuntimeStatus | null }) {
     );
   }
   return (
-    <Badge
-      status="warning"
-      text={t("memoryCenter.statusUnknown", "未知")}
-    />
+    <Badge status="warning" text={t("memoryCenter.statusUnknown", "未知")} />
   );
 }
 
@@ -298,11 +292,7 @@ function MemoryFileEditor({
           <span>{filePath}</span>
         </div>
         <Space>
-          <Button
-            size="small"
-            onClick={onClose}
-            disabled={loading || saving}
-          >
+          <Button size="small" onClick={onClose} disabled={loading || saving}>
             {t("common.close", "关闭")}
           </Button>
           <Button
@@ -356,9 +346,9 @@ export function MemoryCenterPanel({ agentId }: MemoryCenterPanelProps) {
   const [selectedDailyFile, setSelectedDailyFile] = useState<string | null>(
     null,
   );
-  const [selectedDigestFile, setSelectedDigestFile] = useState<
-    string | null
-  >(null);
+  const [selectedDigestFile, setSelectedDigestFile] = useState<string | null>(
+    null,
+  );
 
   // Memory graph
   const [graphData, setGraphData] = useState<{
@@ -394,9 +384,7 @@ export function MemoryCenterPanel({ agentId }: MemoryCenterPanelProps) {
       setDigestFiles(digest);
     } catch (err) {
       console.error("Failed to load memory files:", err);
-      message.error(
-        t("memoryCenter.loadFilesError", "加载记忆文件列表失败"),
-      );
+      message.error(t("memoryCenter.loadFilesError", "加载记忆文件列表失败"));
     } finally {
       setFilesLoading(false);
     }
@@ -426,10 +414,7 @@ export function MemoryCenterPanel({ agentId }: MemoryCenterPanelProps) {
 
   const handleReindex = () => {
     Modal.confirm({
-      title: t(
-        "memoryCenter.reindexConfirmTitle",
-        "重建记忆索引",
-      ),
+      title: t("memoryCenter.reindexConfirmTitle", "重建记忆索引"),
       content: t(
         "memoryCenter.reindexConfirmDesc",
         "这将清除并重建所有记忆搜索索引，可能需要一些时间。确定继续吗？",
@@ -441,13 +426,10 @@ export function MemoryCenterPanel({ agentId }: MemoryCenterPanelProps) {
         setReindexing(true);
         try {
           await agentsApi.rebuildMemoryIndex(agentId);
-          message.success(
-            t("memoryCenter.reindexSuccess", "记忆索引重建成功"),
-          );
+          message.success(t("memoryCenter.reindexSuccess", "记忆索引重建成功"));
           await loadRuntimeStatus();
         } catch (err) {
-          const detail =
-            err instanceof Error ? err.message : String(err);
+          const detail = err instanceof Error ? err.message : String(err);
           message.error(
             t("memoryCenter.reindexFailed", "重建索引失败: {{error}}", {
               error: detail,
@@ -516,9 +498,7 @@ export function MemoryCenterPanel({ agentId }: MemoryCenterPanelProps) {
                   </Text>
                   <Tag
                     color={
-                      runtimeStatus?.auto_memory.enabled
-                        ? "green"
-                        : "default"
+                      runtimeStatus?.auto_memory.enabled ? "green" : "default"
                     }
                   >
                     {runtimeStatus?.auto_memory.enabled
@@ -555,9 +535,7 @@ export function MemoryCenterPanel({ agentId }: MemoryCenterPanelProps) {
                     {t("memoryCenter.reindexing", "索引重建中")}
                   </Text>
                   {runtimeStatus?.reindexing ? (
-                    <Tag color="processing">
-                      {t("common.yes", "是")}
-                    </Tag>
+                    <Tag color="processing">{t("common.yes", "是")}</Tag>
                   ) : (
                     <Tag>{t("common.no", "否")}</Tag>
                   )}
@@ -627,10 +605,7 @@ export function MemoryCenterPanel({ agentId }: MemoryCenterPanelProps) {
             ) : (
               <Empty
                 image={Empty.PRESENTED_IMAGE_SIMPLE}
-                description={t(
-                  "memoryCenter.graphUnavailable",
-                  "图谱不可用",
-                )}
+                description={t("memoryCenter.graphUnavailable", "图谱不可用")}
               />
             )}
           </Card>
@@ -652,10 +627,7 @@ export function MemoryCenterPanel({ agentId }: MemoryCenterPanelProps) {
                 {t("memoryCenter.reindex", "重建索引")}
               </Button>
               <Text type="secondary" style={{ fontSize: 12 }}>
-                {t(
-                  "memoryCenter.reindexHint",
-                  "清除并重建记忆搜索索引",
-                )}
+                {t("memoryCenter.reindexHint", "清除并重建记忆搜索索引")}
               </Text>
             </Space>
           </Card>
@@ -692,10 +664,7 @@ export function MemoryCenterPanel({ agentId }: MemoryCenterPanelProps) {
             ) : dailyFiles.length === 0 ? (
               <Empty
                 image={Empty.PRESENTED_IMAGE_SIMPLE}
-                description={t(
-                  "memoryCenter.noFiles",
-                  "暂无记忆文件",
-                )}
+                description={t("memoryCenter.noFiles", "暂无记忆文件")}
               />
             ) : (
               <div className={styles.fileTreeContainer}>
@@ -749,10 +718,7 @@ export function MemoryCenterPanel({ agentId }: MemoryCenterPanelProps) {
             ) : digestFiles.length === 0 ? (
               <Empty
                 image={Empty.PRESENTED_IMAGE_SIMPLE}
-                description={t(
-                  "memoryCenter.noFiles",
-                  "暂无记忆文件",
-                )}
+                description={t("memoryCenter.noFiles", "暂无记忆文件")}
               />
             ) : (
               <div className={styles.fileTreeContainer}>

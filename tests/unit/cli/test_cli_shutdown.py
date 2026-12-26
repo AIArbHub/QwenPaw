@@ -308,8 +308,8 @@ def test_find_windows_wrapper_ancestor_pids(monkeypatch) -> None:
     monkeypatch.setattr(
         "qwenpaw.cli.shutdown_cmd._windows_process_snapshot",
         lambda: {
-            24692: (1052, "python.exe", "python -m uvicorn qwenpaw.app"),
-            1052: (900, "qwenpaw.exe", ""),
+            24692: (1052, "python.exe", "python -m uvicorn aiarb.app"),
+            1052: (900, "aiarb.exe", ""),
             900: (4, "powershell.exe", "powershell"),
         },
     )

@@ -28,7 +28,7 @@ class LocalProvider(LocalDecisionProviderMixin, OpenAIProvider):
 def local_fixture(monkeypatch):
     # pylint: disable=too-many-statements
     provider = LocalProvider(
-        id="qwenpaw-local",
+        id="aiarb-local",
         name="Local fixture",
         base_url="http://127.0.0.1:9000/v1",
         require_api_key=False,

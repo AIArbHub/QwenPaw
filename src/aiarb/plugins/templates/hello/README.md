@@ -27,7 +27,7 @@ The same plugin also provides a terminal command and a Doctor check. Install
 the exported directory, then run the command without starting the App:
 
 ```sh
-qwenpaw plugin install ./hello-sdk
+aiarb plugin install ./hello-sdk
 qwenpaw hello --name SDK greet
 qwenpaw hello --name SDK greet
 ```
@@ -40,7 +40,7 @@ To place a command under an existing group, declare its full path in
 `plugin.json`. Each parent in that path must be provided by QwenPaw or an
 enabled plugin.
 
-`qwenpaw doctor` includes `Hello SDK is installed` under `hello-sdk:hello`.
+`aiarb doctor` includes `Hello SDK is installed` under `hello-sdk:hello`.
 This check reports plugin availability; it does not probe a model or platform.
 Uninstalling `hello-sdk` removes its command and Doctor contribution.
 

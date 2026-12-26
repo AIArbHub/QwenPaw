@@ -193,8 +193,8 @@ const EditGroupChatModal: React.FC<EditGroupChatModalProps> = ({
         err instanceof Error
           ? err.message
           : typeof err === "string"
-            ? err
-            : t("hostModal.editFailed", "保存失败，请稍后重试"),
+          ? err
+          : t("hostModal.editFailed", "保存失败，请稍后重试"),
       );
     } finally {
       setSubmitting(false);
@@ -222,11 +222,7 @@ const EditGroupChatModal: React.FC<EditGroupChatModalProps> = ({
             <Button onClick={handleCancel} disabled={submitting}>
               {t("common.cancel", "取消")}
             </Button>
-            <Button
-              type="primary"
-              loading={submitting}
-              onClick={handleSave}
-            >
+            <Button type="primary" loading={submitting} onClick={handleSave}>
               {t("common.save", "保存")}
             </Button>
           </Space>
@@ -238,10 +234,7 @@ const EditGroupChatModal: React.FC<EditGroupChatModalProps> = ({
       destroyOnHidden
     >
       <Form layout="vertical" className={styles.form}>
-        <Form.Item
-          label={t("hostModal.nameLabel", "群聊名称")}
-          required
-        >
+        <Form.Item label={t("hostModal.nameLabel", "群聊名称")} required>
           <Input
             maxLength={40}
             showCount
@@ -349,7 +342,11 @@ const EditGroupChatModal: React.FC<EditGroupChatModalProps> = ({
           >
             <Space direction="vertical" size={12} style={{ width: "100%" }}>
               {MODE_LIST.map((m) => (
-                <Radio key={m.value} value={m.value} className={styles.modeRadio}>
+                <Radio
+                  key={m.value}
+                  value={m.value}
+                  className={styles.modeRadio}
+                >
                   <div className={styles.modeCardInner}>
                     <div className={styles.modeIconWrap}>{m.icon}</div>
                     <div className={styles.modeTextWrap}>

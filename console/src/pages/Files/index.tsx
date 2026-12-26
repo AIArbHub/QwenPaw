@@ -10,7 +10,10 @@ export default function FilesPage() {
   const { selectedAgent } = useAgentStore();
 
   return (
-    <section className={styles.page} aria-label={t("nav.agentFiles", "智能体文件")}>
+    <section
+      className={styles.page}
+      aria-label={t("nav.agentFiles", "智能体文件")}
+    >
       <header className={workspaceStyles.drawerHeader}>
         <div className={workspaceStyles.fileMark} aria-hidden="true">
           <FileText size={17} />

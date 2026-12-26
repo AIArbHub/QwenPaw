@@ -72,10 +72,10 @@ async def test_bundle_upgrade_repairs_missing_download_dependencies(
             )
             assert deferred == (PLUGIN_ID,)
             await loader.load_all_plugins(exclude=deferred, activate=True)
-            assert loader.registry.get_provider("qwenpaw-local") is None
+            assert loader.registry.get_provider("aiarb-local") is None
             installer.assert_not_awaited()
             await local_model_legacy.load_upgraded_local_model(loader)
-            assert loader.registry.get_provider("qwenpaw-local") is not None
+            assert loader.registry.get_provider("aiarb-local") is not None
         else:
             monkeypatch.setattr(
                 PluginLoader,
@@ -87,6 +87,6 @@ async def test_bundle_upgrade_repairs_missing_download_dependencies(
                 assert "download dependencies unavailable" in errors[PLUGIN_ID]
             else:
                 assert errors == {}
-            assert loader.registry.get_provider("qwenpaw-local") is None
+            assert loader.registry.get_provider("aiarb-local") is None
         installer.assert_awaited_once()
         assert loader.find_installed_plugin_dir(PLUGIN_ID) is not None

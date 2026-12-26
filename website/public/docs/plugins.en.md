@@ -455,18 +455,18 @@ Await the following handle methods:
 
 ## Public capabilities
 
-| Capability                                          | Public entry                                                                               |
-| --------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| Declaration and versions                            | `PluginContext`, `SDK_VERSION`, `SDK_CAPABILITIES`                                         |
+| Capability                                          | Public entry                                                                             |
+| --------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| Declaration and versions                            | `PluginContext`, `SDK_VERSION`, `SDK_CAPABILITIES`                                       |
 | Tools and configuration fields                      | `AIARB.plugins.tools`                                                                    |
 | Configuration, persistence, media                   | `AIARB.plugins.storage`; instances come from contexts                                    |
-| Logging and configured models                       | `AIARB.plugins.logging`, `AIARB.plugins.models`                                        |
-| Messages, attachments, run and approval observation | `AIARB.plugins.messages`, `AIARB.plugins.events`                                       |
-| Commands, hooks, modes, prompts                     | `commands`, `hooks`, `modes`, `prompts`                                                    |
-| Channels and applications                           | `channels`, `apps`                                                                         |
-| Model providers                                     | `providers.ProviderSpec`, `providers.ProviderHandle`                                       |
-| Memory, markets, skills                             | `memory`, `markets`, `skills`                                                              |
-| Resources, results, testing                         | `resources`, `results`, `testing`                                                          |
+| Logging and configured models                       | `AIARB.plugins.logging`, `AIARB.plugins.models`                                          |
+| Messages, attachments, run and approval observation | `AIARB.plugins.messages`, `AIARB.plugins.events`                                         |
+| Commands, hooks, modes, prompts                     | `commands`, `hooks`, `modes`, `prompts`                                                  |
+| Channels and applications                           | `channels`, `apps`                                                                       |
+| Model providers                                     | `providers.ProviderSpec`, `providers.ProviderHandle`                                     |
+| Memory, markets, skills                             | `memory`, `markets`, `skills`                                                            |
+| Resources, results, testing                         | `resources`, `results`, `testing`                                                        |
 | Exceptions                                          | Import public exceptions such as `SDKError` and `StaleContextError` from `AIARB.plugins` |
 
 Short module names in this table are under `AIARB.plugins`; use the allowlist for exact symbols.
@@ -687,22 +687,22 @@ my-plugin/
 
 ##### Manifest Field Reference
 
-| Field             | Type               | Required | Description                                                                                                                                                                                          |
-| ----------------- | ------------------ | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `id`              | `string`           | yes      | Unique plugin identifier. Used as the install directory name; must not contain path separators.                                                                                                      |
-| `version`         | `string`           | yes      | Semantic version of the plugin (e.g. `1.0.0`).                                                                                                                                                       |
-| `name`            | `string` \| object | no       | Display name. Defaults to `id`. May also be `{"zh-CN": "...", "en-US": "..."}`; the first non-empty localised value is used (English preferred).                                                     |
-| `type`            | `string`           | no       | One of `tool`, `provider`, `hook`, `command`, `channel`, `memory`, `frontend`, `general`. When omitted, the type is inferred from `meta` / `entry` (legacy plugins). Prefer setting explicitly.      |
-| `description`     | `string` \| object | no       | Short description shown in the plugin list. Localised form is accepted (see `name`).                                                                                                                 |
-| `author`          | `string`           | no       | Author or organisation name.                                                                                                                                                                         |
-| `entry.backend`   | `string`           | no\*     | Path (relative to plugin dir) of the Python entry file that exports `plugin`.                                                                                                                        |
-| `entry.frontend`  | `string`           | no\*     | Path of the built frontend bundle (e.g. `dist/index.js`).                                                                                                                                            |
-| `dependencies`    | `string[]`         | no       | Python package requirements combined with `requirements.txt`; explicit install, update, or repair installs missing packages, while startup only checks them.                                         |
-| `AIARB_version` | `object`           | no       | AIARB version constraint (recommended). Contains `min` (inclusive) and `max` (exclusive, optional) sub-fields. Semantics: `>=min, <max`. When `max` is omitted, defaults to `{major}.{minor+1}.0`. |
-| `min_version`     | `string`           | no       | **Legacy.** Minimum AIARB version required. Ignored when `AIARB_version` is present. Retained only for backward compatibility with third-party plugins.                                          |
-| `max_version`     | `string`           | no       | **Legacy.** First incompatible AIARB version (exclusive). Used with `min_version`; when omitted, derived from `min_version`.                                                                       |
-| `meta`            | `object`           | no       | Free-form plugin metadata. Used by the UI and by `type` inference (e.g. `meta.tools[]`, `meta.hook_type`, `meta.provider_id`).                                                                       |
-| `entry_point`     | `string`           | no       | **Legacy.** Equivalent to `entry.backend`. Still accepted for backwards compatibility with older plugins; new plugins should use `entry.backend`.                                                    |
+| Field            | Type               | Required | Description                                                                                                                                                                                        |
+| ---------------- | ------------------ | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`             | `string`           | yes      | Unique plugin identifier. Used as the install directory name; must not contain path separators.                                                                                                    |
+| `version`        | `string`           | yes      | Semantic version of the plugin (e.g. `1.0.0`).                                                                                                                                                     |
+| `name`           | `string` \| object | no       | Display name. Defaults to `id`. May also be `{"zh-CN": "...", "en-US": "..."}`; the first non-empty localised value is used (English preferred).                                                   |
+| `type`           | `string`           | no       | One of `tool`, `provider`, `hook`, `command`, `channel`, `memory`, `frontend`, `general`. When omitted, the type is inferred from `meta` / `entry` (legacy plugins). Prefer setting explicitly.    |
+| `description`    | `string` \| object | no       | Short description shown in the plugin list. Localised form is accepted (see `name`).                                                                                                               |
+| `author`         | `string`           | no       | Author or organisation name.                                                                                                                                                                       |
+| `entry.backend`  | `string`           | no\*     | Path (relative to plugin dir) of the Python entry file that exports `plugin`.                                                                                                                      |
+| `entry.frontend` | `string`           | no\*     | Path of the built frontend bundle (e.g. `dist/index.js`).                                                                                                                                          |
+| `dependencies`   | `string[]`         | no       | Python package requirements combined with `requirements.txt`; explicit install, update, or repair installs missing packages, while startup only checks them.                                       |
+| `AIARB_version`  | `object`           | no       | AIARB version constraint (recommended). Contains `min` (inclusive) and `max` (exclusive, optional) sub-fields. Semantics: `>=min, <max`. When `max` is omitted, defaults to `{major}.{minor+1}.0`. |
+| `min_version`    | `string`           | no       | **Legacy.** Minimum AIARB version required. Ignored when `AIARB_version` is present. Retained only for backward compatibility with third-party plugins.                                            |
+| `max_version`    | `string`           | no       | **Legacy.** First incompatible AIARB version (exclusive). Used with `min_version`; when omitted, derived from `min_version`.                                                                       |
+| `meta`           | `object`           | no       | Free-form plugin metadata. Used by the UI and by `type` inference (e.g. `meta.tools[]`, `meta.hook_type`, `meta.provider_id`).                                                                     |
+| `entry_point`    | `string`           | no       | **Legacy.** Equivalent to `entry.backend`. Still accepted for backwards compatibility with older plugins; new plugins should use `entry.backend`.                                                  |
 
 \* At least one of `entry.backend` / `entry.frontend` (or legacy `entry_point`) must be provided.
 

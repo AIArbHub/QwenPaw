@@ -514,7 +514,7 @@ class BaseChannel(ABC):
             payload: Message payload (dict or AgentRequest)
 
         Returns:
-            The complete first text block, suitable for the chat name.
+            Chat name (truncated to 50 chars)
         """
         try:
             if isinstance(payload, dict):
@@ -528,14 +528,14 @@ class BaseChannel(ABC):
                     else:
                         text = str(first)
                     if text:
-                        return text
+                        return text[:50]
                 return "New Chat"
             if hasattr(payload, "input") and payload.input:
                 msg = payload.input[0]
                 if hasattr(msg, "content") and msg.content:
                     content = msg.content[0]
                     if hasattr(content, "text"):
-                        return content.text
+                        return content.text[:50]
             return "New Chat"
         except Exception as e:
             logger.warning(
@@ -1905,7 +1905,10 @@ class BaseChannel(ABC):
         event_source = (
             nested_metadata if isinstance(nested_metadata, dict) else metadata
         )
-        raw_events = event_source.get("qwenpaw_model_fallbacks")
+        raw_events = event_source.get("aiarb_model_fallbacks")
+        if not isinstance(raw_events, list):
+            # Read legacy notices from pre-rename persisted events.
+            raw_events = event_source.get("qwenpaw_model_fallbacks")
         if not isinstance(raw_events, list):
             return []
 

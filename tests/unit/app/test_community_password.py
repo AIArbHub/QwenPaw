@@ -668,7 +668,7 @@ async def test_existing_app_access_controls_still_apply(
         headers = {"Authorization": "Bearer valid"}
     else:
         monkeypatch.setenv("QWENPAW_RUNTIME_INTERNAL_TOKEN", "test-boundary")
-        headers = {"X-QwenPaw-Runtime-Token": "test-boundary"}
+        headers = {"X-AIARB-Runtime-Token": "test-boundary"}
 
     async with httpx.AsyncClient(
         transport=httpx.ASGITransport(

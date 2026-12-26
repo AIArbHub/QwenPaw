@@ -178,11 +178,7 @@ const CreateGroupChatModal: React.FC<CreateGroupChatModalProps> = ({
       };
       const finalDescription = buildHostDescription(groupDesc.trim(), meta);
       const initial_md_files: Record<string, string> = {
-        "AGENTS.md": buildHostAGENTSMD(
-          groupName.trim(),
-          membersMeta,
-          mode,
-        ),
+        "AGENTS.md": buildHostAGENTSMD(groupName.trim(), membersMeta, mode),
         "PROFILE.md": buildHostPROFILEMD(
           groupName.trim(),
           groupDesc.trim(),
@@ -213,8 +209,8 @@ const CreateGroupChatModal: React.FC<CreateGroupChatModalProps> = ({
         err instanceof Error
           ? err.message
           : typeof err === "string"
-            ? err
-            : "创建失败，请稍后重试";
+          ? err
+          : "创建失败，请稍后重试";
       setErrorText(msg);
     } finally {
       setSubmitting(false);
@@ -333,7 +329,8 @@ const CreateGroupChatModal: React.FC<CreateGroupChatModalProps> = ({
                       )}
                     </div>
                     <div className={styles.memberCardDesc}>
-                      {agent.description || t("agent.noDescription", "暂无描述")}
+                      {agent.description ||
+                        t("agent.noDescription", "暂无描述")}
                     </div>
                   </div>
                 </div>
@@ -402,7 +399,9 @@ const CreateGroupChatModal: React.FC<CreateGroupChatModalProps> = ({
         <Card size="small" className={styles.confirmCard}>
           <div className={styles.confirmRow}>
             <span className={styles.confirmLabel}>群聊名称</span>
-            <span className={styles.confirmValue}>{groupName || "（未填写）"}</span>
+            <span className={styles.confirmValue}>
+              {groupName || "（未填写）"}
+            </span>
           </div>
           <div className={styles.confirmRow}>
             <span className={styles.confirmLabel}>描述</span>
@@ -447,10 +446,9 @@ const CreateGroupChatModal: React.FC<CreateGroupChatModalProps> = ({
     t("hostModal.step4", "确认创建"),
   ];
 
-  const footerLeft =
-    errorText ? (
-      <span className={styles.footerError}>{errorText}</span>
-    ) : null;
+  const footerLeft = errorText ? (
+    <span className={styles.footerError}>{errorText}</span>
+  ) : null;
 
   const canSubmit = canAdvance01 && canAdvance12;
 

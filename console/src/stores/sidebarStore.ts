@@ -3,11 +3,9 @@ import { create } from "zustand";
 import { isFixedSidebarItemId } from "@/constants/sidebarItems";
 
 const FOCUS_ITEMS_STORAGE_KEY = "AIArb_sidebar_focus_items_v4";
-const HIDDEN_PLUGIN_ITEMS_STORAGE_KEY =
-  "AIArb_sidebar_hidden_plugin_items_v4";
+const HIDDEN_PLUGIN_ITEMS_STORAGE_KEY = "AIArb_sidebar_hidden_plugin_items_v4";
 const LEGACY_FOCUS_ITEMS_KEY = "AIArb_sidebar_focus_items_v3";
-const LEGACY_HIDDEN_PLUGIN_ITEMS_KEY =
-  "AIArb_sidebar_hidden_plugin_items_v3";
+const LEGACY_HIDDEN_PLUGIN_ITEMS_KEY = "AIArb_sidebar_hidden_plugin_items_v3";
 
 export const DEFAULT_FOCUS_ITEM_IDS = [
   // High-frequency agent-scoped items
@@ -78,6 +76,7 @@ function loadHiddenPluginItemIds(): string[] {
         // Persist migrated value to v2 key.
       }
     }
+    if (!stored) return [];
     const parsed: unknown = JSON.parse(stored);
     if (!Array.isArray(parsed)) return [];
     const result = parsed.filter(

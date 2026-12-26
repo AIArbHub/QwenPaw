@@ -48,14 +48,14 @@ def test_download_command_reports_result(status, model_id):
     elif model_id == "example/model":
         assert "Size: 1.0 MB" in result.output
         assert (
-            "qwenpaw models add-model qwenpaw-local "
+            "aiarb models add-model aiarb-local "
             "-m example/model -n example/model" in result.output
         )
-        assert "qwenpaw models set-llm" in result.output
+        assert "aiarb models set-llm" in result.output
     else:
         assert model_id in result.output
         assert "decision model" in result.output
-        assert "qwenpaw models set-llm" not in result.output
+        assert "aiarb models set-llm" not in result.output
 
 
 @pytest.mark.parametrize("interruption", ["startup", "polling", "timeout"])

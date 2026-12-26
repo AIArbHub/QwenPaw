@@ -18,7 +18,11 @@ import click
 import httpx
 
 from ..config import utils as config_utils
-from ..utils.runtime_api import api_client, read_runtime_api
+from ..utils.runtime_api import (
+    api_client,
+    is_managed_runtime,
+    read_runtime_api,
+)
 
 from ..plugins.archive import (
     find_plugin_root,
@@ -61,10 +65,10 @@ def _echo_dependency_operation(operation):
         click.echo(instruction)
     if operation["status"] == "needs_confirmation":
         click.echo(
-            f"Review/apply: qwenpaw plugin dependency-upgrade apply {operation['id']}",
+            f"Review/apply: aiarb plugin dependency-upgrade apply {operation['id']}",
         )
         click.echo(
-            f"Cancel: qwenpaw plugin dependency-upgrade cancel {operation['id']}",
+            f"Cancel: aiarb plugin dependency-upgrade cancel {operation['id']}",
         )
 
 
@@ -92,7 +96,7 @@ def _report_install_http_error(
                 click.echo(instruction, err=True)
             return False
     click.echo(f"❌ API {action} failed: {detail}", err=True)
-    if os.environ.get("QWENPAW_RUNTIME_ID"):
+    if is_managed_runtime():
         raise click.ClickException(str(exc)) from exc
     return False
 
@@ -105,7 +109,7 @@ def _get_api_base() -> Optional[str]:
         app is running, otherwise ``None``.
     """
     api_info = read_runtime_api()
-    if os.environ.get("QWENPAW_RUNTIME_ID") and api_info is None:
+    if is_managed_runtime() and api_info is None:
         raise click.ClickException("Managed runtime endpoint is unavailable")
     api_info = api_info or config_utils.read_last_api()
     if api_info is None:
@@ -151,7 +155,7 @@ def _api_install_plugin(source: str, force: bool = False) -> bool:
     except httpx.HTTPStatusError as exc:
         return _report_install_http_error(exc, "install")
     except Exception as exc:
-        if os.environ.get("QWENPAW_RUNTIME_ID"):
+        if is_managed_runtime():
             raise click.ClickException(str(exc)) from exc
         click.echo(f"❌ API request failed: {exc}", err=True)
         return False
@@ -208,7 +212,7 @@ def _api_upload_plugin(zip_path: Path, force: bool = False) -> bool:
     except httpx.HTTPStatusError as exc:
         return _report_install_http_error(exc, "upload")
     except Exception as exc:
-        if os.environ.get("QWENPAW_RUNTIME_ID"):
+        if is_managed_runtime():
             raise click.ClickException(str(exc)) from exc
         click.echo(f"❌ API request failed: {exc}", err=True)
         return False
@@ -245,11 +249,11 @@ def _api_uninstall_plugin(plugin_id: str) -> bool:
         except Exception:
             detail = str(exc)
         click.echo(f"❌ API uninstall failed: {detail}", err=True)
-        if os.environ.get("QWENPAW_RUNTIME_ID"):
+        if is_managed_runtime():
             raise click.ClickException(str(exc)) from exc
         return False
     except Exception as exc:
-        if os.environ.get("QWENPAW_RUNTIME_ID"):
+        if is_managed_runtime():
             raise click.ClickException(str(exc)) from exc
         click.echo(f"❌ API request failed: {exc}", err=True)
         return False
@@ -261,9 +265,9 @@ def _is_running() -> bool:
     Returns:
         ``True`` if the API is reachable, ``False`` otherwise.
     """
-    from ..config.utils import is_qwenpaw_running
+    from ..config.utils import is_aiarb_running
 
-    return is_qwenpaw_running()
+    return is_aiarb_running()
 
 
 def _offline_plugin_transaction(
@@ -481,14 +485,14 @@ def install(source: str, force: bool):
     installed for loading on the next start.
 
     Examples:
-        qwenpaw plugin install examples/plugins/idealab-provider
-        qwenpaw plugin install /path/to/plugin
-        qwenpaw plugin install https://example.com/plugin.zip
+        aiarb plugin install examples/plugins/idealab-provider
+        aiarb plugin install /path/to/plugin
+        aiarb plugin install https://example.com/plugin.zip
     """
     # If the app is running, delegate to the live API for hot-install
-    if os.environ.get("QWENPAW_RUNTIME_ID") or _is_running():
+    if is_managed_runtime() or _is_running():
         click.echo(
-            "QwenPaw is running — using hot-install via API...",
+            "AIArb is running — using hot-install via API...",
         )
         if source.startswith(("http://", "https://")):
             accepted = _api_install_plugin(source, force=force)
@@ -681,7 +685,7 @@ def uninstall(plugin_id: str):
     PLUGIN_ID may be either the plugin's ID (e.g. ``gpt-image2-tool``)
     or a path to the plugin directory (e.g. ``plugins/tool/gpt-image2``).
 
-    When QwenPaw is running, the plugin is unloaded immediately via
+    When AIArb is running, the plugin is unloaded immediately via
     the API (no restart required).  When QwenPaw is stopped, only the
     plugin files and owned provisioned resources are removed from disk.
     """
@@ -695,9 +699,9 @@ def uninstall(plugin_id: str):
         return
 
     # If the app is running, delegate to the live API for hot-uninstall
-    if os.environ.get("QWENPAW_RUNTIME_ID") or _is_running():
+    if is_managed_runtime() or _is_running():
         click.echo(
-            "QwenPaw is running — using hot-uninstall via API...",
+            "AIArb is running — using hot-uninstall via API...",
         )
         if not click.confirm(
             f"Uninstall plugin '{resolved_id}'?",
@@ -782,7 +786,7 @@ def dependency_upgrade():
 
 
 def _dependency_operation(action, operation_id):
-    online = bool(os.environ.get("QWENPAW_RUNTIME_ID") or _is_running())
+    online = bool(is_managed_runtime() or _is_running())
     if online:
         base = _get_api_base()
         if base is None:
@@ -806,7 +810,7 @@ def _dependency_operation(action, operation_id):
             if response.status_code == 202:
                 click.echo(f"Dependency upgrade {operation_id} accepted.")
                 click.echo(
-                    "Check the result with: qwenpaw plugin dependency-upgrade "
+                    "Check the result with: aiarb plugin dependency-upgrade "
                     f"status {operation_id}",
                 )
                 return

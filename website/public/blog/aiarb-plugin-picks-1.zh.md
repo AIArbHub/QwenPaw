@@ -36,11 +36,11 @@ related:
 > 兼容性说明：截至 2026 年 7 月 23 日，以下版本在插件广场的兼容信息中均包含 AIArb 2.0。插件仍会持续更新，安装时请以详情页显示的最新版本为准。
 
 | 插件                                                                                    | 本期核对版本 | AIArb 2.0 | 一句话亮点                           |
-| --------------------------------------------------------------------------------------- | ------------ | ----------- | ------------------------------------ |
-| [TeamChat](https://platform.agentscope.io/plugins/team_chat)                            | 5.0.18       | 支持        | 让一个 AI 主持人组织多个智能体开会   |
-| [Agent Kanban](https://platform.agentscope.io/plugins/agent-kanban)                     | 0.1.0        | 原生适配    | 把任务分给智能体，并实时观看执行过程 |
-| [AgentAura](https://platform.agentscope.io/plugins/agentaura)                           | 0.3.0        | 支持        | 用桌宠或环形灯显示智能体的实时状态   |
-| [OpenRouter 图像生成工具](https://platform.agentscope.io/plugins/openrouter-image-tool) | 2.0.0        | 原生适配    | 在对话中调用多种模型生成和编辑图片   |
+| --------------------------------------------------------------------------------------- | ------------ | --------- | ------------------------------------ |
+| [TeamChat](https://platform.agentscope.io/plugins/team_chat)                            | 5.0.18       | 支持      | 让一个 AI 主持人组织多个智能体开会   |
+| [Agent Kanban](https://platform.agentscope.io/plugins/agent-kanban)                     | 0.1.0        | 原生适配  | 把任务分给智能体，并实时观看执行过程 |
+| [AgentAura](https://platform.agentscope.io/plugins/agentaura)                           | 0.3.0        | 支持      | 用桌宠或环形灯显示智能体的实时状态   |
+| [OpenRouter 图像生成工具](https://platform.agentscope.io/plugins/openrouter-image-tool) | 2.0.0        | 原生适配  | 在对话中调用多种模型生成和编辑图片   |
 
 ## 01 TeamChat：把多个智能体请进同一间会议室
 

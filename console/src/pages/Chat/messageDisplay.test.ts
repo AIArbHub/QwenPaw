@@ -413,10 +413,7 @@ describe("message display mode", () => {
       ),
     ).toEqual(["member-1"]);
 
-    const textOnly = groupResponseMessages(
-      [memberTool, hostTool],
-      "text-only",
-    );
+    const textOnly = groupResponseMessages([memberTool, hostTool], "text-only");
     expect(
       textOnly.flatMap((block) =>
         block.kind === "message" ? [block.message.id] : [],
@@ -452,9 +449,7 @@ describe("message display mode", () => {
 
     expect(getMemberAgentId(nativeMember)).toBe("agent_001");
     expect(getMemberName(nativeMember)).toBe("Legal Advisor");
-    expect(getMemberReplyText(nativeMember)).toBe(
-      "I agree with the proposal.",
-    );
+    expect(getMemberReplyText(nativeMember)).toBe("I agree with the proposal.");
 
     // Host message without meta should not return member info
     expect(getMemberAgentId(hostMessage)).toBeNull();

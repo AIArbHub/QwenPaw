@@ -43,4 +43,3 @@ export const SKILL_PRESET_CATEGORIES: readonly string[] = [
   "知识管理",
   "系统工具",
 ] as const;
-

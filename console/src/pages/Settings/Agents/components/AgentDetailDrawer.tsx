@@ -1,4 +1,10 @@
-import React, { useEffect, useState, useMemo, useRef, useCallback } from "react";
+import React, {
+  useEffect,
+  useState,
+  useMemo,
+  useRef,
+  useCallback,
+} from "react";
 import { useNavigate } from "react-router-dom";
 import {
   Drawer,
@@ -82,9 +88,9 @@ export function AgentDetailDrawer({
   const [activeTab, setActiveTab] = useState("basic");
   const [poolSkills, setPoolSkills] = useState<PoolSkillSpec[]>([]);
   const [installedSkills, setInstalledSkills] = useState<string[]>([]);
-  const [installedSkillDetails, setInstalledSkillDetails] = useState<SkillSpec[]>(
-    [],
-  );
+  const [installedSkillDetails, setInstalledSkillDetails] = useState<
+    SkillSpec[]
+  >([]);
   const [selectedSkills, setSelectedSkills] = useState<string[]>([]);
   const [loadingSkills, setLoadingSkills] = useState(false);
   const [hubImportOpen, setHubImportOpen] = useState(false);
@@ -384,7 +390,9 @@ export function AgentDetailDrawer({
       const providerId = values.active_model_provider;
       const modelId = values.active_model_model;
       const active_model =
-        providerId && modelId ? { provider_id: providerId, model: modelId } : null;
+        providerId && modelId
+          ? { provider_id: providerId, model: modelId }
+          : null;
 
       const newWorkspaceDir =
         typeof values.workspace_dir === "string"
@@ -418,7 +426,11 @@ export function AgentDetailDrawer({
       }
 
       const oldWorkspaceDir = agent.workspace_dir;
-      if (newWorkspaceDir && oldWorkspaceDir && newWorkspaceDir !== oldWorkspaceDir) {
+      if (
+        newWorkspaceDir &&
+        oldWorkspaceDir &&
+        newWorkspaceDir !== oldWorkspaceDir
+      ) {
         const migrateFiles = values.migrate_workspace !== false;
         await agentsApi.migrateWorkspace(agent.id, {
           new_workspace_dir: newWorkspaceDir,
@@ -454,7 +466,9 @@ export function AgentDetailDrawer({
     const builtinNames = poolSkills
       .filter((s) => s.source === "builtin")
       .map((s) => s.name);
-    setSelectedSkills(Array.from(new Set([...installedSkills, ...builtinNames])));
+    setSelectedSkills(
+      Array.from(new Set([...installedSkills, ...builtinNames])),
+    );
   };
 
   const handleSelectNone = () => {
@@ -605,7 +619,10 @@ export function AgentDetailDrawer({
             label={t("agent.group", "分组")}
             extra={t("agent.groupHelp", "可选，用于在列表中分类管理智能体")}
           >
-            <Input maxLength={20} placeholder={t("agent.groupPlaceholder", "如：争议解决")} />
+            <Input
+              maxLength={20}
+              placeholder={t("agent.groupPlaceholder", "如：争议解决")}
+            />
           </Form.Item>
           <Form.Item label={t("agent.avatar")}>
             <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
@@ -784,7 +801,9 @@ export function AgentDetailDrawer({
                 onClick={() => {
                   onClose();
                   navigate(
-                    `/skills?tab=market&agent=${encodeURIComponent(agent?.id ?? "")}`,
+                    `/skills?tab=market&agent=${encodeURIComponent(
+                      agent?.id ?? "",
+                    )}`,
                   );
                 }}
               >

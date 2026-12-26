@@ -448,9 +448,7 @@ export function HistoryMessageWindowCard() {
     if (!scroll || !element) return false;
     const header = scroll
       .closest(".AIArb-chat-anywhere-layout-right")
-      ?.querySelector<HTMLElement>(
-        ".AIArb-chat-anywhere-layout-right-header",
-      );
+      ?.querySelector<HTMLElement>(".AIArb-chat-anywhere-layout-right-header");
     const headerInset = header
       ? Math.max(
           0,

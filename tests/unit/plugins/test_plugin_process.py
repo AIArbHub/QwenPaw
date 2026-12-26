@@ -265,7 +265,7 @@ for root in ("C:\\sdk", "\\\\?\\C:\\sdk", "\\\\?\\UNC\\server\\share",
             "-I",
             "-c",
             script,
-            str(ROOT / "src/qwenpaw/plugins/execution/worker.py"),
+            str(ROOT / "src/aiarb/plugins/execution/worker.py"),
             str(metadata.distribution("pycryptodome").locate_file("")),
         ],
         capture_output=True,
@@ -1294,7 +1294,7 @@ def test_installed_worker_preserves_dependency_search_path(tmp_path):
             timeout=10,
         ),
     )
-    package = Path(library) / "qwenpaw" / "plugins"
+    package = Path(library) / "aiarb" / "plugins"
     package.mkdir(parents=True)
     (package / "dependency_upgrade.py").write_text(
         "import json, sys\nfrom pathlib import Path\n"

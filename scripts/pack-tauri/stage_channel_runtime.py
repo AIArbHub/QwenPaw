@@ -234,7 +234,7 @@ def _validate_closure(snapshot: dict, host_version: str) -> None:
 # pylint: disable=too-many-boolean-expressions
 def _validate_official_resources(site: Path, host_version: str) -> None:
     """Authenticate dormant sources without importing staged code or SDKs."""
-    inventory_file = site / "qwenpaw/plugins/official_channel_catalog.py"
+    inventory_file = site / "aiarb/plugins/official_channel_catalog.py"
     tree = ast.parse(inventory_file.read_text(encoding="utf-8"))
     declarations = []
     for node in tree.body:

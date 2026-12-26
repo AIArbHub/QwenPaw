@@ -83,7 +83,7 @@ import {
 import {
   attachClientMessageId,
   createClientMessageId,
-  AIArb_CLIENT_MESSAGE_ID_KEY,
+  AIARB_CLIENT_MESSAGE_ID_KEY,
 } from "../../utils/clientMessageId";
 import defaultConfig, { getDefaultConfig } from "./OptionsPanel/defaultConfig";
 import { chatApi } from "../../api/modules/chat";
@@ -343,7 +343,7 @@ import {
   holdOwnershipLock,
 } from "../../stores/messageQueueStore";
 import {
-  requiresAIArbModel,
+  requiresAIARBModel,
   supportsAgentAttachments,
   useBackendCapabilities,
 } from "../../utils/agentBackend";
@@ -591,7 +591,7 @@ async function startBackgroundQueue(
                   {
                     role: "user",
                     metadata: {
-                      [AIArb_CLIENT_MESSAGE_ID_KEY]: clientMessageId,
+                      [AIARB_CLIENT_MESSAGE_ID_KEY]: clientMessageId,
                     },
                     content: [
                       { type: "text", text: item.text },
@@ -1041,13 +1041,7 @@ function useMultimodalCapabilities(
     } catch {
       if (revision === capsRevision.current) updateCapsIfChanged(noCaps);
     }
-  }, [
-    selectedAgent,
-    sessionId,
-    chatId,
-    updateCapsIfChanged,
-    usesAIArbBackend,
-  ]);
+  }, [selectedAgent, sessionId, chatId, updateCapsIfChanged, usesAIArbBackend]);
 
   // Fetch caps on mount and whenever refreshKey changes
   useEffect(() => {
@@ -1405,7 +1399,7 @@ export default function ChatPage() {
   const selectedAgentInfo = agents.find((agent) => agent.id === selectedAgent);
   const selectedAgentBackend = selectedAgentInfo?.backend ?? "AIArb";
   const backendCapabilities = useBackendCapabilities(selectedAgentInfo);
-  const usesAIArbBackend = requiresAIArbModel(selectedAgentBackend);
+  const usesAIArbBackend = requiresAIARBModel(selectedAgentBackend);
   // An Advisor conversation runs two models, so its pill shows the pair.
   const advisorConversation = useIsAdvisorConversation();
   useAdvisorDecisionAvailability({
@@ -4905,9 +4899,7 @@ export default function ChatPage() {
           message.warning(t("chat.queue.queueFull", { max: MAX_QUEUE_SIZE }));
           return false;
         }
-        const queueText = usesAIArbBackend
-          ? prepareLoopModeMessage(val)
-          : val;
+        const queueText = usesAIArbBackend ? prepareLoopModeMessage(val) : val;
         useMessageQueueStore.getState().enqueue(queueKey, {
           text: queueText,
           attachments:

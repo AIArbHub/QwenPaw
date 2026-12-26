@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Integration tests for the mail monitor module helpers.
 
-Covers src/qwenpaw/app/mail/monitor.py (1,071 uncovered lines):
+Covers src/aiarb/app/mail/monitor.py (1,071 uncovered lines):
 idle timeout resolution, HTML stripping, MIME header decoding,
 domain matching, push-rule matching, wake decisions, wake prompts,
 IMAP host resolution.

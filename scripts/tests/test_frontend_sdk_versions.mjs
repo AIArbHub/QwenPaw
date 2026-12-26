@@ -7,7 +7,7 @@ import { test } from "node:test";
 import {
   compareVersions,
   parseVersion,
-} from "../../src/qwenpaw/plugins/frontend/pep440.js";
+} from "../../src/aiarb/plugins/frontend/pep440.js";
 
 const repo = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
@@ -18,7 +18,7 @@ async function check(version, source, projectConfig = { files: ["author.ts"] }) 
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "sdk11-author-version-"));
   const sdk = path.join(root, "node_modules/@qwenpaw/plugin-sdk");
   try {
-    fs.cpSync(path.join(repo, "src/qwenpaw/plugins/frontend"), sdk, {
+    fs.cpSync(path.join(repo, "src/aiarb/plugins/frontend"), sdk, {
       recursive: true,
     });
     for (const dependency of [

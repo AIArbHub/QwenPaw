@@ -140,7 +140,7 @@ async def test_live_anthropic_model_survives_provider_replacement(
 
 def test_catalog_checkout_preserves_hash_with_autocrlf(tmp_path):
     root = Path(__file__).resolve().parents[3]
-    relative = Path(f"src/qwenpaw/providers/data")
+    relative = Path(f"src/aiarb/providers/data")
     shutil.copytree(
         model_catalog.PACKAGED_CATALOG_PATH.parent,
         tmp_path / relative,

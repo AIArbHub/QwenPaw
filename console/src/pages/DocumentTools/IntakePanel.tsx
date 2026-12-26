@@ -60,7 +60,9 @@ export default function IntakePanel() {
       const result = await documentToolsApi.intakeText(text);
       setTextResult(result);
     } catch (err: any) {
-      message.error(err?.message || t("documentTools.intake.analyzeFailed", "分析失败"));
+      message.error(
+        err?.message || t("documentTools.intake.analyzeFailed", "分析失败"),
+      );
     } finally {
       setAnalyzing(false);
     }
@@ -78,7 +80,10 @@ export default function IntakePanel() {
             result.doc_type_label,
         );
       } catch (err: any) {
-        message.error(err?.message || t("documentTools.intake.uploadFailed", "上传解析失败"));
+        message.error(
+          err?.message ||
+            t("documentTools.intake.uploadFailed", "上传解析失败"),
+        );
       } finally {
         setUploading(false);
       }
@@ -96,7 +101,8 @@ export default function IntakePanel() {
             key: "text",
             label: (
               <span>
-                <SearchOutlined /> {t("documentTools.intake.textAnalysis", "文本分析")}
+                <SearchOutlined />{" "}
+                {t("documentTools.intake.textAnalysis", "文本分析")}
               </span>
             ),
             children: (
@@ -129,7 +135,9 @@ export default function IntakePanel() {
 
                 {analyzing && (
                   <div style={{ textAlign: "center", padding: 40 }}>
-                    <Spin tip={t("common.loading", "加载中...")}><div /></Spin>
+                    <Spin tip={t("common.loading", "加载中...")}>
+                      <div />
+                    </Spin>
                   </div>
                 )}
 
@@ -141,7 +149,8 @@ export default function IntakePanel() {
             key: "upload",
             label: (
               <span>
-                <InboxOutlined /> {t("documentTools.intake.fileUpload", "文件解析")}
+                <InboxOutlined />{" "}
+                {t("documentTools.intake.fileUpload", "文件解析")}
               </span>
             ),
             children: (
@@ -157,18 +166,27 @@ export default function IntakePanel() {
                     <div style={{ fontSize: 14, lineHeight: 1.8 }}>
                       <Space direction="vertical" size={4}>
                         <div>
-                          <CheckCircleFilled style={{ color: "#52c41a", marginRight: 6 }} />
+                          <CheckCircleFilled
+                            style={{ color: "#52c41a", marginRight: 6 }}
+                          />
                           支持 PDF、Word、TXT、Markdown、HTML 等格式
                         </div>
                         <div>
-                          <InfoCircleOutlined style={{ color: "#1677ff", marginRight: 6 }} />
+                          <InfoCircleOutlined
+                            style={{ color: "#1677ff", marginRight: 6 }}
+                          />
                           扫描件、图片 PDF 会自动调用 OCR 识别文字
                         </div>
                         <div>
-                          <RocketOutlined style={{ color: "#722ed1", marginRight: 6 }} />
-                          复杂表格、双栏排版可启用 MinerU 版面解析（在「OCR 设置」中配置）
+                          <RocketOutlined
+                            style={{ color: "#722ed1", marginRight: 6 }}
+                          />
+                          复杂表格、双栏排版可启用 MinerU 版面解析（在「OCR
+                          设置」中配置）
                         </div>
-                        <div style={{ color: "#999", fontSize: 13, marginTop: 4 }}>
+                        <div
+                          style={{ color: "#999", fontSize: 13, marginTop: 4 }}
+                        >
                           提示：解析完成后可查看文档类型、关键信息预览和质量评估报告
                         </div>
                       </Space>
@@ -285,7 +303,9 @@ function TextAnalysisResult({ result }: { result: IntakeTextResult }) {
           <Row gutter={[8, 8]} style={{ marginTop: 8 }}>
             {result.entity_preview.map((e, i) => (
               <Col key={i} span={12}>
-                <Tag color="geekblue" style={{ fontSize: 13 }}>{e.type}</Tag>
+                <Tag color="geekblue" style={{ fontSize: 13 }}>
+                  {e.type}
+                </Tag>
                 <Text ellipsis style={{ maxWidth: 200, fontSize: 14 }}>
                   {e.text}
                 </Text>
@@ -297,10 +317,7 @@ function TextAnalysisResult({ result }: { result: IntakeTextResult }) {
 
       {result.entity_preview.length === 0 && (
         <Empty
-          description={t(
-            "documentTools.intake.noEntities",
-            "未提取到关键信息",
-          )}
+          description={t("documentTools.intake.noEntities", "未提取到关键信息")}
           style={{ marginTop: 16 }}
         />
       )}
@@ -369,10 +386,7 @@ function UploadResult({ result }: { result: IntakeResult }) {
           icon={<WarningFilled />}
           showIcon
           style={{ marginTop: 12 }}
-          message={t(
-            "documentTools.intake.reviewRecommended",
-            "建议人工复核",
-          )}
+          message={t("documentTools.intake.reviewRecommended", "建议人工复核")}
           description={result.recommendations.join("；")}
         />
       )}
@@ -406,12 +420,7 @@ function UploadResult({ result }: { result: IntakeResult }) {
         />
       )}
 
-      <Descriptions
-        size="small"
-        column={1}
-        bordered
-        style={{ marginTop: 12 }}
-      >
+      <Descriptions size="small" column={1} bordered style={{ marginTop: 12 }}>
         <Descriptions.Item
           label={t("documentTools.intake.sourceHash", "来源哈希")}
         >

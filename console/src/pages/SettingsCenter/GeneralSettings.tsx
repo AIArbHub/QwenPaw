@@ -166,15 +166,7 @@ export default function GeneralSettings() {
   const [closeBehavior, setCloseBehavior] = useState<CloseBehavior>("ask");
   useEffect(() => {
     if (!isTauriRuntime()) return;
-    let disposed = false;
-    void getRememberedCloseAction()
-      .then((action) => {
-        if (!disposed) setCloseBehavior(action ?? "ask");
-      })
-      .catch(() => undefined);
-    return () => {
-      disposed = true;
-    };
+    setCloseBehavior(getRememberedCloseAction() ?? "ask");
   }, []);
 
   useEffect(() => {

@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Integration tests for the agent model factory media helpers.
 
-Covers src/qwenpaw/agents/model_factory.py (466 uncovered lines):
+Covers src/aiarb/agents/model_factory.py (466 uncovered lines):
 media kind detection, source field access, base64 encoding, wire
 media block counting, anthropic media dedup keys.
 """

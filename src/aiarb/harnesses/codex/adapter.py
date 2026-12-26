@@ -9,27 +9,26 @@ from collections.abc import AsyncIterator
 from pathlib import Path
 from typing import Any
 
-from aiarb.plugins import SDKError
-from aiarb.plugins.harnesses import (
-    HarnessApprovalSummary,
+from ...app.approvals import (
+    ApprovalRequestSummary,
+    get_approval_service,
+)
+from ...security.tool_guard.approval import ApprovalDecision
+from ...utils.io_utils import read_json, write_json_atomic_async
+from ..base import HarnessAdapter
+from ..capabilities import HarnessRuntimeCapabilities
+from ..events import (
     HarnessAttachment,
     HarnessAttachmentKind,
-    HarnessCallContext,
-    HarnessContext,
     HarnessDiscoveredSkill,
-    HarnessDiscoveredMCPServer,
     HarnessEvent,
     HarnessEventKind,
     HarnessHistoryItem,
     HarnessHistoryKind,
-    HarnessLogin,
+    HarnessDiscoveredMCPServer,
     HarnessModel,
-    HarnessOperationNotSupportedError,
-    HarnessRunRequest,
-    HarnessRuntimeCapabilities,
-    HarnessStatus,
+    HarnessProvider,
 )
-from .io_helpers import finish, run_io, stop_process
 from .app_server import CodexAppServerClient, CodexAppServerError
 from .projection import project_runtime
 
@@ -56,129 +55,48 @@ _CODEX_CLI_INSTALL_MESSAGE = (
 )
 
 
-class CodexBackend:
+class CodexAdapter(HarnessAdapter):
     """Run Codex threads through one workspace-scoped app-server."""
 
     def __init__(
         self,
-        context: HarnessContext,
-        settings: dict[str, Any] | None = None,
-        *,
+        state_dir: Path,
         client: CodexAppServerClient | None = None,
         binary: str | None = None,
     ) -> None:
-        self._context = context
-        self._state_dir = context.state_dir
-        self._binary = (
-            binary or str((settings or {}).get("binary") or "").strip() or None
-        )
+        self._state_dir = state_dir
+        self._session_path = state_dir / "codex_sessions.json"
+        self._binary = binary
         self._injected_client = client is not None
-        self._client = client or CodexAppServerClient(binary=self._binary)
+        self._client = client or CodexAppServerClient(binary=binary)
         self._runtime_clients: dict[str, Any] = {}
         self._session_clients: dict[str, Any] = {}
         self._session_fingerprints: dict[str, str] = {}
         self._session_lock = asyncio.Lock()
-        self._close_lock = asyncio.Lock()
-        self._threads: dict[str, str] = {}
-        self._prepared = False
-        self._closed = False
+        self._threads = self._load_threads()
         self._loaded_threads: set[tuple[int, str]] = set()
-        self._thread_contexts: dict[str, HarnessCallContext] = {}
-        self._mcp_tasks: set[asyncio.Task] = set()
-        self._mcp_processes: set[Any] = set()
-        self._approval_tasks: dict[tuple[str, int], set[asyncio.Task]] = {}
-        self._client.set_server_request_handler(self._handle_server_request)
-
-    async def prepare(self) -> None:
-        """Validate and atomically copy legacy state on the first real open."""
-        async with self._session_lock:
-            if self._closed:
-                raise SDKError("Codex backend is closed")
-            if self._prepared:
-                return
-            try:
-                missing = object()
-                payload = await self._context.storage.aread_json(
-                    "codex_sessions.json",
-                    missing,
-                )
-                if payload is missing:
-                    legacy = (
-                        self._context.workspace_dir
-                        / "harnesses"
-                        / "codex_sessions.json"
-                    )
-                    try:
-                        raw = await run_io(legacy.read_bytes)
-                    except FileNotFoundError:
-                        payload = {}
-                    else:
-                        payload = json.loads(raw)
-                        self._validate_threads(payload)
-                        await self._context.storage.awrite_bytes(
-                            "codex_sessions.json",
-                            raw,
-                        )
-                self._validate_threads(payload)
-            except (OSError, json.JSONDecodeError, UnicodeError) as exc:
-                raise SDKError(
-                    "Could not load Codex session state; restore "
-                    f"codex_sessions.json or fix file permissions: {exc}",
-                ) from exc
-            self._threads = dict(payload)
-            self._prepared = True
-
-    @staticmethod
-    def _validate_threads(payload):
-        if not isinstance(payload, dict) or not all(
-            isinstance(key, str) and isinstance(value, str) and key and value
-            for key, value in payload.items()
-        ):
-            raise SDKError(
-                "Codex session mapping is invalid; "
-                "restore its saved JSON state",
+        self._thread_contexts: dict[str, dict[str, Any]] = {}
+        if hasattr(self._client, "set_server_request_handler"):
+            self._client.set_server_request_handler(
+                self._handle_server_request,
             )
 
-    @staticmethod
-    def _session_key(context: HarnessCallContext) -> str:
-        return json.dumps(
-            [context.user_id, context.channel, context.session_id],
-        )
+    @property
+    def capability_unavailable_message(self) -> str | None:
+        """Explain why Codex capability discovery is unavailable."""
+        if not self._client.installed:
+            return _CODEX_CLI_INSTALL_MESSAGE
+        return None
 
-    async def _claim_thread(self, context):
-        key = self._session_key(context)
-        if key not in self._threads and context.session_id in self._threads:
-            self._threads[key] = self._threads.pop(context.session_id)
-            await self._save_threads()
-        return self._threads.get(key)
-
-    async def _save_threads(self):
-        try:
-            await self._context.storage.awrite_json(
-                "codex_sessions.json",
-                self._threads,
-            )
-        except (OSError, UnicodeError) as exc:
-            raise SDKError(
-                "Could not save Codex session state; "
-                f"check storage permissions: {exc}",
-            ) from exc
-
-    async def _resolution(self):
-        resolve = getattr(self._client, "resolve", None)
-        if resolve is not None:
-            return await resolve()
-        return self._client.binary_resolution
-
-    async def status(self, context: HarnessCallContext) -> HarnessStatus:
+    async def status(self) -> HarnessProvider:
         """Return Codex installation and local account status."""
-        del context
-        await self.prepare()
-        resolution = await self._resolution()
+        resolution = getattr(self._client, "binary_resolution", None)
         runtime_path = str(resolution.path) if resolution is not None else None
         runtime_source = resolution.source if resolution is not None else None
-        if resolution is None:
-            return HarnessStatus(
+        if not self._client.installed:
+            return HarnessProvider(
+                id="codex",
+                name="Codex",
                 available=True,
                 installed=False,
                 error=_CODEX_CLI_INSTALL_MESSAGE,
@@ -199,7 +117,9 @@ class CodexBackend:
                     for key in ("type", "email", "planType")
                     if key in account
                 }
-            return HarnessStatus(
+            return HarnessProvider(
+                id="codex",
+                name="Codex",
                 available=True,
                 installed=True,
                 authenticated=bool(account),
@@ -208,7 +128,9 @@ class CodexBackend:
                 runtime_source=runtime_source,
             )
         except CodexAppServerError as exc:
-            return HarnessStatus(
+            return HarnessProvider(
+                id="codex",
+                name="Codex",
                 available=True,
                 installed=True,
                 error=str(exc),
@@ -216,14 +138,8 @@ class CodexBackend:
                 runtime_source=runtime_source,
             )
 
-    async def start_login(
-        self,
-        context: HarnessCallContext,
-        *,
-        device_code: bool = False,
-    ) -> HarnessLogin:
+    async def start_login(self, device_code: bool = False) -> dict[str, Any]:
         """Start Codex-managed ChatGPT OAuth."""
-        del context
         await self._client.start()
         login_type = "chatgptDeviceCode" if device_code else "chatgpt"
         params: dict[str, Any] = {"type": login_type}
@@ -235,20 +151,15 @@ class CodexBackend:
                 },
             )
         result = await self._client.request("account/login/start", params)
-        return HarnessLogin(dict(result or {}))
+        return dict(result or {})
 
-    async def logout(self, context: HarnessCallContext) -> None:
+    async def logout(self) -> None:
         """Log out through Codex without handling credentials directly."""
-        del context
         await self._client.start()
         await self._client.request("account/logout", {})
 
-    async def models(
-        self,
-        context: HarnessCallContext,
-    ) -> tuple[HarnessModel, ...]:
+    async def models(self) -> list[HarnessModel]:
         """Return the complete Codex model picker catalog."""
-        del context
         await self._client.start()
         models: list[HarnessModel] = []
         cursor: str | None = None
@@ -274,7 +185,7 @@ class CodexBackend:
                         ),
                         description=str(item.get("description") or ""),
                         is_default=bool(item.get("isDefault")),
-                        reasoning_efforts=tuple(efforts),
+                        reasoning_efforts=efforts,
                         default_reasoning_effort=(
                             str(item["defaultReasoningEffort"])
                             if item.get("defaultReasoningEffort")
@@ -284,15 +195,15 @@ class CodexBackend:
                 )
             cursor = (result or {}).get("nextCursor")
             if not cursor:
-                return tuple(model for model in models if model.id)
+                return [model for model in models if model.id]
 
     async def discover_mcp(
         self,
-        context: HarnessCallContext,
-    ) -> tuple[HarnessDiscoveredMCPServer, ...]:
+        cwd: Path,
+    ) -> list[HarnessDiscoveredMCPServer]:
         """Discover Codex-owned MCP servers without exposing configuration."""
-        payload = await self.external_mcp_records(context)
-        return tuple(
+        payload = await self.external_mcp_records(cwd)
+        return [
             HarnessDiscoveredMCPServer(
                 name=str(item.get("name") or ""),
                 provider_id="codex",
@@ -304,84 +215,49 @@ class CodexBackend:
             )
             for item in payload
             if item.get("name")
-        )
+        ]
 
     async def external_mcp_records(
         self,
-        context: HarnessCallContext,
-    ) -> tuple[dict[str, Any], ...]:
-        """Own the short-lived MCP process through cancellation and close."""
-        task = asyncio.current_task()
-        self._mcp_tasks.add(task)
-        process = None
+        cwd: Path,
+    ) -> list[dict[str, Any]]:
+        """Return full MCP records for the trusted migration boundary."""
+        resolution = getattr(self._client, "binary_resolution", None)
+        if resolution is None:
+            return []
+        process = await asyncio.create_subprocess_exec(
+            str(resolution.path),
+            "mcp",
+            "list",
+            "--json",
+            cwd=str(cwd),
+            stdout=asyncio.subprocess.PIPE,
+            stderr=asyncio.subprocess.PIPE,
+        )
+        stdout, stderr = await process.communicate()
+        if process.returncode != 0:
+            detail = stderr.decode(errors="replace").strip()
+            raise CodexAppServerError(
+                f"Failed to discover Codex MCP servers: {detail}",
+            )
         try:
-            resolution = await self._resolution()
-            if resolution is None:
-                raise HarnessOperationNotSupportedError(
-                    _CODEX_CLI_INSTALL_MESSAGE,
-                )
-            spawn = asyncio.create_task(
-                asyncio.create_subprocess_exec(
-                    str(resolution.path),
-                    "mcp",
-                    "list",
-                    "--json",
-                    cwd=str(context.cwd),
-                    stdout=asyncio.subprocess.PIPE,
-                    stderr=asyncio.subprocess.PIPE,
-                ),
-            )
-            try:
-                process = await finish(spawn)
-            except OSError as exc:
-                raise CodexAppServerError(
-                    f"Could not launch Codex MCP discovery: {exc}. "
-                    "Repair the plugin or configure a valid executable.",
-                ) from exc
-            except asyncio.CancelledError:
-                if not spawn.cancelled():
-                    try:
-                        process = spawn.result()
-                    except Exception:
-                        pass
-                raise
-            stdout, stderr = await process.communicate()
-            if process.returncode != 0:
-                detail = stderr.decode(errors="replace").strip()
-                raise CodexAppServerError(
-                    f"Failed to discover Codex MCP servers: {detail}",
-                )
-            try:
-                payload = json.loads(stdout)
-            except json.JSONDecodeError as exc:
-                raise CodexAppServerError(
-                    "Codex returned invalid MCP discovery data",
-                ) from exc
-            return (
-                tuple(dict(item) for item in payload if isinstance(item, dict))
-                if isinstance(payload, list)
-                else ()
-            )
-        finally:
-            try:
-                if process is not None:
-                    self._mcp_processes.add(process)
-                    await finish(self._stop_mcp(process))
-            finally:
-                self._mcp_tasks.discard(task)
-
-    async def _stop_mcp(self, process):
-        await stop_process(process, drain=True)
-        self._mcp_processes.discard(process)
+            payload = json.loads(stdout)
+        except json.JSONDecodeError as exc:
+            raise CodexAppServerError(
+                "Codex returned invalid MCP discovery data",
+            ) from exc
+        if not isinstance(payload, list):
+            return []
+        return [dict(item) for item in payload if isinstance(item, dict)]
 
     async def discover_skills(
         self,
-        context: HarnessCallContext,
-    ) -> tuple[HarnessDiscoveredSkill, ...]:
+        cwd: Path,
+    ) -> list[HarnessDiscoveredSkill]:
         """Discover Codex-owned Skills through the app-server."""
         discovered: list[HarnessDiscoveredSkill] = []
         seen: set[tuple[str, str]] = set()
-        for item in await self._skill_records(context.cwd):
+        for item in await self._skill_records(cwd):
             name = str(item.get("name") or "")
             source = str(item.get("scope") or "")
             key = (name, source)
@@ -397,10 +273,9 @@ class CodexBackend:
                     enabled=bool(item.get("enabled", True)),
                 ),
             )
-        return tuple(discovered)
+        return discovered
 
     async def _skill_records(self, cwd: Path) -> list[dict[str, Any]]:
-        await self._client.start()
         result = await self._client.request(
             "skills/list",
             {"cwds": [str(cwd)], "forceReload": False},
@@ -415,28 +290,26 @@ class CodexBackend:
 
     async def external_skill_records(
         self,
-        context: HarnessCallContext,
-    ) -> tuple[dict[str, Any], ...]:
+        cwd: Path,
+    ) -> list[dict[str, Any]]:
         """Return full Codex Skill records for migration."""
         records: list[dict[str, Any]] = []
         seen: set[str] = set()
-        for item in await self._skill_records(context.cwd):
+        for item in await self._skill_records(cwd):
             path = str(item.get("path") or "")
             if not path or path in seen:
                 continue
             seen.add(path)
             records.append(item)
-        return tuple(records)
+        return records
 
     async def list_external_threads(
         self,
-        context: HarnessCallContext,
         *,
         limit: int = 500,
         archived: bool = False,
-    ) -> tuple[dict[str, Any], ...]:
+    ) -> list[dict[str, Any]]:
         """List pre-existing Codex threads through the app-server."""
-        del context
         remaining = max(0, min(int(limit), 5000))
         cursor: str | None = None
         records: list[dict[str, Any]] = []
@@ -459,20 +332,18 @@ class CodexBackend:
                 records.append({**item, "archived": archived})
                 added += 1
                 if len(records) >= limit:
-                    return tuple(records)
+                    return records
             remaining -= added
             cursor = str((result or {}).get("nextCursor") or "") or None
             if not cursor or not added:
                 break
-        return tuple(records)
+        return records
 
     async def read_external_thread(
         self,
-        context: HarnessCallContext,
         thread_id: str,
-    ) -> tuple[HarnessHistoryItem, ...]:
+    ) -> list[HarnessHistoryItem]:
         """Normalize one arbitrary Codex thread without resuming it."""
-        del context
         result = await self._client.request(
             "thread/read",
             {"threadId": thread_id, "includeTurns": True},
@@ -484,22 +355,14 @@ class CodexBackend:
             for item in turn.get("items") or []:
                 if isinstance(item, dict):
                     history.extend(self._history_item(item))
-        return tuple(history)
+        return history
 
-    async def history(
-        self,
-        context: HarnessCallContext,
-    ) -> tuple[HarnessHistoryItem, ...]:
+    async def history(self, session_id: str) -> list[HarnessHistoryItem]:
         """Read the lossy persisted Codex thread for recovery."""
-        await self.prepare()
-        async with self._session_lock:
-            thread_id = await self._claim_thread(context)
+        thread_id = self._threads.get(session_id)
         if not thread_id:
-            return ()
-        client = (
-            self._session_clients.get(self._session_key(context))
-            or self._client
-        )
+            return []
+        client = self._session_clients.get(session_id) or self._client
         await client.start()
         result = await client.request(
             "thread/read",
@@ -509,38 +372,36 @@ class CodexBackend:
         for turn in (result or {}).get("thread", {}).get("turns", []):
             for item in turn.get("items", []):
                 history.extend(self._history_item(item))
-        return tuple(history)
+        return history
 
-    # The preserved notification/turn protocol has several terminal cases.
-    # pylint: disable-next=too-many-branches
-    async def run_turn(
+    async def run_turn(  # pylint: disable=invalid-overridden-method
         self,
-        context: HarnessCallContext,
-        request: HarnessRunRequest,
+        *,
+        session_id: str,
+        prompt: str,
+        cwd: Path,
+        settings: dict[str, Any],
+        attachments: list[HarnessAttachment] | None = None,
     ) -> AsyncIterator[HarnessEvent]:
         """Start or resume a Codex thread and stream one turn."""
-        await self.prepare()
-        session_id = self._session_key(context)
-        cwd, settings = context.cwd, context.settings
-        client = await self._prepare_runtime(
-            session_id,
-            context.runtime_capabilities,
-        )
+        client = await self._prepare_runtime(session_id, settings)
         thread_id = await self._thread_for_session(
             client,
-            context,
+            session_id,
             cwd,
             settings,
         )
-        self._thread_contexts[thread_id] = context
-        yield self._binding_event(thread_id)
+        self._thread_contexts[thread_id] = {
+            "session_id": session_id,
+            **dict(settings.get("_request_context") or {}),
+        }
         queue = client.subscribe()
         turn_id = ""
         try:
             params = {
                 "threadId": thread_id,
                 "cwd": str(cwd),
-                "input": self._turn_input(request.prompt, request.attachments),
+                "input": self._turn_input(prompt, attachments or []),
             }
             if settings.get("model"):
                 params["model"] = settings["model"]
@@ -554,7 +415,6 @@ class CodexBackend:
                 params["sandboxPolicy"] = sandbox_policy
             result = await client.request("turn/start", params)
             turn_id = str((result or {}).get("turn", {}).get("id", ""))
-            yield self._boundary_event(thread_id, turn_id)
             while True:
                 message = await queue.get()
                 params = message.get("params") or {}
@@ -568,20 +428,19 @@ class CodexBackend:
                     yield event
                 if message.get("method") == "turn/completed":
                     break
-        except (asyncio.CancelledError, GeneratorExit):
+        except asyncio.CancelledError:
             if turn_id:
-                await finish(self._interrupt_turn(client, thread_id, turn_id))
+                await self._interrupt_turn(client, thread_id, turn_id)
             raise
         finally:
             client.unsubscribe(queue)
-            await finish(self._release_context(thread_id, context))
 
     @staticmethod
     def _turn_input(
         prompt: str,
-        attachments: tuple[HarnessAttachment, ...],
+        attachments: list[HarnessAttachment],
     ) -> list[dict[str, Any]]:
-        """Build Codex app-server user input from one AIArb turn."""
+        """Build Codex app-server user input from one QwenPaw turn."""
         result: list[dict[str, Any]] = []
         if prompt:
             result.append({"type": "text", "text": prompt})
@@ -601,60 +460,32 @@ class CodexBackend:
 
     async def run_command(
         self,
-        context: HarnessCallContext,
+        *,
+        session_id: str,
         command: str,
         arguments: str,
-    ) -> tuple[HarnessEvent, ...]:
+        cwd: Path,
+        settings: dict[str, Any],
+    ) -> list[HarnessEvent]:
         """Run one Codex app-server command."""
         del arguments
-        await self.prepare()
-        session_id = self._session_key(context)
-        cwd, settings = context.cwd, context.settings
-        client = await self._prepare_runtime(
-            session_id,
-            context.runtime_capabilities,
-        )
+        client = await self._prepare_runtime(session_id, settings)
         thread_id = await self._thread_for_session(
             client,
-            context,
+            session_id,
             cwd,
             settings,
         )
         if command == "compact":
-            queue = client.subscribe()
-            try:
-                await client.request(
-                    "thread/compact/start",
-                    {"threadId": thread_id},
-                )
-                while True:
-                    notification = await queue.get()
-                    params = notification.get("params") or {}
-                    if params.get("threadId") != thread_id:
-                        continue
-                    if notification.get("method") != "turn/completed":
-                        continue
-                    turn = params.get("turn") or {}
-                    if turn.get("status") != "completed":
-                        raise CodexAppServerError(
-                            f"Codex compaction failed: {turn.get('error')}",
-                        )
-                    return (
-                        self._binding_event(thread_id),
-                        self._boundary_event(thread_id, str(turn["id"])),
-                        HarnessEvent(
-                            kind=HarnessEventKind.TEXT_DELTA,
-                            text="Codex context compacted.",
-                        ),
-                        HarnessEvent(kind=HarnessEventKind.COMPLETED),
-                    )
-            finally:
-                client.unsubscribe(queue)
+            await client.request(
+                "thread/compact/start",
+                {"threadId": thread_id},
+            )
+            text = "Codex context compacted."
         elif command == "review":
             return await self._run_review(
                 client,
                 thread_id,
-                context,
             )
         elif command == "skills":
             result = await client.request(
@@ -663,27 +494,27 @@ class CodexBackend:
             )
             text = self._format_skills(result)
         elif command == "status":
-            provider = await self.status(context)
+            provider = await self.status()
             model = settings.get("model") or "default"
             connection = "connected" if provider.authenticated else "offline"
             text = f"Codex: {connection}" f"\nModel: {model}\nWorkspace: {cwd}"
         else:
-            raise HarnessOperationNotSupportedError(
-                f"Unsupported Codex command: " f"/{command}",
+            return await super().run_command(
+                session_id=session_id,
+                command=command,
+                arguments="",
+                cwd=cwd,
+                settings=settings,
             )
-        return (
-            self._binding_event(thread_id),
+        return [
             HarnessEvent(kind=HarnessEventKind.TEXT_DELTA, text=text),
             HarnessEvent(kind=HarnessEventKind.COMPLETED),
-        )
+        ]
 
-    async def reset_session(self, context: HarnessCallContext) -> None:
-        """Forget only this trusted identity's native mapping."""
-        await self.prepare()
+    async def reset_session(self, session_id: str) -> None:
+        """Start a fresh Codex thread on the next turn."""
         async with self._session_lock:
-            session_id = self._session_key(context)
-            thread_id = await self._claim_thread(context)
-            self._threads.pop(session_id, None)
+            thread_id = self._threads.pop(session_id, None)
             if thread_id:
                 self._loaded_threads = {
                     key for key in self._loaded_threads if key[1] != thread_id
@@ -691,73 +522,49 @@ class CodexBackend:
                 self._thread_contexts.pop(thread_id, None)
             self._session_clients.pop(session_id, None)
             self._session_fingerprints.pop(session_id, None)
-            await self._save_threads()
+            await write_json_atomic_async(
+                self._session_path,
+                self._threads,
+            )
 
-    async def close(self) -> None:
-        """Close clients, readers, RPCs and ephemeral discovery."""
-        async with self._close_lock:
-            self._closed = True
-            await finish(self._close())
-
-    async def _close(self):
-        approvals = {
-            task for group in self._approval_tasks.values() for task in group
-        }
-        for task in approvals:
-            task.cancel()
-        if approvals:
-            await asyncio.gather(*approvals, return_exceptions=True)
-        tasks = [
-            task
-            for task in self._mcp_tasks
-            if task is not asyncio.current_task()
-        ]
-        for task in tasks:
-            task.cancel()
-        if tasks:
-            await asyncio.gather(*tasks, return_exceptions=True)
+    async def stop(self) -> None:
+        """Stop the workspace Codex process."""
         clients = {
             id(client): client
-            for client in (self._client, *self._runtime_clients.values())
+            for client in (
+                self._client,
+                *self._runtime_clients.values(),
+            )
         }
         for client in clients.values():
-            client.set_server_request_handler(None)
-        results = await asyncio.gather(
-            *(
-                self._stop_mcp(process)
-                for process in tuple(self._mcp_processes)
-            ),
-            *(client.stop() for client in clients.values()),
-            return_exceptions=True,
-        )
-        for result in results:
-            if isinstance(result, BaseException):
-                raise result
+            await client.stop()
         self._runtime_clients.clear()
         self._session_clients.clear()
         self._session_fingerprints.clear()
-        self._thread_contexts.clear()
         self._loaded_threads.clear()
 
     async def _thread_for_session(
         self,
         client: Any,
-        context: HarnessCallContext,
+        session_id: str,
         cwd: Path,
         settings: dict[str, Any],
     ) -> str:
         async with self._session_lock:
-            session_id = self._session_key(context)
-            thread_id = await self._claim_thread(context)
+            thread_id = self._threads.get(session_id)
             if thread_id:
                 loaded_key = (id(client), thread_id)
                 if loaded_key not in self._loaded_threads:
-                    await client.request(
-                        "thread/resume",
-                        {"threadId": thread_id},
-                    )
-                    self._loaded_threads.add(loaded_key)
-                    return thread_id
+                    try:
+                        await client.request(
+                            "thread/resume",
+                            {"threadId": thread_id},
+                        )
+                        self._loaded_threads.add(loaded_key)
+                        return thread_id
+                    except CodexAppServerError:
+                        self._threads.pop(session_id, None)
+                        thread_id = None
             if thread_id:
                 return thread_id
             params = {
@@ -775,14 +582,18 @@ class CodexBackend:
                 raise CodexAppServerError("Codex did not return a thread id")
             self._threads[session_id] = thread_id
             self._loaded_threads.add((id(client), thread_id))
-            await self._save_threads()
+            await write_json_atomic_async(
+                self._session_path,
+                self._threads,
+            )
             return thread_id
 
     async def _prepare_runtime(
         self,
         session_id: str,
-        capabilities: HarnessRuntimeCapabilities | None,
+        settings: dict[str, Any],
     ) -> Any:
+        capabilities = settings.get("_runtime_capabilities")
         if not isinstance(capabilities, HarnessRuntimeCapabilities):
             capabilities = HarnessRuntimeCapabilities()
         projection = project_runtime(capabilities)
@@ -838,85 +649,72 @@ class CodexBackend:
         }:
             return {"decision": "decline"}
         params = dict(message.get("params") or {})
-        context = self._thread_contexts.get(str(params.get("threadId") or ""))
-        is_permissions = "permissions" in method
-        if context is None:
-            return (
-                {"permissions": {}, "scope": "turn"}
-                if is_permissions
-                else {"decision": "decline"}
-            )
+        context = self._thread_contexts.get(
+            str(params.get("threadId") or ""),
+            {},
+        )
+        session_id = str(context.get("session_id") or "default")
         command = str(params.get("command") or "")
         is_command = "commandExecution" in method
-        name = (
-            "Codex command"
-            if is_command
-            else (
-                "Codex permission request"
-                if is_permissions
-                else "Codex file change"
-            )
+        is_permissions = "permissions" in method
+        if is_command:
+            name = "Codex command"
+        elif is_permissions:
+            name = "Codex permission request"
+        else:
+            name = "Codex file change"
+        detail = command or str(params.get("reason") or "") or name
+        summary = ApprovalRequestSummary(
+            source_type="codex",
+            name=name,
+            severity="high" if is_command or is_permissions else "medium",
+            result_summary=detail,
+            payload={
+                "provider": "codex",
+                "provider_item_id": params.get("itemId"),
+                "command": command,
+                "cwd": params.get("cwd"),
+                "permissions": params.get("permissions"),
+            },
         )
-        key = (str(params.get("threadId") or ""), id(context))
-        task = asyncio.current_task()
-        self._approval_tasks.setdefault(key, set()).add(task)
-        try:
-            decision = await context.request_approval(
-                HarnessApprovalSummary(
-                    tool_name=name,
-                    title=name,
-                    description=command
-                    or str(params.get("reason") or "")
-                    or name,
-                    severity=(
-                        "high" if is_command or is_permissions else "medium"
-                    ),
-                    parameters={
-                        "provider": "codex",
-                        "provider_item_id": params.get("itemId"),
-                        "command": command,
-                        "cwd": params.get("cwd"),
-                        "permissions": params.get("permissions"),
-                    },
-                ),
-                timeout=300,
-            )
-        finally:
-            tasks = self._approval_tasks.get(key)
-            if tasks is not None:
-                tasks.discard(task)
-                if not tasks:
-                    self._approval_tasks.pop(key, None)
+        service = get_approval_service()
+        pending = await service.create_pending_summary(
+            session_id=session_id,
+            root_session_id=session_id,
+            owner_agent_id=str(context.get("agent_id") or "default"),
+            user_id=str(context.get("user_id") or "default"),
+            channel=str(context.get("channel") or "console"),
+            agent_id=str(context.get("agent_id") or "default"),
+            summary=summary,
+        )
+        decision = await service.wait_for_approval(
+            pending,
+            pending.timeout_seconds,
+        )
         if is_permissions:
+            permissions = (
+                dict(params.get("permissions") or {})
+                if decision == ApprovalDecision.APPROVED
+                else {}
+            )
             return {
-                "permissions": (
-                    dict(params.get("permissions") or {})
-                    if decision == "approved"
-                    else {}
-                ),
+                "permissions": permissions,
                 "scope": "turn",
             }
-        return {"decision": "accept" if decision == "approved" else "decline"}
-
-    async def _release_context(self, thread_id, context):
-        if self._thread_contexts.get(thread_id) is context:
-            self._thread_contexts.pop(thread_id, None)
-        tasks = tuple(self._approval_tasks.get((thread_id, id(context)), ()))
-        for task in tasks:
-            task.cancel()
-        if tasks:
-            await asyncio.gather(*tasks, return_exceptions=True)
+        return {
+            "decision": (
+                "accept"
+                if decision == ApprovalDecision.APPROVED
+                else "decline"
+            ),
+        }
 
     async def _run_review(
         self,
         client: Any,
         thread_id: str,
-        context: HarnessCallContext,
-    ) -> tuple[HarnessEvent, ...]:
+    ) -> list[HarnessEvent]:
         queue = client.subscribe()
-        review_thread_id = thread_id
-        turn_id = ""
-        self._thread_contexts[thread_id] = context
         try:
             result = await client.request(
                 "review/start",
@@ -928,12 +726,8 @@ class CodexBackend:
             review_thread_id = str(
                 (result or {}).get("reviewThreadId") or thread_id,
             )
-            self._thread_contexts[review_thread_id] = context
             turn_id = str((result or {}).get("turn", {}).get("id") or "")
-            events = [
-                self._binding_event(review_thread_id),
-                self._boundary_event(review_thread_id, turn_id),
-            ]
+            events: list[HarnessEvent] = []
             while True:
                 message = await queue.get()
                 params = message.get("params") or {}
@@ -946,17 +740,9 @@ class CodexBackend:
                 if event is not None:
                     events.append(event)
                 if message.get("method") == "turn/completed":
-                    return tuple(events)
-        except asyncio.CancelledError:
-            if turn_id:
-                await finish(
-                    self._interrupt_turn(client, review_thread_id, turn_id),
-                )
-            raise
+                    return events
         finally:
             client.unsubscribe(queue)
-            for key in (thread_id, review_thread_id):
-                await finish(self._release_context(key, context))
 
     @staticmethod
     def _sandbox_policy(value: Any) -> dict[str, Any] | None:
@@ -979,90 +765,18 @@ class CodexBackend:
             return "No Codex skills are available in this workspace."
         return "Codex skills:\n" + "\n".join(entries)
 
-    async def bind_session(self, context, external_session_id):
-        """Restore the durable identity without replaying local history."""
-        await self.prepare()
-        async with self._session_lock:
-            key = self._session_key(context)
-            if external_session_id:
-                self._threads[key] = external_session_id
-            else:
-                self._threads.pop(key, None)
-            self._threads.pop(context.session_id, None)
-            await self._save_threads()
-
-    async def turn_history(self, context, *, external_session_id):
-        """Read full native turn boundaries without resuming the thread."""
-        del context
-        client = CodexAppServerClient(binary=self._binary)
+    def _load_threads(self) -> dict[str, str]:
         try:
-            await client.start()
-            result = await client.request(
-                "thread/read",
-                {"threadId": external_session_id, "includeTurns": True},
-            )
-            return tuple(
-                (
-                    turn["id"],
-                    tuple(
-                        entry
-                        for item in turn.get("items", [])
-                        for entry in self._history_item(item)
-                    ),
-                )
-                for turn in result["thread"]["turns"]
-                if turn.get("status") == "completed"
-            )
-        finally:
-            await finish(client.stop())
-
-    async def fork_session(
-        self,
-        context: HarnessCallContext,
-        *,
-        boundary: dict[str, Any],
-    ) -> str:
-        """Fork native stored history through the requested Codex turn."""
-        if boundary["boundary_kind"] != "turn":
-            raise ValueError("invalid Codex fork boundary")
-        client = CodexAppServerClient(binary=self._binary)
-        try:
-            await client.start()
-            result = await client.request(
-                "thread/fork",
-                {
-                    "threadId": boundary["external_session_id"],
-                    "lastTurnId": boundary["boundary_id"],
-                    "cwd": str(context.cwd),
-                },
-            )
-        finally:
-            # Release the native writer before a runtime resumes the child.
-            await finish(client.stop())
-        thread_id = str((result or {}).get("thread", {}).get("id") or "")
-        if not thread_id:
-            raise CodexAppServerError("Codex fork returned no thread id")
-        return thread_id
-
-    @staticmethod
-    def _binding_event(thread_id: str) -> HarnessEvent:
-        return HarnessEvent(
-            kind=HarnessEventKind.SESSION_BOUND,
-            data={"external_session_id": thread_id},
-        )
-
-    @staticmethod
-    def _boundary_event(thread_id: str, turn_id: str) -> HarnessEvent:
-        if not turn_id:
-            raise CodexAppServerError("Codex returned no turn id")
-        return HarnessEvent(
-            kind=HarnessEventKind.TURN_BOUNDARY,
-            data={
-                "external_session_id": thread_id,
-                "boundary_kind": "turn",
-                "boundary_id": turn_id,
-            },
-        )
+            payload = read_json(self._session_path)
+        except (OSError, json.JSONDecodeError):
+            return {}
+        if not isinstance(payload, dict):
+            return {}
+        return {
+            str(key): str(value)
+            for key, value in payload.items()
+            if key and value
+        }
 
     async def _interrupt_turn(
         self,
@@ -1133,7 +847,7 @@ class CodexBackend:
             item = params.get("item") or {}
             item_type = str(item.get("type") or "")
             if item_type in _TOOL_ITEM_TYPES:
-                return CodexBackend._tool_event(
+                return CodexAdapter._tool_event(
                     HarnessEventKind.TOOL_STARTED,
                     item,
                 )
@@ -1141,7 +855,7 @@ class CodexBackend:
             item = params.get("item") or {}
             item_type = str(item.get("type") or "")
             if item_type in _TOOL_ITEM_TYPES:
-                return CodexBackend._tool_event(
+                return CodexAdapter._tool_event(
                     HarnessEventKind.TOOL_COMPLETED,
                     item,
                 )
@@ -1170,10 +884,10 @@ class CodexBackend:
         return HarnessEvent(
             kind=kind,
             item_id=str(item.get("id") or ""),
-            tool_name=CodexBackend._tool_name(item),
-            text=CodexBackend._tool_output(item),
+            tool_name=CodexAdapter._tool_name(item),
+            text=CodexAdapter._tool_output(item),
             data={
-                "arguments": CodexBackend._tool_arguments(item),
+                "arguments": CodexAdapter._tool_arguments(item),
                 "provider_type": item_type,
                 "status": item.get("status"),
                 "exit_code": item.get("exitCode"),
@@ -1230,7 +944,7 @@ class CodexBackend:
             )
         if item_type not in _TOOL_ITEM_TYPES:
             return []
-        event = CodexBackend._tool_event(
+        event = CodexAdapter._tool_event(
             HarnessEventKind.TOOL_COMPLETED,
             item,
         )
@@ -1348,4 +1062,4 @@ class CodexBackend:
         return json.dumps(value, ensure_ascii=False, default=str)
 
 
-__all__ = ["CodexBackend"]
+__all__ = ["CodexAdapter"]

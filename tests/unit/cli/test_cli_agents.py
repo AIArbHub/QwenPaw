@@ -9,6 +9,8 @@ from unittest.mock import Mock
 
 from click.testing import CliRunner
 
+from aiarb.agents.skill_system.arb_defaults import DEFAULT_BROADCAST_SKILLS
+from aiarb.agents.templates import DEFAULT_KNOWLEDGE_SKILL_NAMES
 from qwenpaw.cli.main import cli
 from qwenpaw.constant import BUILTIN_QA_AGENT_SKILL_NAMES
 from qwenpaw.config.config import AgentProfileConfig, ModelSlotConfig
@@ -141,7 +143,12 @@ def test_agents_create_uses_explicit_agent_id(monkeypatch, tmp_path) -> None:
     assert saved["agent_config"][1].template_id == "default"
     assert saved["agent_config"][1].description == ""
     assert saved["agent_config"][1].language == "zh"
-    assert saved["workspace_init"][1] == ["calendar", "search"]
+    assert saved["workspace_init"][1] == [
+    *DEFAULT_KNOWLEDGE_SKILL_NAMES,
+    *DEFAULT_BROADCAST_SKILLS,
+    "calendar",
+    "search",
+]
     assert saved["workspace_init"][2] is None
 
 

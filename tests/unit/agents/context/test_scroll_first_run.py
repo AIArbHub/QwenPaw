@@ -139,7 +139,7 @@ def test_summary_timeout_rejects_unbounded_or_invalid_values(timeout):
         ScrollContextConfig(summary_timeout_seconds=timeout)
 
 
-@pytest.mark.usefixtures("capture_qwenpaw_logs")
+@pytest.mark.usefixtures("capture_AIARB_logs")
 def test_first_run_uses_conversation_database(tmp_path: Path, caplog):
     db = tmp_path / "history.db"
     assert not db.exists()
@@ -174,7 +174,7 @@ def _size_records(caplog) -> list[logging.LogRecord]:
     ]
 
 
-@pytest.mark.usefixtures("capture_qwenpaw_logs")
+@pytest.mark.usefixtures("capture_AIARB_logs")
 def test_large_existing_db_warns_about_retention(tmp_path: Path, caplog):
     first = _build(tmp_path)
     assert first is not None

@@ -28,7 +28,7 @@ def install_and_verify(args, workspace):
     # Set the workspace before importing QwenPaw, including in spawned workers.
     os.environ["QWENPAW_WORKING_DIR"] = str(workspace / "qwenpaw")
     sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-    from qwenpaw.plugins.local_model_legacy import bundled_local_source
+    from aiarb.plugins.local_model_legacy import bundled_local_source
 
     sys.path.insert(0, str(bundled_local_source().parent))
     import importlib

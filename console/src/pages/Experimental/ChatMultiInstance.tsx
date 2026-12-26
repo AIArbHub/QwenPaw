@@ -35,14 +35,8 @@ import { X } from "lucide-react";
 import ChatPage from "../Chat";
 import { useAgentStore } from "../../stores/agentStore";
 import { createSessionApi } from "../Chat/sessionApi";
-import {
-  ChatScopeProvider,
-  type ChatScope,
-} from "../Chat/sessionScope";
-import {
-  useChatWorkspaceStore,
-  type WorkspaceTab,
-} from "./chatWorkspaceStore";
+import { ChatScopeProvider, type ChatScope } from "../Chat/sessionScope";
+import { useChatWorkspaceStore, type WorkspaceTab } from "./chatWorkspaceStore";
 import styles from "./ChatMultiInstance.module.less";
 
 export default function ChatMultiInstance() {
@@ -109,7 +103,7 @@ export default function ChatMultiInstance() {
             const agentName =
               tab.agentId === "default"
                 ? "默认"
-                : (agents.find((a) => a.id === tab.agentId)?.name ?? tab.agentId);
+                : agents.find((a) => a.id === tab.agentId)?.name ?? tab.agentId;
             return (
               <div
                 key={key}
@@ -149,11 +143,7 @@ export default function ChatMultiInstance() {
           // session-keyed 后台队列在卸载后仍然存活，因此切回时
           // 通过 getSession 恢复消息，并在重新挂载时刷新队列中的发送。
           return (
-            <div
-              key={tab.key}
-              className={styles.panel}
-              aria-hidden={!isActive}
-            >
+            <div key={tab.key} className={styles.panel} aria-hidden={!isActive}>
               {isActive && (
                 <div className={styles.panelInner}>
                   <ChatScopeProvider value={scope}>

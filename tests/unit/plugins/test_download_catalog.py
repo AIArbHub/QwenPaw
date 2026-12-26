@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Unit tests for src/qwenpaw/plugins/download_catalog.py."""
+"""Unit tests for src/aiarb/plugins/download_catalog.py."""
 
 from __future__ import annotations
 
@@ -268,7 +268,7 @@ def test_channel_catalog_matches_local_version_and_host_compatibility(
         "version": "0.1.0",
         "platform": "channel",
         "url": "/files/plugins/channel/matrix/matrix-0.1.0.zip",
-        "qwenpaw_version": {"min": "0.0.0"},
+        "aiarb_version": {"min": "0.0.0"},
     }
     with patch(
         "qwenpaw.plugins.download_catalog._fetch_json",
@@ -280,7 +280,7 @@ def test_channel_catalog_matches_local_version_and_host_compatibility(
                     "matrix-0.2.0": {
                         **entry,
                         "version": "0.2.0",
-                        "qwenpaw_version": {"min": "999.0.0"},
+                        "aiarb_version": {"min": "999.0.0"},
                     },
                 },
             },
@@ -298,22 +298,22 @@ def test_channel_catalog_matches_local_version_and_host_compatibility(
     )
 
 
-def test_entry_with_qwenpaw_version_compatible() -> None:
+def test_entry_with_aiarb_version_compatible() -> None:
     entry = {
         "id": "demo",
         "version": "1.0.0",
         # Exclusive upper bound: current 2.1.0b1 is treated as 2.1.0.
-        "qwenpaw_version": {"min": "1.1.6", "max": "2.2.0"},
+        "aiarb_version": {"min": "1.1.6", "max": "2.2.0"},
     }
     assert _is_entry_compatible(entry) is True
 
 
-def test_entry_with_qwenpaw_version_max_ignored() -> None:
+def test_entry_with_aiarb_version_max_ignored() -> None:
     """Declared max must not exclude a newer running QwenPaw."""
     entry = {
         "id": "demo",
         "version": "1.0.0",
-        "qwenpaw_version": {"min": "0.1.0", "max": "1.1.0"},
+        "aiarb_version": {"min": "0.1.0", "max": "1.1.0"},
     }
     assert _is_entry_compatible(entry) is True
 
@@ -323,7 +323,7 @@ def test_entry_with_only_min_compatible() -> None:
         "id": "demo",
         "version": "1.0.0",
         # Derived exclusive max is 2.2.0 for min 2.1.0.
-        "qwenpaw_version": {"min": "2.1.0"},
+        "aiarb_version": {"min": "2.1.0"},
     }
     assert _is_entry_compatible(entry) is True
 
@@ -332,7 +332,7 @@ def test_entry_with_only_min_incompatible() -> None:
     entry = {
         "id": "demo",
         "version": "1.0.0",
-        "qwenpaw_version": {"min": "3.0.0"},
+        "aiarb_version": {"min": "3.0.0"},
     }
     assert _is_entry_compatible(entry) is False
 
@@ -345,24 +345,24 @@ def test_entry_without_version_constraints_is_compatible() -> None:
     assert _is_entry_compatible(entry) is True
 
 
-def test_entry_with_malformed_qwenpaw_version_falls_to_legacy() -> None:
-    """Non-dict qwenpaw_version falls back to min_version/max_version."""
+def test_entry_with_malformed_aiarb_version_falls_to_legacy() -> None:
+    """Non-dict aiarb_version falls back to min_version/max_version."""
     entry = {
         "id": "demo",
         "version": "1.0.0",
-        "qwenpaw_version": "not-a-dict",
+        "aiarb_version": "not-a-dict",
         "min_version": "1.0.0",
         "max_version": "2.2.0",
     }
     assert _is_entry_compatible(entry) is True
 
 
-def test_entry_with_malformed_qwenpaw_version_no_legacy() -> None:
-    """Non-dict qwenpaw_version with no legacy fields is compatible."""
+def test_entry_with_malformed_aiarb_version_no_legacy() -> None:
+    """Non-dict aiarb_version with no legacy fields is compatible."""
     entry = {
         "id": "demo",
         "version": "1.0.0",
-        "qwenpaw_version": "not-a-dict",
+        "aiarb_version": "not-a-dict",
     }
     assert _is_entry_compatible(entry) is True
 
@@ -409,14 +409,16 @@ def test_legacy_max_version_ignored() -> None:
     assert _is_entry_compatible(entry) is True
 
 
-def test_entry_with_empty_dict_qwenpaw_version() -> None:
-    """Empty dict qwenpaw_version triggers compat check with defaults."""
+def test_entry_with_empty_dict_aiarb_version() -> None:
+    """Empty dict aiarb_version triggers compat check with defaults."""
     entry = {
         "id": "demo",
         "version": "1.0.0",
-        "qwenpaw_version": {},
+        "aiarb_version": {},
     }
     # Empty dict is isinstance(dict) but has no min/max, should
     # still pass through PluginManifest validation or fallback gracefully
     result = _is_entry_compatible(entry)
     assert isinstance(result, bool)
+
+

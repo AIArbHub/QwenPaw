@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { App } from "antd";
 import type { ComponentProps, ReactNode } from "react";
 import {
   act,
@@ -11,6 +12,12 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { BackupMeta } from "@/api/types/backup";
 
 const mocks = vi.hoisted(() => ({
+  appMessage: {
+    error: vi.fn(),
+    info: vi.fn(),
+    success: vi.fn(),
+    warning: vi.fn(),
+  },
   getActiveBackupJob: vi.fn(),
   listAgents: vi.fn(),
   listBackups: vi.fn(),
@@ -37,20 +44,29 @@ vi.mock("@/api", () => ({
   },
 }));
 
-vi.mock("antd", () => ({
-  Button: ({
-    children,
-    icon,
-    ...props
-  }: ComponentProps<"button"> & {
-    icon?: ReactNode;
-  }) => (
-    <button type="button" {...props}>
-      {icon}
-      {children}
-    </button>
-  ),
-  Spin: () => <div data-testid="loading" />,
+vi.mock("antd", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("antd")>();
+  return {
+    ...actual,
+    Button: ({
+      children,
+      icon,
+      ...props
+    }: ComponentProps<"button"> & {
+      icon?: ReactNode;
+    }) => (
+      <button type="button" {...props}>
+        {icon}
+        {children}
+      </button>
+    ),
+    Spin: () => <div data-testid="loading" />,
+    Divider: () => <hr data-testid="divider" />,
+  };
+});
+
+vi.mock("@/hooks/useAppMessage", () => ({
+  useAppMessage: () => ({ message: mocks.appMessage }),
 }));
 
 vi.mock("@/components/PageHeader", () => ({
@@ -167,7 +183,11 @@ describe("BackupsPage load recovery", () => {
     mocks.listBackups
       .mockRejectedValueOnce(new Error("offline"))
       .mockResolvedValueOnce([]);
-    render(<BackupsPage />);
+    render(
+      <App>
+        <BackupsPage />
+      </App>,
+    );
 
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "backup.loadFailed",
@@ -187,7 +207,11 @@ describe("BackupsPage load recovery", () => {
 
   it("does not expose job actions before the initial request succeeds", () => {
     mocks.listBackups.mockReturnValue(new Promise(() => {}));
-    render(<BackupsPage />);
+    render(
+      <App>
+        <BackupsPage />
+      </App>,
+    );
 
     expect(screen.getByTestId("loading")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "backup.import" })).toBeNull();
@@ -196,7 +220,11 @@ describe("BackupsPage load recovery", () => {
 
   it("ignores an older refresh that settles after the latest request", async () => {
     mocks.listBackups.mockResolvedValueOnce([backup("initial")]);
-    render(<BackupsPage />);
+    render(
+      <App>
+        <BackupsPage />
+      </App>,
+    );
     expect(await screen.findByTestId("backup-table")).toHaveTextContent("1");
 
     const older = deferred<BackupMeta[]>();
@@ -228,7 +256,11 @@ describe("BackupsPage load recovery", () => {
 
   it("ignores an older refresh failure after the latest request succeeds", async () => {
     mocks.listBackups.mockResolvedValueOnce([backup("initial")]);
-    render(<BackupsPage />);
+    render(
+      <App>
+        <BackupsPage />
+      </App>,
+    );
     expect(await screen.findByTestId("backup-table")).toBeInTheDocument();
 
     const older = deferred<BackupMeta[]>();

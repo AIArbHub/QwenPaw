@@ -11,7 +11,7 @@ import time
 import pytest
 
 from qwenpaw.utils import windows_shutdown
-from qwenpaw.utils.windows_shutdown import (
+from aiarb.utils.windows_shutdown import (
     _sigbreak_to_sigint,
     install_shutdown_handlers,
 )
@@ -110,7 +110,7 @@ def test_named_event_runs_uvicorn_lifespan_shutdown(tmp_path) -> None:
         import uvicorn
         from fastapi import FastAPI
 
-        from qwenpaw.utils.windows_shutdown import install_shutdown_handlers
+        from aiarb.utils.windows_shutdown import install_shutdown_handlers
 
         started = Path(sys.argv[1])
         stopped = Path(sys.argv[2])
@@ -141,7 +141,7 @@ def test_named_event_runs_uvicorn_lifespan_shutdown(tmp_path) -> None:
             time.sleep(0.1)
         assert started.exists()
 
-        from qwenpaw.utils.windows_shutdown import signal_shutdown_event
+        from aiarb.utils.windows_shutdown import signal_shutdown_event
 
         assert signal_shutdown_event(proc.pid)
         proc.wait(timeout=15.0)
@@ -169,7 +169,7 @@ def test_reload_child_exposes_graceful_shutdown_event(tmp_path) -> None:
 
             import uvicorn
 
-            from qwenpaw.utils.windows_shutdown import (
+            from aiarb.utils.windows_shutdown import (
                 install_shutdown_handlers,
             )
 
@@ -197,7 +197,7 @@ def test_reload_child_exposes_graceful_shutdown_event(tmp_path) -> None:
 
             from fastapi import FastAPI
 
-            from qwenpaw.utils.windows_shutdown import install_shutdown_handlers
+            from aiarb.utils.windows_shutdown import install_shutdown_handlers
 
             started = Path(sys.argv[2])
             stopped = Path(sys.argv[3])
@@ -239,7 +239,7 @@ def test_reload_child_exposes_graceful_shutdown_event(tmp_path) -> None:
             time.sleep(0.1)
         assert started.exists()
 
-        from qwenpaw.utils.windows_shutdown import signal_shutdown_event
+        from aiarb.utils.windows_shutdown import signal_shutdown_event
 
         server_pid = int(started.read_text(encoding="utf-8"))
         assert server_pid != proc.pid

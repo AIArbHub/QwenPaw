@@ -17,7 +17,10 @@ export function createDependenciesNamespace(
 
   return {
     list,
-    get: (dependencyId: string, force = false): Promise<PawDependencySnapshot> =>
+    get: (
+      dependencyId: string,
+      force = false,
+    ): Promise<PawDependencySnapshot> =>
       api.get<PawDependencySnapshot>(
         `/dependencies/${encodeURIComponent(dependencyId)}`,
         { query: force ? { force: true } : undefined },

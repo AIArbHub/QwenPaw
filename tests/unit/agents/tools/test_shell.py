@@ -597,12 +597,12 @@ def test_windows_background_handles_are_eventually_deleted(
             timeout=15.0,
             env=os.environ.copy(),
         )
-    pending_paths = list(tmp_path.glob("qwenpaw_*"))
+    pending_paths = list(tmp_path.glob("aiarb_*"))
     release_path.touch()
 
     deadline = time.monotonic() + 10.0
     while time.monotonic() < deadline:
-        if not list(tmp_path.glob("qwenpaw_*")):
+        if not list(tmp_path.glob("aiarb_*")):
             break
         time.sleep(0.1)
 
@@ -617,7 +617,7 @@ def test_windows_background_handles_are_eventually_deleted(
         f"Background process did not retain temporary output handles; "
         f"{details}"
     )
-    assert not list(tmp_path.glob("qwenpaw_*"))
+    assert not list(tmp_path.glob("aiarb_*"))
 
 
 # ---------------------------------------------------------------------------
@@ -1032,7 +1032,7 @@ async def test_execute_posix_host_cancel_during_snapshot_cleans_up(
         with pytest.raises(asyncio.CancelledError):
             await task
 
-    assert not list(tmp_path.glob("qwenpaw_*"))
+    assert not list(tmp_path.glob("aiarb_*"))
 
 
 @pytest.mark.asyncio
@@ -1111,7 +1111,7 @@ async def test_execute_posix_host_context_cancel_during_snapshot(
     assert returncode == -1
     assert stdout == "partial"
     assert "cancelled by the user" in stderr
-    assert not list(tmp_path.glob("qwenpaw_*"))
+    assert not list(tmp_path.glob("aiarb_*"))
 
 
 @pytest.mark.asyncio
@@ -1155,7 +1155,7 @@ async def test_execute_posix_host_snapshot_uses_remaining_timeout(
     assert returncode == -1
     assert stdout == "partial"
     assert "TimeoutError" in stderr
-    assert not list(tmp_path.glob("qwenpaw_*"))
+    assert not list(tmp_path.glob("aiarb_*"))
 
 
 @pytest.mark.asyncio
@@ -1215,7 +1215,7 @@ async def test_execute_posix_host_snapshot_drain_has_grace_timeout(
     assert stdout == ""
     assert "Output collection omitted" in stderr
     assert "TimeoutError" in stderr
-    assert not list(tmp_path.glob("qwenpaw_*"))
+    assert not list(tmp_path.glob("aiarb_*"))
     await asyncio.sleep(0.05)
 
 

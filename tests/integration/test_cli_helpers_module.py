@@ -2,7 +2,7 @@
 """Integration tests for CLI command helpers (providers/channels/
 skills/plugins).
 
-Covers small pure helpers in src/qwenpaw/cli/providers_cmd.py,
+Covers small pure helpers in src/aiarb/cli/providers_cmd.py,
 channels_cmd.py, skills_cmd.py, plugin_commands.py — API-key masking,
 provider configured checks, channel secret masking, skill scope
 resolution, frontmatter validation, Zip Slip protection.

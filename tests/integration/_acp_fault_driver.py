@@ -92,13 +92,13 @@ async def _shutdown_workspace(self):
         pathlib.Path(marker).write_text("shutdown", encoding="utf-8")
 
 
-server.QwenPawACPAgent._require_mcp = _require_mcp
-server.QwenPawACPAgent._ensure_workspace = _ensure_workspace
-server.QwenPawACPAgent._advertise_commands = _advertise_commands
-server.QwenPawACPAgent._bridge_approval_requests = _bridge_approval_requests
-server.QwenPawACPAgent._build_model_state = _build_model_state
-server.QwenPawACPAgent._sync_session_mcp = _sync_session_mcp
-server.QwenPawACPAgent._shutdown_workspace = _shutdown_workspace
+server.AIArbACPAgent._require_mcp = _require_mcp
+server.AIArbACPAgent._ensure_workspace = _ensure_workspace
+server.AIArbACPAgent._advertise_commands = _advertise_commands
+server.AIArbACPAgent._bridge_approval_requests = _bridge_approval_requests
+server.AIArbACPAgent._build_model_state = _build_model_state
+server.AIArbACPAgent._sync_session_mcp = _sync_session_mcp
+server.AIArbACPAgent._shutdown_workspace = _shutdown_workspace
 
 
 if __name__ == "__main__":

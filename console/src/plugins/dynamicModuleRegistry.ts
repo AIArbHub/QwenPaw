@@ -59,7 +59,6 @@ export async function registerHostModulesDynamic(): Promise<void> {
       console.warn("[patchable] Failed to register module:", r.reason);
     }
   }
-
 }
 
 /**
@@ -103,5 +102,4 @@ export function registerHostModulesEager(): void {
       console.warn(`[patchable] Failed to register module: ${path}`, error);
     }
   }
-
 }

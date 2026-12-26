@@ -3,8 +3,7 @@ import {
   type FilesWorkspaceScope,
 } from "../files-workspace/filesWorkspaceScope";
 
-const PROJECT_DIRECTORY_CHANGED_EVENT =
-  "aiarb:files-project-directory-changed";
+const PROJECT_DIRECTORY_CHANGED_EVENT = "aiarb:files-project-directory-changed";
 
 interface ProjectDirectoryChangeOptions {
   /** Persistence confirms the existing selection without discarding edits. */

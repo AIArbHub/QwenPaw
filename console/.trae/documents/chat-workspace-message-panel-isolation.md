@@ -2,7 +2,7 @@
 
 ## Context（背景与目标）
 
-`/experiments/chat-workspace`（`src/pages/Experimental/ChatMultiInstance.tsx`）同时常驻挂载多个 `<ChatPage>`（各包在 `<ChatScopeProvider>`），非激活 tab 仅 `display:none`。实测发现消息面板串扰：切换标签后 A 面板混入 B 的消息/回复；API 请求层 session\_id 已隔离正确。
+`/experiments/chat-workspace`（`src/pages/Experimental/ChatMultiInstance.tsx`）同时常驻挂载多个 `<ChatPage>`（各包在 `<ChatScopeProvider>`），非激活 tab 仅 `display:none`。实测发现消息面板串扰：切换标签后 A 面板混入 B 的消息/回复；API 请求层 session_id 已隔离正确。
 
 **根因（已实锤）**：SDK `@agentscope-ai/chat` 对外发送/重连/重生成/审批一律经 **document 级 CustomEvent 全局事件总线**（`useChatAnywhereEventEmitter.tsx` 的 `emit`/`CustomEvent`，不带 target 区分）。每个常驻 `<AgentScopeRuntimeWebUI>` 都在其上注册 `handleSubmit/handleReconnect/handleReplace/handleApproval`（`useChatController.tsx:295-331`）。聚焦标签发送经 `chatRef.current.input.submit()` → `emit('handleSubmit')` 全局广播 → 所有幽灵实例同步把自己 context 写入该消息并对各自后端会话发起幽灵请求。`isStillActive` 守卫只在单实例内有效，无法约束跨实例重入。
 
@@ -12,7 +12,7 @@ Context 本身（messages/sessions/input）是 per-instance 的，不串；串�
 
 ## 方案：隐藏标签卸载（同一时刻仅一个 SDK 实例存活）
 
-让同一时刻只有一个 `<AgentScopeRuntimeWebUI>` 存活，全局事件总线上的并发监听者就消失，串扰从根上消除。不改 node\_modules、不改 SDK、不重写商用路径。
+让同一时刻只有一个 `<AgentScopeRuntimeWebUI>` 存活，全局事件总线上的并发监听者就消失，串扰从根上消除。不改 node_modules、不改 SDK、不重写商用路径。
 
 ### 改动：仅 `src/pages/Experimental/ChatMultiInstance.tsx`
 
@@ -73,4 +73,3 @@ Context 本身（messages/sessions/input）是 per-instance 的，不串；串�
 3. 切走再切回：消息从后端恢复；切走前排队未发的消息切回后补发成功。
 4. 关闭某 tab → instanceRef prune，不影响其余 tab。
 5. 单聊回退：`/chat/*` 不经此组件；跑 `src/pages/Chat` 相关单测（书面确认无回归）。
-

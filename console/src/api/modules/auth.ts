@@ -70,12 +70,11 @@ export const authApi = {
     return res.json();
   },
 
-  getPasswordResetGuide:
-    async (): Promise<PasswordResetGuideResponse> => {
-      const res = await fetch(getApiUrl("/auth/password-reset-guide"));
-      if (!res.ok) throw new Error("Failed to get password reset guide");
-      return res.json();
-    },
+  getPasswordResetGuide: async (): Promise<PasswordResetGuideResponse> => {
+    const res = await fetch(getApiUrl("/auth/password-reset-guide"));
+    if (!res.ok) throw new Error("Failed to get password reset guide");
+    return res.json();
+  },
 
   getCurrentUser: async (): Promise<AuthUserResponse> => {
     const res = await fetch(getApiUrl("/auth/verify"), {

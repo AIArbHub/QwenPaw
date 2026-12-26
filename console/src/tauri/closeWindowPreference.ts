@@ -1,10 +1,14 @@
 export const CLOSE_ACTION_STORAGE_KEY = "aiarb.closeWindowAction";
 
-export type CloseAction = "minimize-to-tray" | "quit";
+export type CloseAction = "minimize-to-tray" | "stop-service" | "quit";
 
 export function getRememberedCloseAction(): CloseAction | null {
   const action = getStorage()?.getItem(CLOSE_ACTION_STORAGE_KEY);
-  return action === "minimize-to-tray" || action === "quit" ? action : null;
+  return action === "minimize-to-tray" ||
+    action === "stop-service" ||
+    action === "quit"
+    ? action
+    : null;
 }
 
 export function setRememberedCloseAction(action: CloseAction) {

@@ -50,7 +50,9 @@ describe("MenuBar notification count", () => {
   it("renders the settings gear for mode & language switching", () => {
     renderWithProviders(<MenuBar />);
 
-    expect(screen.getByRole("button", { name: "Settings" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Settings" }),
+    ).toBeInTheDocument();
   });
 
   it("hides the count when there are no unread items", () => {

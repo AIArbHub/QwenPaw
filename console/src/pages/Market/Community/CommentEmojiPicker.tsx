@@ -405,7 +405,7 @@ export default function CommentEmojiPicker({
     <span className={showQuick ? styles.emojiQuickGroup : undefined}>
       <Popover
         open={open}
-        overlayClassName={styles.emojiPopover}
+        classNames={{ root: styles.emojiPopover }}
         onOpenChange={(next) => {
           if (!disabled) setOpen(next);
         }}

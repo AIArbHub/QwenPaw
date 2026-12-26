@@ -277,11 +277,11 @@ class ProviderManager(
     def _normalize_provider_id(provider_id: str) -> str:
         """Normalize provider ID for backward compatibility.
 
-        Maps legacy 'copaw-local' to 'qwenpaw-local'.
+        Maps legacy 'copaw-local' and 'qwenpaw-local' ids to 'aiarb-local'.
         """
         provider_key = provider_identity_key(provider_id)
-        if provider_key == "copaw-local":
-            return "qwenpaw-local"
+        if provider_key in {"copaw-local", "qwenpaw-local"}:
+            return "aiarb-local"
         return provider_key
 
     def get_provider(self, provider_id: str) -> Provider | None:

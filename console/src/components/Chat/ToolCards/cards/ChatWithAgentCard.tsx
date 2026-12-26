@@ -27,9 +27,7 @@ const ChatWithAgentCard: React.FC<ChatWithAgentCardProps> = ({
   const { agents } = useAgentStore();
   const params = content.params || {};
   const agentId = (params.to_agent || "") as string;
-  const memberName = agentId
-    ? resolveAgentDisplayName(agentId, agents)
-    : "";
+  const memberName = agentId ? resolveAgentDisplayName(agentId, agents) : "";
   const title = agentId
     ? t("tool.chatWithAgent", { agent: memberName })
     : t("tool.chatWithAgentDefault");

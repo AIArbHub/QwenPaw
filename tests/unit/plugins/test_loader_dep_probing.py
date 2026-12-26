@@ -80,9 +80,9 @@ async def test_interrupted_additions_require_verified_recovery(
     if outcome == "missing_dependency":
         context["requirements"].append("absent-recovery-dependency>=1")
     if outcome == "no_bootstrap":
-        host_package = Path(context["support_root"]) / "qwenpaw"
+        host_package = Path(context["support_root"]) / "aiarb"
         support = tmp_path / "support"
-        package = support / "qwenpaw/plugins"
+        package = support / "aiarb/plugins"
         package.mkdir(parents=True)
         (package.parent / "__init__.py").write_text(
             "raise AssertionError('Recovery must not restart host bootstrap')\n",
@@ -180,7 +180,7 @@ async def test_interrupted_additions_require_verified_recovery(
                 channel_runtime=ChannelRuntimeSettings(
                     python_executable=sys.executable,
                     support_root=Path(context["support_root"]),
-                    qwenpaw_version=__version__,
+                    AIARB_version=__version__,
                     dependency_paths=(site,),
                 ),
             )
@@ -2271,7 +2271,7 @@ async def test_async_dependency_targets_reject_changed_host_paths(
     runtime = ChannelRuntimeSettings(
         python_executable=sys.executable,
         support_root=tmp_path,
-        qwenpaw_version="test",
+        AIARB_version="test",
         selected_channels=None,
         dependency_paths=(tmp_path / "site",),
     )

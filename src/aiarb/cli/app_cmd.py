@@ -14,6 +14,7 @@ from ..config.utils import write_last_api
 from ..constant import LOG_LEVEL_ENV
 from ..shutdown import HTTP_DRAIN_SECONDS
 from ..utils.http import is_loopback_host, probe_host_for_bind_host
+from ..utils.runtime_api import is_managed_runtime
 from ..utils.logging import SuppressPathAccessLogFilter, setup_logger
 from ..utils.platform import warn_unelevated_sandbox
 from ..utils.windows_shutdown import install_shutdown_handlers
@@ -68,9 +69,11 @@ def configure_server_process(
     os.environ["QWENPAW_INTERNAL_HOST_API_HOST"] = probe_host_for_bind_host(
         host,
     )
-    os.environ["QWENPAW_RUNTIME_MODE"] = (
-        "hub" if os.environ.get("QWENPAW_RUNTIME_ID") else "standalone"
+    os.environ["AIARB_RUNTIME_MODE"] = (
+        "hub" if is_managed_runtime() else "standalone"
     )
+    # Keep the pre-rebrand spelling in sync for older child processes.
+    os.environ["QWENPAW_RUNTIME_MODE"] = os.environ["AIARB_RUNTIME_MODE"]
     write_last_api(probe_host_for_bind_host(host), port)
     os.environ[LOG_LEVEL_ENV] = log_level
     if reload:
@@ -164,9 +167,10 @@ def app_cmd(
         )
         click.echo(err=True)
 
-    if os.environ.get(
-        "QWENPAW_RUNTIME_PROVISIONER",
-    ) == "local" and os.environ.get("QWENPAW_RUNTIME_ID"):
+    provisioner = os.getenv("AIARB_RUNTIME_PROVISIONER", "").strip() or (
+        os.getenv("QWENPAW_RUNTIME_PROVISIONER", "").strip()
+    )
+    if provisioner == "local" and is_managed_runtime():
         # Imported lazily: init_cmd pulls in the interactive setup wizard's
         # dependency tree (providers_cmd, channels_cmd, ...), which is not
         # needed on the common startup path.

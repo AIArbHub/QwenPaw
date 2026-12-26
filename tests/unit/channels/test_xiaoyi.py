@@ -613,7 +613,7 @@ def proxy_from_saved_config(tmp_path, input_config, process=None):
         support_root=ROOT / f"src",
         instance_id=f"xiaoyi-config-test",
         generation=1,
-        qwenpaw_version=__version__,
+        AIARB_version=__version__,
         workspace_dir=tmp_path,
         prepared_config=prepared,
     )

@@ -474,8 +474,8 @@ cd console && npm ci && npm run build
 cd ..
 
 # コンソールのビルド出力をパッケージディレクトリにコピー
-mkdir -p src/qwenpaw/console
-cp -R console/dist/. src/qwenpaw/console/
+mkdir -p src/aiarb/console
+cp -R console/dist/. src/aiarb/console/
 
 # Python パッケージのインストール
 pip install -e .

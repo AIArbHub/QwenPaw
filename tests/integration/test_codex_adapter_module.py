@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Integration tests for the Codex harness adapter item mapping.
 
-Covers src/qwenpaw/harnesses/codex/adapter.py (379 uncovered lines):
+Covers src/aiarb/harnesses/codex/adapter.py (379 uncovered lines):
 sandbox policy translation, skill formatting, notification turn-id
 extraction, tool event name/argument/output mapping across all Codex
 item types, and history item conversion.

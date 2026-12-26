@@ -35,7 +35,7 @@ from qwenpaw.agents.model_factory import (
     _count_wire_media_blocks,
     _create_file_block_support_formatter,
 )
-from qwenpaw.agents.react_agent import QwenPawAgent
+from qwenpaw.agents.react_agent import AIArbAgent
 from qwenpaw.agents.utils.message_request_normalizer import (
     _omitted_ids,
     mark_media_omitted_after_overflow,
@@ -89,7 +89,7 @@ class _NoOpScrollManager(_ScrollManager):
 
 
 def _agent(*, context_manager=None):
-    agent = object.__new__(QwenPawAgent)
+    agent = object.__new__(AIArbAgent)
     agent._context_manager = context_manager
     agent.state = SimpleNamespace(context=["old-1", "old-2"])
     agent._prepare_model_input = AsyncMock(
@@ -325,7 +325,7 @@ def test_context_overflow_classifier_requires_400_and_specific_marker(
     expected,
 ):
     exc = Exception(message)
-    assert QwenPawAgent._is_context_overflow_error(exc) is expected
+    assert AIArbAgent._is_context_overflow_error(exc) is expected
 
 
 @pytest.mark.parametrize(
@@ -351,13 +351,13 @@ def test_context_overflow_classifier_supports_gemini_client_error(message):
             },
         },
     )
-    assert QwenPawAgent._is_context_overflow_error(exc) is True
+    assert AIArbAgent._is_context_overflow_error(exc) is True
 
 
 def test_context_overflow_classifier_supports_aiohttp_response_status():
     exc = Exception("context length exceeded")
     exc.response = SimpleNamespace(status=400)
-    assert QwenPawAgent._is_context_overflow_error(exc) is True
+    assert AIArbAgent._is_context_overflow_error(exc) is True
 
 
 class _BodyOverflowError(Exception):
@@ -401,7 +401,7 @@ def _media_history():
 
 
 def _media_agent(history):
-    agent = object.__new__(QwenPawAgent)
+    agent = object.__new__(AIArbAgent)
     agent.state = AgentState(context=history)
     agent._context_manager = None
     agent.formatter = _create_file_block_support_formatter(
@@ -443,7 +443,7 @@ def test_body_limit_classifier(status, message, expected):
     error = _BodyOverflowError(status, message)
     assert is_request_body_too_large(error) is expected
     if expected:
-        assert QwenPawAgent._is_context_overflow_error(error) is False
+        assert AIArbAgent._is_context_overflow_error(error) is False
 
 
 @pytest.mark.parametrize(
@@ -568,9 +568,9 @@ async def test_body_recovery_rebuilds_once_without_scroll(
         original_content
     )
     assert [msg.metadata for msg in agent.state.context] == [
-        {"qwenpaw_omitted_media_ids": ["upload"]},
+        {"AIARB_omitted_media_ids": ["upload"]},
         {
-            "qwenpaw_omitted_media_ids": [
+            "AIARB_omitted_media_ids": [
                 "background",
                 *[f"result-{i}" for i in range(6)],
             ],
@@ -738,7 +738,7 @@ async def test_media_payload_rejection_marks_history_and_retries(monkeypatch):
     through and the block stayed in state.context for every later turn.
     """
     agent = _media_agent(_media_history())
-    agent.formatter._qwenpaw_last_wire_media_count = 8
+    agent.formatter._aiarb_last_wire_media_count = 8
     agent._retry_with_refreshed_input = AsyncMock(return_value="ok")
     rejection = _BodyOverflowError(
         400,
@@ -761,9 +761,9 @@ async def test_media_payload_rejection_tightens_limits_for_active_turn(
     agent = _media_agent(
         [Msg(name="user", role="user", content=[_image("only-active")])],
     )
-    agent.formatter._qwenpaw_last_wire_media_count = 1
+    agent.formatter._aiarb_last_wire_media_count = 1
     # The image is base64, so tightening the limits can re-encode it.
-    agent.formatter._qwenpaw_last_wire_resizable_images = 1
+    agent.formatter._aiarb_last_wire_resizable_images = 1
     original_side = agent.formatter.max_image_side
     original_bytes = agent.formatter.max_bytes
     seen = {}
@@ -908,8 +908,8 @@ async def test_mixed_media_retry_keeps_the_configured_side_cap():
     agent = _media_agent(_media_history()[:2])
     agent.formatter.max_image_side = 256
     agent.formatter.max_bytes = 16 * 1024 * 1024
-    agent.formatter._qwenpaw_last_wire_max_image_side = 500
-    agent.formatter._qwenpaw_last_wire_resizable_images = 2
+    agent.formatter._aiarb_last_wire_max_image_side = 500
+    agent.formatter._aiarb_last_wire_resizable_images = 2
 
     saved = agent._tighten_media_limits()
 
@@ -922,8 +922,8 @@ async def test_identical_tighten_target_is_not_retried():
     agent = _media_agent(_media_history()[:2])
     agent.formatter.max_image_side = 1024
     agent.formatter.max_bytes = 1024 * 1024
-    agent.formatter._qwenpaw_last_wire_max_image_side = 1024
-    agent.formatter._qwenpaw_last_wire_resizable_images = 1
+    agent.formatter._aiarb_last_wire_max_image_side = 1024
+    agent.formatter._aiarb_last_wire_resizable_images = 1
 
     first = agent._tighten_media_limits()
     assert first is not None
@@ -940,7 +940,7 @@ async def test_accepted_rendition_is_keyed_by_the_size_that_succeeded():
     agent._media_rendition_pending = (1000, (1000, 512 * 1024))
     agent.formatter.max_image_side = 512
     agent.formatter.max_bytes = 128 * 1024
-    agent.formatter._qwenpaw_last_wire_max_image_side = 512
+    agent.formatter._aiarb_last_wire_max_image_side = 512
 
     agent._accept_media_rendition()
 
@@ -985,25 +985,25 @@ def test_an_unchanged_rendition_side_is_not_retried():
     formatter = agent.formatter
     formatter.max_image_side = 8192
     formatter.max_bytes = 2 * 1024 * 1024
-    formatter._qwenpaw_last_wire_resizable_images = 1
+    formatter._aiarb_last_wire_resizable_images = 1
     # A 120-byte PNG: no tightened byte budget can re-encode it, so only the
     # side matters for whether a retry could carry a different payload.
-    formatter._qwenpaw_last_wire_max_image_bytes = 120
+    formatter._aiarb_last_wire_max_image_bytes = 120
     original = (8192, 2 * 1024 * 1024)
 
-    formatter._qwenpaw_last_wire_max_image_side = 2000
+    formatter._aiarb_last_wire_max_image_side = 2000
     assert agent._tighten_media_limits(enforce_payload_check=True) is not None
     assert formatter.max_image_side == 1000
     agent._restore_media_limits(original)
 
-    formatter._qwenpaw_last_wire_max_image_side = 1000
+    formatter._aiarb_last_wire_max_image_side = 1000
     assert agent._tighten_media_limits(enforce_payload_check=True) is not None
     assert formatter.max_image_side == 512
     agent._restore_media_limits(original)
 
     # 512 is the floor and the image is already 120 bytes, so no limit can
     # re-encode it: another attempt would format the identical payload.
-    formatter._qwenpaw_last_wire_max_image_side = 512
+    formatter._aiarb_last_wire_max_image_side = 512
     assert agent._tighten_media_limits(enforce_payload_check=True) is None
 
 
@@ -1016,8 +1016,8 @@ def test_a_media_free_success_does_not_cache_a_rendition():
     """
     agent = _media_agent(_media_history()[:2])
     agent._media_rendition_pending = (500, (512, 128 * 1024))
-    agent.formatter._qwenpaw_last_wire_media_count = 0
-    agent.formatter._qwenpaw_last_wire_media_summary = []
+    agent.formatter._aiarb_last_wire_media_count = 0
+    agent.formatter._aiarb_last_wire_media_summary = []
 
     agent._accept_media_rendition()
 
@@ -1035,23 +1035,23 @@ def test_an_accepted_rendition_is_reused_by_its_source_image():
     formatter = agent.formatter
     formatter.max_image_side = 8192
     formatter.max_bytes = 2 * 1024 * 1024
-    formatter._qwenpaw_last_wire_resizable_images = 1
+    formatter._aiarb_last_wire_resizable_images = 1
     # A 120-byte PNG: no tightened byte budget can re-encode it, so only the
     # side matters for whether a retry could carry a different payload.
-    formatter._qwenpaw_last_wire_max_image_bytes = 120
+    formatter._aiarb_last_wire_max_image_bytes = 120
     original = (8192, 2 * 1024 * 1024)
-    formatter._qwenpaw_last_wire_max_image_side = 2000
+    formatter._aiarb_last_wire_max_image_side = 2000
     assert agent._tighten_media_limits() is not None
     agent._restore_media_limits(original)
-    formatter._qwenpaw_last_wire_max_image_side = 1000
+    formatter._aiarb_last_wire_max_image_side = 1000
     assert agent._tighten_media_limits() is not None
     # The provider accepted the 512 rendition this attempt carried.
 
     # The provider accepted the 512 rendition of this call.
     formatter.max_image_side = 512
     formatter.max_bytes = 128 * 1024
-    formatter._qwenpaw_last_wire_media_count = 1
-    formatter._qwenpaw_last_wire_media_summary = ["#1 image 512x512"]
+    formatter._aiarb_last_wire_media_count = 1
+    formatter._aiarb_last_wire_media_summary = ["#1 image 512x512"]
     agent._accept_media_rendition()
     agent._restore_media_limits(original)
 
@@ -1060,7 +1060,7 @@ def test_an_accepted_rendition_is_reused_by_its_source_image():
     agent._media_rendition_source = None
     formatter.max_image_side = 8192
     formatter.max_bytes = 2 * 1024 * 1024
-    formatter._qwenpaw_last_wire_max_image_side = 2000
+    formatter._aiarb_last_wire_max_image_side = 2000
 
     assert agent._tighten_media_limits() is not None
     assert formatter.max_image_side == 512

@@ -1,4 +1,10 @@
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import type { RcFile } from "antd/es/upload/interface";
 import {
   Button,
@@ -59,7 +65,11 @@ const STATUS_META: Record<
   error: { color: "error", icon: <ClockCircleOutlined /> },
 };
 
-export default function CuratorPanel({ open, onClose, onTaskCompleted }: CuratorPanelProps) {
+export default function CuratorPanel({
+  open,
+  onClose,
+  onTaskCompleted,
+}: CuratorPanelProps) {
   const { t } = useTranslation();
   const { message } = useAppMessage();
 
@@ -98,36 +108,47 @@ export default function CuratorPanel({ open, onClose, onTaskCompleted }: Curator
     }
   }, []);
 
-  const loadTasks = useCallback(async (silent = false) => {
-    if (!silent) setLoadingTasks(true);
-    try {
-      const data = await kbCuratorApi.listTasks();
-      // Detect tasks that just transitioned to "done" or "error".
-      // On first load (empty prev map) we also check for recently-finished
-      // tasks so that completions which happened while the panel was closed
-      // still trigger a knowledge-base refresh.
-      let completed = false;
-      const wasEmpty = prevTaskStatuses.current.size === 0;
-      for (const task of data.tasks) {
-        const prev = prevTaskStatuses.current.get(task.id);
-        if (prev && prev !== task.status && (task.status === "done" || task.status === "error")) {
-          completed = true;
+  const loadTasks = useCallback(
+    async (silent = false) => {
+      if (!silent) setLoadingTasks(true);
+      try {
+        const data = await kbCuratorApi.listTasks();
+        // Detect tasks that just transitioned to "done" or "error".
+        // On first load (empty prev map) we also check for recently-finished
+        // tasks so that completions which happened while the panel was closed
+        // still trigger a knowledge-base refresh.
+        let completed = false;
+        const wasEmpty = prevTaskStatuses.current.size === 0;
+        for (const task of data.tasks) {
+          const prev = prevTaskStatuses.current.get(task.id);
+          if (
+            prev &&
+            prev !== task.status &&
+            (task.status === "done" || task.status === "error")
+          ) {
+            completed = true;
+          }
+          if (
+            wasEmpty &&
+            (task.status === "done" || task.status === "error") &&
+            task.published.length > 0
+          ) {
+            completed = true;
+          }
+          prevTaskStatuses.current.set(task.id, task.status);
         }
-        if (wasEmpty && (task.status === "done" || task.status === "error") && task.published.length > 0) {
-          completed = true;
+        if (completed && onTaskCompleted) {
+          onTaskCompleted();
         }
-        prevTaskStatuses.current.set(task.id, task.status);
+        setTasks(data.tasks);
+      } catch {
+        // ignore transient failures; next poll will retry
+      } finally {
+        if (!silent) setLoadingTasks(false);
       }
-      if (completed && onTaskCompleted) {
-        onTaskCompleted();
-      }
-      setTasks(data.tasks);
-    } catch {
-      // ignore transient failures; next poll will retry
-    } finally {
-      if (!silent) setLoadingTasks(false);
-    }
-  }, [onTaskCompleted]);
+    },
+    [onTaskCompleted],
+  );
 
   // Open 时加载设置、分类与任务列表
   useEffect(() => {
@@ -319,10 +340,7 @@ export default function CuratorPanel({ open, onClose, onTaskCompleted }: Curator
                         <div className={styles.settingsPanel}>
                           <div className={styles.settingRow}>
                             <span>
-                              {t(
-                                "knowledge.curator.enabled",
-                                "启用 AI 整理",
-                              )}
+                              {t("knowledge.curator.enabled", "启用 AI 整理")}
                             </span>
                             <Switch
                               size="small"
@@ -421,10 +439,7 @@ export default function CuratorPanel({ open, onClose, onTaskCompleted }: Curator
                   <List
                     dataSource={tasks}
                     locale={{
-                      emptyText: t(
-                        "knowledge.curator.noTasks",
-                        "暂无整理记录",
-                      ),
+                      emptyText: t("knowledge.curator.noTasks", "暂无整理记录"),
                     }}
                     renderItem={(task) => {
                       const meta = STATUS_META[task.status];
@@ -448,9 +463,7 @@ export default function CuratorPanel({ open, onClose, onTaskCompleted }: Curator
                               </span>
                             )}
                             {task.file_names.length > 0 && (
-                              <span>
-                                {task.file_names.length} 个文件
-                              </span>
+                              <span>{task.file_names.length} 个文件</span>
                             )}
                             <span>{formatTime(task.created_at)}</span>
                           </div>

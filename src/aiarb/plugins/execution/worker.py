@@ -147,14 +147,17 @@ def _configure(
         ),
         timeout=packet["startup_timeout"],
     )
+    # The distribution ships the trusted SDK as ``aiarb``; the legacy
+    # ``qwenpaw`` module name is kept so plugins written against the old
+    # import path resolve to exactly these files.
     package = types.ModuleType("qwenpaw")
     package.__package__ = "qwenpaw"
-    package.__path__ = [str(support / "qwenpaw")]
+    package.__path__ = [str(support / "aiarb")]
     sys.modules["qwenpaw"] = package
     plugin_spec = importlib.util.spec_from_file_location(
         "qwenpaw.plugins",
-        support / "qwenpaw/plugins/__init__.py",
-        submodule_search_locations=[str(support / "qwenpaw/plugins")],
+        support / "aiarb/plugins/__init__.py",
+        submodule_search_locations=[str(support / "aiarb/plugins")],
     )
     if plugin_spec is None or plugin_spec.loader is None:
         raise RuntimeError("SDK_BOOTSTRAP_UNAVAILABLE")

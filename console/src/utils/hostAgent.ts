@@ -48,7 +48,9 @@ export const HOST_MODE_DESC: Record<HostScheduleMode, string> = {
 };
 
 /** Returns true when the agent summary refers to a host agent. */
-export function isHostAgent(agent: Pick<AgentSummary, "id" | "description">): boolean {
+export function isHostAgent(
+  agent: Pick<AgentSummary, "id" | "description">,
+): boolean {
   if (agent.id.startsWith(HOST_ID_PREFIX)) return true;
   if (typeof agent.description === "string") {
     return HOST_META_RE.test(agent.description);
@@ -107,7 +109,10 @@ export function generateHostId(): string {
 // and "what discussion protocol to follow". They intentionally use plain
 // Chinese suitable for C端 users (法学背景人员) — no technical jargon.
 
-function memberRosterBlock(members: HostMember[], mode: HostScheduleMode): string {
+function memberRosterBlock(
+  members: HostMember[],
+  mode: HostScheduleMode,
+): string {
   const rows = members
     .map((m) => `- ${m.name}（智能体 ID: ${m.id}）`)
     .join("\n");

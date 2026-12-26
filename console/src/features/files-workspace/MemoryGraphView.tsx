@@ -753,9 +753,10 @@ export default function MemoryGraphView({
       }
       setSelectedId("");
       try {
-        const next = graphSource === "knowledge"
-          ? await knowledgeApi.graph() as MemoryGraphSnapshot
-          : await agentsApi.getMemoryGraph(agentId);
+        const next =
+          graphSource === "knowledge"
+            ? ((await knowledgeApi.graph()) as MemoryGraphSnapshot)
+            : await agentsApi.getMemoryGraph(agentId);
         if (sequence !== requestSequence.current) return;
         setSnapshot(next);
         setSnapshotAgentId(agentId);
@@ -807,7 +808,9 @@ export default function MemoryGraphView({
   });
   visualStateRef.current = { selectedId, selectedNeighbors };
   const selected = graphSnapshot?.nodes.find((node) => node.id === selectedId);
-  const selectedFileTarget = selected ? nodeFileTarget(selected, graphSource) : null;
+  const selectedFileTarget = selected
+    ? nodeFileTarget(selected, graphSource)
+    : null;
   const inbound =
     graphSnapshot?.edges.filter((edge) => edge.target === selectedId) ?? [];
   const outbound =

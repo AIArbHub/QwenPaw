@@ -110,7 +110,9 @@ export const knowledgeApi = {
 
   /** 知识库 wikilink 图快照 */
   graph: () =>
-    request<{ version: 1; nodes: unknown[]; edges: unknown[] }>("/knowledge/graph"),
+    request<{ version: 1; nodes: unknown[]; edges: unknown[] }>(
+      "/knowledge/graph",
+    ),
 };
 
 // ── KB Curator (AI 知识整理) ──────────────────────────
@@ -133,7 +135,12 @@ export interface CurateTaskItem {
   created_at: number;
   started_at: number | null;
   finished_at: number | null;
-  published: { path: string; category: string; name: string; published: boolean }[];
+  published: {
+    path: string;
+    category: string;
+    name: string;
+    published: boolean;
+  }[];
   error: string | null;
 }
 
@@ -171,9 +178,7 @@ export const kbCuratorApi = {
 
   /** 整理任务列表 */
   listTasks: (limit = 50) =>
-    request<{ tasks: CurateTaskItem[] }>(
-      `/kb-curator/tasks?limit=${limit}`,
-    ),
+    request<{ tasks: CurateTaskItem[] }>(`/kb-curator/tasks?limit=${limit}`),
 
   /** 单个整理任务状态 */
   getTask: (taskId: string) =>

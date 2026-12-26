@@ -401,6 +401,7 @@ def main() -> None:
 
     from aiarb.constant import WORKING_DIR
 
+    os.environ["AIARB_RUNTIME_MODE"] = "shared"
     os.environ["QWENPAW_RUNTIME_MODE"] = "shared"
     with BackendInstance(WORKING_DIR, "shared") as instance:
         _run_initialized_backend(instance)

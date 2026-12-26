@@ -56,7 +56,7 @@ jobs:
           path: .release-infra
           sparse-checkout: |
             scripts
-            src/qwenpaw/security
+            src/aiarb/security
           persist-credentials: false
 
       - name: Set up Python

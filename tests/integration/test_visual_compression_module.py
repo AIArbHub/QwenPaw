@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Integration tests for the visual-compression page renderer.
 
-Covers src/qwenpaw/agents/context/visual_compression/rendering/
+Covers src/aiarb/agents/context/visual_compression/rendering/
 renderer.py (361 uncovered lines): glyph atlas loading, character
 cell width measurement, missing-glyph escaping, tab expansion,
 line wrapping, text minification, column measurement, page

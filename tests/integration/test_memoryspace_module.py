@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Integration tests for the Scroll memory-space query helpers.
 
-Covers src/qwenpaw/agents/context/scroll/memoryspace.py (396 uncovered
+Covers src/aiarb/agents/context/scroll/memoryspace.py (396 uncovered
 lines): FTS MATCH query building, OR-group splitting, LIKE term and
 pattern helpers, session suffix sanitization, strict ISO date parsing.
 """

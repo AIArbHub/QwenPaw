@@ -36,11 +36,11 @@ This is the first issue of **Fun AIArb Plugin Picks**. We chose four very differ
 > Compatibility note: As of July 23, 2026, the marketplace compatibility info for the versions below all includes AIArb 2.0. Plugins keep updating—always check the latest version shown on the detail page before installing.
 
 | Plugin                                                                                | Version checked | AIArb 2.0 | One-line highlight                                    |
-| ------------------------------------------------------------------------------------- | --------------- | ----------- | ----------------------------------------------------- |
-| [TeamChat](https://platform.agentscope.io/plugins/team_chat)                          | 5.0.18          | Supported   | Let an AI host organize multi-agent meetings          |
-| [Agent Kanban](https://platform.agentscope.io/plugins/agent-kanban)                   | 0.1.0           | Native      | Assign tasks to agents and watch them work live       |
-| [AgentAura](https://platform.agentscope.io/plugins/agentaura)                         | 0.3.0           | Supported   | Show agent status with a desktop pet or ring light    |
-| [OpenRouter Image Tool](https://platform.agentscope.io/plugins/openrouter-image-tool) | 2.0.0           | Native      | Generate and edit images in chat with multiple models |
+| ------------------------------------------------------------------------------------- | --------------- | --------- | ----------------------------------------------------- |
+| [TeamChat](https://platform.agentscope.io/plugins/team_chat)                          | 5.0.18          | Supported | Let an AI host organize multi-agent meetings          |
+| [Agent Kanban](https://platform.agentscope.io/plugins/agent-kanban)                   | 0.1.0           | Native    | Assign tasks to agents and watch them work live       |
+| [AgentAura](https://platform.agentscope.io/plugins/agentaura)                         | 0.3.0           | Supported | Show agent status with a desktop pet or ring light    |
+| [OpenRouter Image Tool](https://platform.agentscope.io/plugins/openrouter-image-tool) | 2.0.0           | Native    | Generate and edit images in chat with multiple models |
 
 ## 01 TeamChat: Invite Multiple Agents Into One Meeting Room
 

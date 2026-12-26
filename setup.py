@@ -12,14 +12,14 @@ from setuptools.command.sdist import sdist
 
 packages = find_namespace_packages(
     "src",
-    exclude=["qwenpaw.harnesses", "qwenpaw.harnesses.*"],
+    exclude=["aiarb.harnesses", "aiarb.harnesses.*"],
 )
 for package, directory in (
-    ("qwenpawmail_mcp", "packages/qwenpawmail-mcp/src/qwenpawmail_mcp"),
-    ("qwenpaw.plugins.bundled.hub", "plugins/hub"),
-    ("qwenpaw.plugins.bundled.optional.mcp", "plugins/protocol/mcp"),
-    ("qwenpaw.plugins.bundled.provider", "plugins/provider"),
-    ("qwenpaw.plugins.bundled.transcription", "plugins/transcription"),
+    ("aiarbmail_mcp", "packages/aiarbmail-mcp/src/aiarbmail_mcp"),
+    ("aiarb.plugins.bundled.hub", "plugins/hub"),
+    ("aiarb.plugins.bundled.optional.mcp", "plugins/protocol/mcp"),
+    ("aiarb.plugins.bundled.provider", "plugins/provider"),
+    ("aiarb.plugins.bundled.transcription", "plugins/transcription"),
 ):
     packages.append(package)
     packages.extend(
@@ -41,9 +41,9 @@ class BuildPy(build_py):
     def run(self):
         super().run()
         package_dir = (
-            Path(self.get_package_dir("qwenpaw"))
+            Path(self.get_package_dir("aiarb"))
             if getattr(self, "editable_mode", False)
-            else Path(self.build_lib) / "qwenpaw"
+            else Path(self.build_lib) / "aiarb"
         )
         bundle(
             package_dir / "official_channels",
@@ -52,7 +52,7 @@ class BuildPy(build_py):
 
     def get_outputs(self, include_bytecode=1):
         outputs = super().get_outputs(include_bytecode)
-        directory = Path(self.build_lib) / "qwenpaw/official_channels"
+        directory = Path(self.build_lib) / "aiarb/official_channels"
         return sorted(
             set(outputs) | {str(path) for path in directory.glob("*")},
         )
@@ -61,10 +61,10 @@ class BuildPy(build_py):
         mapping = super().get_output_mapping()
         if getattr(self, "editable_mode", False):
             directory = (
-                Path(self.get_package_dir("qwenpaw")) / "official_channels"
+                Path(self.get_package_dir("aiarb")) / "official_channels"
             )
             build_directory = (
-                Path(self.build_lib) / "qwenpaw/official_channels"
+                Path(self.build_lib) / "aiarb/official_channels"
             )
             # Metadata prepared before generation may list an older archive.
             for output in list(mapping):
@@ -90,10 +90,10 @@ class SDist(sdist):
             str(root / "scripts/pack/generate_plugin_metadata.py"),
         )
         inventory = runpy.run_path(
-            str(root / "src/qwenpaw/plugins/official_channel_catalog.py"),
+            str(root / "src/aiarb/plugins/official_channel_catalog.py"),
         )["OFFICIAL_CHANNELS"]
         bundle(
-            Path(base_dir) / "src/qwenpaw/official_channels",
+            Path(base_dir) / "src/aiarb/official_channels",
             self.distribution.get_version(),
         )
         # A wheel rebuilt from sdist uses exactly the same delivered inputs.

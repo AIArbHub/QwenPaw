@@ -1821,7 +1821,7 @@ class ScrollContextManager:
         return blocks
 
     def _apply_folded_thinking_filter(self, agent: Any) -> bool:
-        """Apply request-only thinking omissions through QwenPawAgent."""
+        """Apply request-only thinking omissions through AIArbAgent."""
         setter = getattr(agent, "_set_formatter_thinking_omit_ids", None)
         if not callable(setter):
             return False

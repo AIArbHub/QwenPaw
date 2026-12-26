@@ -7,11 +7,7 @@
     .AIARB-spark-card-wrapper {
       padding: 0 !important;
     }
-    .AIARB-table-wrapper
-      .AIARB-table-container
-      .AIARB-table-thead
-      > tr
-      > th {
+    .AIARB-table-wrapper .AIARB-table-container .AIARB-table-thead > tr > th {
       background: var(--app-surface-sunken) !important;
     }
   }
@@ -821,9 +817,7 @@
 }
 
 .jobEditor {
-  :global(
-      .AIARB-form-item:has(button[role="switch"]) > .AIARB-form-item-row
-    ),
+  :global(.AIARB-form-item:has(button[role="switch"]) > .AIARB-form-item-row),
   :global(.ant-form-item:has(button[role="switch"]) > .ant-form-item-row) {
     flex-flow: row nowrap !important;
     align-items: center;

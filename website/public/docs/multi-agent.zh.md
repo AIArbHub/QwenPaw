@@ -717,11 +717,11 @@ cp -r ~/.AIARB/workspaces ~/backups/workspaces-$(date +%Y%m%d)
 
 ### fork=True 在不同环境下的行为
 
-| 环境                                       | 行为                                                                                                |
-| ------------------------------------------ | --------------------------------------------------------------------------------------------------- |
+| 环境                                       | 行为                                                                                              |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------- |
 | 开启 Coding Mode + project_dir 是 git 仓库 | 在 `<project_dir>/.AIARB/worktrees/` 下创建 **git worktree**，子 Agent 在隔离的 worktree 中工作   |
 | 未开启 Coding Mode + workspace 是 git 仓库 | 在 `<workspace_dir>/.AIARB/worktrees/` 下创建 **git worktree**，子 Agent 在隔离的 worktree 中工作 |
-| 没有可用的 git 仓库                        | **原地 fork**：继承对话上下文，在与 parent 相同的目录中工作。无文件隔离                             |
+| 没有可用的 git 仓库                        | **原地 fork**：继承对话上下文，在与 parent 相同的目录中工作。无文件隔离                           |
 
 `fork=True` 的核心保证是**对话上下文继承**。Git worktree 隔离是项目为 git 仓库时的自动附加能力。
 

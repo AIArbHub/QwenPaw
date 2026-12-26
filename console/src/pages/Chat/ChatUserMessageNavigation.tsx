@@ -360,7 +360,7 @@ export function ChatUserMessageNavigation({
                     onLoadOlder={loadOlder}
                   />
                 }
-                overlayClassName={styles.navigationDirectoryPopover}
+                classNames={{ root: styles.navigationDirectoryPopover }}
                 placement="left"
                 styles={{ body: { padding: 0 } }}
                 trigger="click"

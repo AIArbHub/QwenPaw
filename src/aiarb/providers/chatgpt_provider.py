@@ -51,7 +51,7 @@ class ChatGPTModel(OpenAIResponseModelCompat):
             if item.get(f"role") == f"system":
                 item[f"role"] = f"developer"
             if item.get(f"type") == f"function_call":
-                item[f"namespace"] = f"AIARB"
+                item[f"namespace"] = f"aiarb"
         functions, choice = self._format_tools(tools, tool_choice)
         payload = {
             f"model": model_name,
@@ -64,8 +64,8 @@ class ChatGPTModel(OpenAIResponseModelCompat):
             payload[f"tools"] = [
                 {
                     f"type": f"namespace",
-                    f"name": f"AIARB",
-                    f"description": f"Tools executed by the AIARB agent.",
+                    f"name": f"aiarb",
+                    f"description": f"Tools executed by the AIArb agent.",
                     f"tools": functions,
                 },
             ]

@@ -9500,7 +9500,7 @@
     },
     "github-models": {
       "path": "providers/github-models.json",
-      "sha256": "1ac508c42980b5426b9a75641b3144e44815389747032b79d50df8b5f1930299",
+      "sha256": "ddbe9fe22a1467119c7dc50d1dbc9dce03dab7b491c2dcf3eefd5f8e87d2e008",
       "api_urls": [
         "https://models.github.ai/inference"
       ],
@@ -9557,7 +9557,7 @@
     },
     "agnes": {
       "path": "providers/agnes.json",
-      "sha256": "12846a5775934cfe615a19e91ded1aceda8d95c865d3786dee4e6bfd440674c2",
+      "sha256": "29f4de129223d718ff83c9b6b617b46109840ff5dc1fd46d44b6a950b216d4e2",
       "api_urls": [
         "https://apihub.agnes-ai.com/v1"
       ],

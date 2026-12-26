@@ -144,6 +144,9 @@ def _get_version_constraint(
     Returns ``None`` when no version constraint is declared.
     """
     aiarb_version = entry.get("aiarb_version")
+    if not isinstance(aiarb_version, dict):
+        # Older CDN indexes spell the structured field in upper case.
+        aiarb_version = entry.get("AIARB_version")
     if isinstance(aiarb_version, dict):
         return {
             k: _normalize_ver(str(v))
@@ -181,7 +184,7 @@ def _is_entry_compatible(entry: dict[str, Any]) -> bool:
     manifest_data: dict[str, Any] = {
         "id": plugin_id,
         "version": version,
-        "aiarb_version": version_constraint,
+        "AIARB_version": version_constraint,
     }
 
     try:

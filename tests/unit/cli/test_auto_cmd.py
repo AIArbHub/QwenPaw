@@ -149,7 +149,7 @@ class TestEnsureDaemonAlive:
             auto_mod._ensure_daemon_alive("http://down:1")
         err = capsys.readouterr().err
         assert "http://down:1" in err
-        assert "qwenpaw app" in err
+        assert "aiarb app" in err
 
     def test_non_2xx_health_response_exits_2(self, fake_client, monkeypatch):
         class _Client(_FakeClient):

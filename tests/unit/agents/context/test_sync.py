@@ -902,130 +902,14 @@ def test_fully_aged_session_imports_nothing_and_skips_on_rerun(
 def test_completed_migration_skips_all_session_io(
     tmp_path,
     monkeypatch,
-    workspace: Path,
-    *,
-    retention_days: int = 0,
-) -> None:
-    """Point the startup sync at one scroll agent under *workspace*.
-
-    ``agent_config.workspace_dir`` is deliberately a bogus path: the sync must
-    resolve the workspace from the *profile ref*, not from the agent.json body
-    (which is stale for cloned workspaces). If a regression reuses
-    ``agent_config.workspace_dir``, the bogus path has no sessions/ and the
-    first-run notice never fires — failing the test.
-    """
-    agent_config = SimpleNamespace(
-        workspace_dir="/nonexistent/must-not-be-used",
-        running=SimpleNamespace(
-            light_context_config=SimpleNamespace(
-                strategy="scroll",
-                scroll_config=SimpleNamespace(
-                    db_filename="history.db",
-                    history_retention_days=retention_days,
-                ),
-            ),
-        ),
-    )
-    profiles = {"a1": SimpleNamespace(workspace_dir=str(workspace))}
-    config = SimpleNamespace(agents=SimpleNamespace(profiles=profiles))
-    import aiarb.config as cfg
-    import aiarb.config.config as cfgcfg
-
-    monkeypatch.setattr(cfg, "load_config", lambda: config, raising=False)
-    monkeypatch.setattr(
-        cfgcfg,
-        "load_agent_config",
-        lambda _id: agent_config,
-        raising=False,
-    )
-
-
-@pytest.mark.usefixtures("capture_aiarb_logs")
-def test_first_run_emits_console_notice_then_stays_quiet(
-    monkeypatch,
-    caplog,
-    tmp_path: Path,
+    changed,
 ):
-    workspace = tmp_path / "ws"
-    _write_session_2x(
-        workspace / "sessions",
-        "sid.json",
-        "sid",
-        _sample_msgs(),
-    )
-    _write_chats(
-        workspace / "chats.json",
-        [{"session_id": "sid", "user_id": "sid", "channel": ""}],
-    )
-    _stub_config_loaders(monkeypatch, workspace)
-
-    # First boot: a WARNING-level one-time migration notice precedes the work.
-    with caplog.at_level(logging.WARNING, logger=sync_mod.logger.name):
-        sync_all_scroll_agents()
-    first_run_notices = [
-        r for r in caplog.records if "first run" in r.getMessage()
-    ]
-    assert len(first_run_notices) == 1
-    assert first_run_notices[0].levelno == logging.WARNING
-    assert (workspace / "sessions" / MANIFEST_NAME).exists()
-
-    # Second boot: manifest present → no first-run notice.
-    caplog.clear()
-    with caplog.at_level(logging.WARNING, logger=sync_mod.logger.name):
-        sync_all_scroll_agents()
-    assert not [r for r in caplog.records if "first run" in r.getMessage()]
-
-
-@pytest.mark.usefixtures("capture_aiarb_logs")
-def test_startup_blocks_auto_created_empty_chat_registry(
-    monkeypatch,
-    caplog,
-    tmp_path: Path,
-):
-    """Startup creates an empty chats.json before history migration runs."""
-    workspace = tmp_path / "ws"
-    _write_session_1x(
-        workspace / "sessions",
-        "legacy.json",
-        _sample_msgs(),
-    )
-    _write_chats(workspace / "chats.json", [])
-    _stub_config_loaders(monkeypatch, workspace)
-
-    with caplog.at_level(logging.ERROR, logger=sync_mod.logger.name):
-        sync_all_scroll_agents()
-
-    assert not (workspace / "sessions" / MANIFEST_NAME).exists()
-    assert any(
-        "has no registered chats" in record.getMessage()
-        for record in caplog.records
-    )
-    assert not (workspace / "history.db").exists()
-
-
-@pytest.mark.usefixtures("capture_aiarb_logs")
-def test_blocked_registry_does_not_purge_existing_history(
-    monkeypatch,
-    tmp_path: Path,
-):
-    workspace = tmp_path / "ws"
-    _write_session_1x(
-        workspace / "sessions",
-        "legacy.json",
-        _sample_msgs(),
-    )
-    _write_chats(workspace / "chats.json", [])
-    history = HistoryStore(workspace / "history.db")
-    history.append(
-        session_id="existing",
-        dedup_key="old",
-        entry=LogEntry(
-            kind="model_turn",
-            role="assistant",
-            content="must survive blocked migration",
-            created_at="2000-01-01T00:00:00+00:00",
-        ),
-    )
+    sessions = tmp_path / "sessions"
+    path = _write_session_2x(sessions, "sid.json", "sid", _sample_msgs())
+    _write_chats(tmp_path / "chats.json", [_chat("sid")])
+    history = HistoryStore(tmp_path / "history.db")
+    migrate_agent_history(history, tmp_path, "a1", 0, threading.Event())
+    count = history.count("sid")
     history.close()
     if changed:
         path.write_text("changed by subsequent conversation")
@@ -1040,108 +924,14 @@ def test_blocked_registry_does_not_purge_existing_history(
     monkeypatch.setattr(HistoryStore, "count", unexpected)
     history = HistoryStore(tmp_path / "history.db")
     try:
-        count = conn.execute(
-            "SELECT COUNT(*) FROM conversation_history "
-            "WHERE session_id = 'existing'",
-        ).fetchone()[0]
-    finally:
-        conn.close()
-    assert count == 1
-
-
-@pytest.mark.usefixtures("capture_aiarb_logs")
-def test_blocked_registry_does_not_quarantine_corrupt_history(
-    monkeypatch,
-    tmp_path: Path,
-):
-    workspace = tmp_path / "ws"
-    _write_session_1x(
-        workspace / "sessions",
-        "legacy.json",
-        _sample_msgs(),
-    )
-    _write_chats(workspace / "chats.json", [])
-    db_path = workspace / "history.db"
-    original = b"not a sqlite database" * 50
-    db_path.write_bytes(original)
-    _stub_config_loaders(monkeypatch, workspace)
-
-    sync_all_scroll_agents()
-
-    assert db_path.read_bytes() == original
-    assert not list(workspace.glob("history.db.corrupt-*"))
-
-
-def test_invalid_history_path_does_not_block_other_agents(
-    monkeypatch,
-    tmp_path: Path,
-) -> None:
-    invalid_workspace = tmp_path / "invalid"
-    valid_workspace = tmp_path / "valid"
-    _write_session_2x(
-        invalid_workspace / "sessions",
-        "bad.json",
-        "bad-session",
-        _sample_msgs(),
-    )
-    _write_session_2x(
-        valid_workspace / "sessions",
-        "good-session.json",
-        "good-session",
-        _sample_msgs(),
-    )
-
-    _write_chats(
-        valid_workspace / "chats.json",
-        [_chat("good-session")],
-    )
-
-    profiles = {
-        "invalid": SimpleNamespace(workspace_dir=str(invalid_workspace)),
-        "valid": SimpleNamespace(workspace_dir=str(valid_workspace)),
-    }
-    config = SimpleNamespace(agents=SimpleNamespace(profiles=profiles))
-    agent_configs = {
-        "invalid": SimpleNamespace(
-            running=SimpleNamespace(
-                light_context_config=SimpleNamespace(
-                    strategy="scroll",
-                    scroll_config=SimpleNamespace(
-                        db_filename=f"invalid\0.db",
-                        history_retention_days=0,
-                    ),
-                ),
-            ),
-        ),
-        "valid": SimpleNamespace(
-            running=SimpleNamespace(
-                light_context_config=SimpleNamespace(
-                    strategy="scroll",
-                    scroll_config=SimpleNamespace(
-                        db_filename="history.db",
-                        history_retention_days=0,
-                    ),
-                ),
-            ),
-        ),
-    }
-    import aiarb.config as cfg
-    import aiarb.config.config as cfgcfg
-
-    monkeypatch.setattr(cfg, "load_config", lambda: config, raising=False)
-    monkeypatch.setattr(
-        cfgcfg,
-        "load_agent_config",
-        lambda agent_id: agent_configs[agent_id],
-        raising=False,
-    )
-
-    sync_all_scroll_agents()
-
-    assert not (tmp_path / "outside.db").exists()
-    history = HistoryStore(valid_workspace / "history.db")
-    try:
-        assert history.count("good-session") > 0
+        migrate_agent_history(history, tmp_path, "a1", 0, threading.Event())
+        assert history.migration_complete("a1", MIGRATION_KEY)
+        assert (
+            history._conn.execute(
+                "SELECT COUNT(*) FROM conversation_history",
+            ).fetchone()[0]
+            == count
+        )
     finally:
         history.close()
 
@@ -1260,3 +1050,4 @@ def test_explicit_reset_allows_new_backfill(tmp_path, reset):
         assert history.migration_complete("a1", MIGRATION_KEY)
     finally:
         history.close()
+

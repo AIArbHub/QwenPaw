@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Integration tests for Memory & ReMe module internals.
 
-Covers src/qwenpaw/agents/memory/* (proactive_utils, base manager)
+Covers src/aiarb/agents/memory/* (proactive_utils, base manager)
 — 956 uncovered lines.
 """
 

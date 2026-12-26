@@ -25,8 +25,8 @@ def test_codex_and_qoder_sdks_are_optional_and_in_full() -> None:
     assert extras["codex"] == ["openai-codex==0.144.4"]
     assert extras["qoder"] == ["qoder-agent-sdk==1.0.9"]
     assert extras["full"] == [
-        "AIARB[channels]",
-        "AIARB[AIARB-data,hub,local,whisper,codex,qoder]",
+        "aiarb[channels]",
+        "aiarb[qwenpaw-data,hub]",
     ]
 
 
@@ -48,4 +48,4 @@ async def test_missing_qoder_sdk_does_not_break_provider_creation(
     assert isinstance(adapter, MissingDependencyAdapter)
     assert status.available is False
     assert status.installed is False
-    assert status.error == "Install AIARB[qoder] to enable Qoder."
+    assert status.error == "Install aiarb[qoder] to enable Qoder."

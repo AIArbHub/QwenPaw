@@ -94,7 +94,7 @@ def runtime_layout(directory, monkeypatch):
     root = directory / "Resources"
     support = root / "support"
     shutil.copytree(
-        ROOT / "src/qwenpaw",
+        ROOT / "src/aiarb",
         support / "aiarb",
         ignore=shutil.ignore_patterns("__pycache__"),
     )
@@ -121,7 +121,7 @@ def runtime_layout(directory, monkeypatch):
         sysconfig.get_path("purelib") + "\n",
     )
     site = dependency_site(root / "dependencies")
-    index = support / "qwenpaw/official_channels/index.json"
+    index = support / "aiarb/official_channels/index.json"
     identity = {
         "version": list(sys.version_info[:2]),
         "implementation": sys.implementation.name,

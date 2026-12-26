@@ -198,7 +198,7 @@ def test_standalone_recall_and_backup_need_only_stdlib(tmp_path):
     finally:
         store.close()
     package = tmp_path / "bundle/qwenpaw"
-    source_root = Path(__file__).resolve().parents[4] / "src/qwenpaw"
+    source_root = Path(__file__).resolve().parents[4] / "src/aiarb"
     for relative in (
         "agents/context/scroll/memoryspace.py",
         "backup/_ops/sqlite_snapshot.py",

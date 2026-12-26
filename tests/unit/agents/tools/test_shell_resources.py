@@ -44,7 +44,7 @@ async def test_guard_terminates_command_tree(
 ):
     """Kill a real tree, preserve diagnostics, and bound captured output."""
     monkeypatch.setenv(
-        "QWENPAW_SHELL_MEMORY_LIMIT_MB",
+        "AIARB_SHELL_MEMORY_LIMIT_MB",
         "96" if resource == "memory" else "512",
     )
     executable = "cmd.exe" if sys.platform == "win32" else "/bin/sh"
@@ -122,7 +122,7 @@ async def test_guard_terminates_command_tree(
 
 async def test_disabled_guard_does_not_probe_resources(monkeypatch):
     """Keep the default path free of process scans and memory probes."""
-    monkeypatch.delenv("QWENPAW_SHELL_MEMORY_LIMIT_MB", raising=False)
+    monkeypatch.delenv("AIARB_SHELL_MEMORY_LIMIT_MB", raising=False)
     with (
         patch(
             "qwenpaw.utils.shell_resources.psutil.virtual_memory",
@@ -155,7 +155,7 @@ async def test_background_process_lifecycle(
     cancelled,
 ):
     """Preserve successful background jobs; clean observed jobs on cancel."""
-    monkeypatch.setenv("QWENPAW_SHELL_MEMORY_LIMIT_MB", limit)
+    monkeypatch.setenv("AIARB_SHELL_MEMORY_LIMIT_MB", limit)
     script = tmp_path / "background.py"
     script.write_text(
         "import subprocess, sys, time\n"
@@ -208,7 +208,7 @@ async def test_unavailable_monitoring_runs_without_protection(
     caplog,
 ):
     """A restricted host logs degradation without altering tool output."""
-    monkeypatch.setenv("QWENPAW_SHELL_MEMORY_LIMIT_MB", "512")
+    monkeypatch.setenv("AIARB_SHELL_MEMORY_LIMIT_MB", "512")
     with (
         patch.object(
             psutil,
@@ -240,7 +240,7 @@ async def test_monitoring_permission_loss_keeps_command_running(
     caplog,
 ):
     """Losing access after startup must not kill a healthy command."""
-    monkeypatch.setenv("QWENPAW_SHELL_MEMORY_LIMIT_MB", "512")
+    monkeypatch.setenv("AIARB_SHELL_MEMORY_LIMIT_MB", "512")
     original_children = psutil.Process.children
 
     def children(process, *args, **kwargs):
@@ -276,7 +276,7 @@ async def test_monitoring_permission_loss_keeps_command_running(
 
 async def test_guard_initialization_and_registration_run_off_loop(monkeypatch):
     """System queries and watchdog startup must not block the event loop."""
-    monkeypatch.setenv("QWENPAW_SHELL_MEMORY_LIMIT_MB", "512")
+    monkeypatch.setenv("AIARB_SHELL_MEMORY_LIMIT_MB", "512")
     loop_thread = threading.get_ident()
     original_memory = psutil.virtual_memory
     original_watch = ShellGuard.watch

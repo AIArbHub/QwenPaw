@@ -16,8 +16,8 @@ import { act, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useInboxWobble } from "./useInboxWobble";
 
-const STORAGE_KEY = "AIArb.inbox.approvalWobble";
-const SYNC_EVENT = "AIArb:inbox-wobble-change";
+const STORAGE_KEY = "aiarb.inbox.approvalWobble";
+const SYNC_EVENT = "aiarb:inbox-wobble-change";
 
 beforeEach(() => {
   localStorage.clear();

@@ -40,8 +40,7 @@ const MODELSCOPE_URL =
 const ALIYUN_ECS_URL =
   "https://computenest.console.aliyun.com/service/instance/create/cn-hangzhou?type=user&ServiceId=service-1ed84201799f40879884";
 const ALIYUN_DOC_URL = "https://developer.aliyun.com/article/1713682";
-const DESKTOP_RELEASES_URL =
-  "https://github.com/agentscope-ai/AIArb/releases";
+const DESKTOP_RELEASES_URL = "https://github.com/agentscope-ai/AIArb/releases";
 
 const METHOD_ORDER: InstallMethod[] = [
   "pip",

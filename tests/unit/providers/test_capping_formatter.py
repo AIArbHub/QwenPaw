@@ -19,10 +19,19 @@ import builtins
 import random
 
 import pytest
+from agentscope.message import (
+    DataBlock,
+    Msg,
+    TextBlock,
+    ToolCallBlock,
+    ToolResultBlock,
+)
 
 from aiarb.providers.capping_formatter import (
     MAX_INLINE_MEDIA_BYTES,
     MAX_TOTAL_INLINE_MEDIA_BYTES,
+    Base64Source,
+    URLSource,
     _CappingAnthropicFormatter,
     _CappingDashScopeFormatter,
     _CappingGeminiFormatter,

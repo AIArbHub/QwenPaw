@@ -758,7 +758,7 @@ class OpenAIChatModelCompat(CompletionReasonMixin, OpenAIChatModel):
         self._request_policy = request_policy
         super().__init__(**kwargs)
         credential_id = str(getattr(self.credential, "id", "") or "")
-        credential_provider_id = credential_id.removeprefix("AIARB-")
+        credential_provider_id = credential_id.removeprefix("aiarb-")
         if (
             provider_id
             and credential_provider_id

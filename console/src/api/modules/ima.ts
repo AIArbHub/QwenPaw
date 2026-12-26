@@ -47,15 +47,16 @@ export const imaApi = {
 
   /** Poll login status by session_id */
   pollLoginStatus: (sessionId: string) =>
-    request<IMALoginStatusResponse>(`/ima/auth/poll/${encodeURIComponent(sessionId)}`),
+    request<IMALoginStatusResponse>(
+      `/ima/auth/poll/${encodeURIComponent(sessionId)}`,
+    ),
 
   /** Clear IMA auth state */
   clearAuth: () =>
     request<{ message: string }>("/ima/auth", { method: "DELETE" }),
 
   /** List IMA knowledge bases */
-  listKnowledgeBases: () =>
-    request<IMAKnowledgeBase[]>("/ima/knowledge-bases"),
+  listKnowledgeBases: () => request<IMAKnowledgeBase[]>("/ima/knowledge-bases"),
 
   /** Execute IMA two-level RAG research */
   research: (body: IMAResearchRequest) =>

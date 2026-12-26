@@ -54,10 +54,7 @@ export interface PawApiResponse<T = unknown> {
 
 export interface PawApiNamespace {
   request<T = unknown>(path: string, opts?: PawRequestInit): Promise<T>;
-  get<T = unknown>(
-    path: string,
-    opts?: PawRequestOptions,
-  ): Promise<T>;
+  get<T = unknown>(path: string, opts?: PawRequestOptions): Promise<T>;
   post<T = unknown>(
     path: string,
     body?: unknown,
@@ -73,24 +70,15 @@ export interface PawApiNamespace {
     body?: unknown,
     opts?: PawRequestOptions,
   ): Promise<T>;
-  delete<T = unknown>(
-    path: string,
-    opts?: PawRequestOptions,
-  ): Promise<T>;
+  delete<T = unknown>(path: string, opts?: PawRequestOptions): Promise<T>;
   download(path: string, opts?: PawRequestOptions): Promise<Blob>;
   stream(
     path: string,
     body?: unknown,
     opts?: PawRequestOptions,
   ): AsyncGenerator<string>;
-  events(
-    path: string,
-    opts?: PawSseOptions,
-  ): AsyncGenerator<PawSseEvent>;
-  task(
-    path: string,
-    params?: Record<string, unknown>,
-  ): PawTaskHandle;
+  events(path: string, opts?: PawSseOptions): AsyncGenerator<PawSseEvent>;
+  task(path: string, params?: Record<string, unknown>): PawTaskHandle;
 }
 
 // ---------------------------------------------------------------------------
@@ -207,7 +195,10 @@ export interface PawHostNamespace {
   storage: PawStorageApi;
   getSelectedAgentId(): string;
   getCurrentSessionId(): string | null;
-  toast(message: string, kind?: "info" | "success" | "warning" | "error"): Promise<void>;
+  toast(
+    message: string,
+    kind?: "info" | "success" | "warning" | "error",
+  ): Promise<void>;
   notify(title: string, body?: string): Promise<void>;
 }
 
@@ -242,7 +233,10 @@ export interface PawChatUiNamespace {
   };
   sender: {
     set(partial: Record<string, unknown>): void;
-    addPrefix(node: React.ReactNode, opts?: { id?: string; order?: number }): void;
+    addPrefix(
+      node: React.ReactNode,
+      opts?: { id?: string; order?: number },
+    ): void;
     addSuggestion(item: { id?: string; items: unknown[] }): void;
   };
   actions: { add(action: unknown): void };
@@ -356,11 +350,7 @@ export interface PawDependencyLifecycleState {
   restartCount?: number;
 }
 
-export type PawDependencyOwnership =
-  | "owned"
-  | "shared"
-  | "external"
-  | string;
+export type PawDependencyOwnership = "owned" | "shared" | "external" | string;
 
 export interface PawDependencySnapshot {
   id: string;
@@ -423,11 +413,17 @@ export interface PawSdk {
   ui: PawUiNamespace;
   dependencies: PawDependenciesNamespace;
   chat(message: string, options?: PawChatOptions): Promise<string>;
-  chatStream(message: string, options?: PawChatOptions): AsyncGenerator<PawChatStreamEvent>;
+  chatStream(
+    message: string,
+    options?: PawChatOptions,
+  ): AsyncGenerator<PawChatStreamEvent>;
   getChatHistory(options?: PawChatOptions): Promise<PawChatHistory>;
   chatSessions: PawChatSessionsApi;
   storage: PawStorageApi;
-  toast(message: string, kind?: "info" | "success" | "warning" | "error"): Promise<void>;
+  toast(
+    message: string,
+    kind?: "info" | "success" | "warning" | "error",
+  ): Promise<void>;
   notify(title: string, body?: string): Promise<void>;
 }
 

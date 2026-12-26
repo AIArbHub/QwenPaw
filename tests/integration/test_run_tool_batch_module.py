@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Integration tests for run_tool_batch internals.
 
-Covers src/qwenpaw/agents/tools/run_tool_batch.py (466 uncovered
+Covers src/aiarb/agents/tools/run_tool_batch.py (466 uncovered
 lines): step/var reference resolution, scalar parsing, condition and
 arithmetic evaluation, batch file loading.
 """

@@ -560,7 +560,7 @@ async def test_reme_help_sorts_arguments_and_bounds_output() -> None:
 
     assert "alpha=string* zebra=boolean" in text
     assert len(text) == _MAX_REME_OUTPUT_CHARS
-    assert text.endswith("ReMe output truncated by QwenPaw.")
+    assert text.endswith("ReMe output truncated by AIARB.")
 
 
 @pytest.mark.asyncio
@@ -807,7 +807,7 @@ async def test_reme_bounds_the_complete_visible_response() -> None:
     text = msg.get_text_content()
 
     assert len(text) == _MAX_REME_OUTPUT_CHARS
-    assert text.endswith("ReMe output truncated by QwenPaw.")
+    assert text.endswith("ReMe output truncated by AIARB.")
     assert msg.metadata == {"source": "memory"}
 
 
@@ -835,7 +835,7 @@ async def test_reme_bounds_caller_and_backend_controlled_errors() -> None:
     for msg in (unknown, malformed, failed):
         text = msg.get_text_content()
         assert len(text) == _MAX_REME_OUTPUT_CHARS
-        assert text.endswith("ReMe output truncated by QwenPaw.")
+        assert text.endswith("ReMe output truncated by AIARB.")
 
 
 @pytest.mark.asyncio
@@ -871,7 +871,7 @@ async def test_reme_bounds_catalog_and_auto_memory_errors() -> None:
     for msg in (catalog_error, auto_error):
         text = msg.get_text_content()
         assert len(text) == _MAX_REME_OUTPUT_CHARS
-        assert text.endswith("ReMe output truncated by QwenPaw.")
+        assert text.endswith("ReMe output truncated by AIARB.")
 
 
 @pytest.mark.asyncio
@@ -909,7 +909,7 @@ async def test_reme_serializes_large_structured_values_off_event_loop(
     msg = await handler.handle_command("/reme search show_metadata=true")
 
     assert len(msg.get_text_content()) == _MAX_REME_OUTPUT_CHARS
-    assert msg.metadata["qwenpaw_truncated"] is True
+    assert msg.metadata["AIARB_truncated"] is True
     assert (
         len(json.dumps(msg.metadata, ensure_ascii=False))
         <= _MAX_REME_METADATA_CHARS
@@ -931,7 +931,7 @@ def test_reme_output_truncation_accounts_for_suffix() -> None:
     )
 
     assert len(rendered) == _MAX_REME_OUTPUT_CHARS
-    assert rendered.endswith("ReMe output truncated by QwenPaw.")
+    assert rendered.endswith("ReMe output truncated by AIARB.")
     assert "```" not in rendered
 
 

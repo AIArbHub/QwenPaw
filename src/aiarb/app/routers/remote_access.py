@@ -69,8 +69,8 @@ async def sync_runs(
 ) -> dict[str, list[str]]:
     """Share task lifetimes only with the owning Hub control plane."""
     if not runtime_token_matches(
-        EnvVarLoader.get_str("QWENPAW_RUNTIME_INTERNAL_TOKEN", ""),
-        request.headers.get("X-QwenPaw-Runtime-Token", ""),
+        EnvVarLoader.get_str("AIARB_RUNTIME_INTERNAL_TOKEN", ""),
+        request.headers.get("X-AIARB-Runtime-Token", ""),
     ):
         raise HTTPException(status_code=403, detail="Invalid Runtime token")
     runs = request.app.state.relay_runs
@@ -129,7 +129,7 @@ async def login(body: LoginBody, request: Request) -> dict:
     try:
         result = await (await _service(request)).account.start(
             platform_url=EnvVarLoader.get_str(
-                "QWENPAW_PLATFORM_URL",
+                "AIARB_PLATFORM_URL",
                 "https://platform.agentscope.io",
             ),
             name=body.name.strip(),

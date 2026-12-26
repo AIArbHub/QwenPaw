@@ -67,7 +67,7 @@ class RuntimeProvisioner(ABC):
                     f"http://{record.host}:{record.port}"
                     f"/api/models/hub-status",
                     headers={
-                        "X-QwenPaw-Runtime-Token": credentials[
+                        "X-AIARB-Runtime-Token": credentials[
                             "AIARB_RUNTIME_INTERNAL_TOKEN"
                         ],
                     },

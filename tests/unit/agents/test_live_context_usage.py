@@ -21,7 +21,7 @@ async def test_prepare_captures_context_without_provider_prompt(
     monkeypatch,
     fails,
 ):
-    agent = object.__new__(react_agent.QwenPawAgent)
+    agent = object.__new__(react_agent.AIArbAgent)
     agent.state = SimpleNamespace(context=[], summary=f"summary")
     agent.model = SimpleNamespace(context_size=1000)
     prepared = {f"messages": [{f"content": f"system and tools"}]}

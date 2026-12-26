@@ -54,6 +54,15 @@ _ALL_CHANNEL_NAMES = {
     "qq": "QQ",
     "console": "Console",
     "voice": "Twilio",
+    "sip": "SIP",
+    "azure_bot": "Azure Bot",
+    "onebot": "OneBot",
+    "matrix": "Matrix",
+    "wechat": "WeChat",
+    "xiaoyi": "Xiaoyi",
+    "wecom": "WeCom",
+    "mattermost": "Mattermost",
+    "mqtt": "MQTT",
     "yuanbao": "Yuanbao",
     "slack": "Slack",
 }
@@ -79,7 +88,12 @@ def _get_channel_names(catalog) -> dict[str, str]:
         if row.description_record is not None:
             out[key] = row.label or key.replace("_", " ").title()
     for key, row in catalog.items():
-        out.setdefault(key, row.get("label") or key.replace("_", " ").title())
+        out.setdefault(
+            key,
+            _ALL_CHANNEL_NAMES.get(key)
+            or row.get("label")
+            or key.replace("_", " ").title(),
+        )
     return out
 
 
@@ -746,6 +760,7 @@ def get_channel_configurators(catalog=None) -> dict:
         display = (
             getattr(ch_cls, "display_name", None)
             or (descriptors[key].label if key in descriptors else None)
+            or _ALL_CHANNEL_NAMES.get(key)
             or catalog.get(key, {}).get("label")
             or key.replace(
                 "_",

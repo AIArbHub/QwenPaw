@@ -95,16 +95,16 @@ async def test_video_strip_runs_before_local_media_preparation(
     )()
     first = await formatter.format(messages)
     assert model_factory._count_wire_video_blocks(first) == 1
-    assert formatter._AIARB_last_wire_video_count == 1
+    assert formatter._aiarb_last_wire_video_count == 1
 
     def unexpected_read(*_args, **_kwargs):
         pytest.fail("Filtered video must not be read or encoded")
 
     monkeypatch.setattr(model_factory, "_read_local_media", unexpected_read)
-    formatter._AIARB_force_strip_video = True
+    formatter._aiarb_force_strip_video = True
     second = await formatter.format(messages)
     assert model_factory._count_wire_video_blocks(second) == 0
-    assert formatter._AIARB_last_wire_video_count == 0
+    assert formatter._aiarb_last_wire_video_count == 0
     assert "keep this" in json.dumps(second)
     assert [msg.model_dump() for msg in messages] == before
 
@@ -434,7 +434,7 @@ async def test_memory_url_images_fit_inline_cap(
     wire = await formatter.format([message])
 
     assert len(original_bytes) > formatter.max_bytes
-    assert formatter._AIARB_last_wire_media_count == 1
+    assert formatter._aiarb_last_wire_media_count == 1
     assert "omitted" not in json.dumps(wire)
     assert message.model_dump(mode="json") == original
     if source == "file":
@@ -791,7 +791,7 @@ async def test_openai_formatter_omits_thinking_without_mutation() -> None:
     formatter = formatter_class(relay_reasoning_content=True)
     old_thought = ThinkingBlock(thinking="old reasoning")
     new_thought = ThinkingBlock(thinking="new reasoning")
-    formatter._AIARB_omit_thinking_ids = {old_thought.id}
+    formatter._aiarb_omit_thinking_ids = {old_thought.id}
     msg = Msg(
         name="assistant",
         role="assistant",
@@ -864,7 +864,7 @@ async def test_deepseek_formatter_preserves_exact_reasoning(
     assert assistant_messages[0]["reasoning_content"] == (
         "must be replayed exactly"
     )
-    assert formatter._AIARB_omit_thinking_ids == set()
+    assert formatter._aiarb_omit_thinking_ids == set()
     assert thought.thinking == "must be replayed exactly"
 
 
@@ -878,7 +878,7 @@ async def test_required_reasoning_rejects_thinking_omission() -> None:
     thought = ThinkingBlock(thinking="must remain available")
 
     assert formatter.set_thinking_omit_ids({thought.id}) is True
-    formatter._AIARB_require_reasoning_content = True
+    formatter._aiarb_require_reasoning_content = True
     assert formatter.set_thinking_omit_ids({thought.id}) is False
 
     formatted = await formatter.format(
@@ -892,7 +892,7 @@ async def test_required_reasoning_rejects_thinking_omission() -> None:
     )
 
     assert formatted[0]["reasoning_content"] == "must remain available"
-    assert formatter._AIARB_omit_thinking_ids == set()
+    assert formatter._aiarb_omit_thinking_ids == set()
 
 
 @pytest.mark.asyncio
@@ -908,7 +908,7 @@ async def test_anthropic_formatter_preserves_native_thinking() -> None:
         thinking="native reasoning",
         signature="signature-abc",
     )
-    formatter._AIARB_omit_thinking_ids = {thought.id}
+    formatter._aiarb_omit_thinking_ids = {thought.id}
     msg = Msg(
         name="assistant",
         role="assistant",

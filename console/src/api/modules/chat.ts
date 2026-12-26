@@ -255,9 +255,7 @@ export const chatApi = {
   deleteChat: (chatId: string, opts?: { agentId?: string }) =>
     request<ChatDeleteResponse>(`/chats/${encodeURIComponent(chatId)}`, {
       method: "DELETE",
-      headers: opts?.agentId
-        ? { "X-Agent-Id": opts.agentId }
-        : undefined,
+      headers: opts?.agentId ? { "X-Agent-Id": opts.agentId } : undefined,
     }),
 
   batchDeleteChats: (chatIds: string[]) =>

@@ -137,7 +137,7 @@ class TestCheckBrowserReadiness:
     def test_experimental_links_import_fails(self, monkeypatch):
         cfg = _make_config()
         cfg.browser.experimental = True
-        monkeypatch.setitem(sys.modules, "qwenpaw.browser.runtime.links", None)
+        monkeypatch.setitem(sys.modules, "aiarb.browser.runtime.links", None)
         ok, msg = dc.check_browser_readiness(cfg)
         assert ok is False
         assert "unavailable" in msg
@@ -1513,7 +1513,7 @@ def test_selected_providers_follow_default_and_enabled_agents(
     from qwenpaw.providers.provider_manager import ProviderManager
 
     default = SimpleNamespace(
-        provider_id="qwenpaw-local" if local_source == "default" else "cloud",
+        provider_id="aiarb-local" if local_source == "default" else "cloud",
         model="test",
     )
     monkeypatch.setattr(
@@ -1529,16 +1529,16 @@ def test_selected_providers_follow_default_and_enabled_agents(
         assert agent_id == "example" and local_source != "disabled"
         return SimpleNamespace(
             active_model=SimpleNamespace(
-                provider_id="qwenpaw-local",
+                provider_id="aiarb-local",
                 model="test",
             ),
         )
 
     monkeypatch.setattr(dc, "load_agent_config", load)
     assert dc.selected_provider_ids(config) == (
-        {"qwenpaw-local"}
+        {"aiarb-local"}
         if local_source == "default"
-        else {"cloud", "qwenpaw-local"}
+        else {"cloud", "aiarb-local"}
         if local_source == "agent"
         else {"cloud"}
     )
@@ -1842,7 +1842,7 @@ class TestCheckEnabledAgentsModelConnections:
             "load_agent_config",
             lambda aid: SimpleNamespace(
                 active_model=SimpleNamespace(
-                    provider_id="qwenpaw-local" if aid == "local" else "cloud",
+                    provider_id="aiarb-local" if aid == "local" else "cloud",
                     model=aid,
                 ),
             ),
@@ -1906,16 +1906,16 @@ class TestCheckEnabledAgentsModelConnections:
 
 class TestConsoleStaticDiagnosticNotes:
     def test_index_present_and_repo(self, tmp_path, monkeypatch):
-        monkeypatch.delenv("QWENPAW_CONSOLE_STATIC_DIR", raising=False)
+        monkeypatch.delenv("AIARB_CONSOLE_STATIC_DIR", raising=False)
         static = tmp_path / "static"
         static.mkdir()
         (static / "index.html").write_text("<html>")
         monkeypatch.setattr(
-            "qwenpaw.utils.console_static.resolve_console_static_dir",
+            "aiarb.utils.console_static.resolve_console_static_dir",
             lambda: str(static),
         )
         monkeypatch.setattr(
-            "qwenpaw.utils.console_static.find_qwenpaw_source_repo_root",
+            "aiarb.utils.console_static.find_aiarb_source_repo_root",
             lambda: tmp_path,
         )
         notes = dc.console_static_diagnostic_notes()
@@ -1925,20 +1925,20 @@ class TestConsoleStaticDiagnosticNotes:
         assert "npm on PATH:" in joined
 
     def test_index_missing_no_repo(self, tmp_path, monkeypatch):
-        monkeypatch.setenv("QWENPAW_CONSOLE_STATIC_DIR", "/custom/static")
+        monkeypatch.setenv("AIARB_CONSOLE_STATIC_DIR", "/custom/static")
         static = tmp_path / "static"
         static.mkdir()
         monkeypatch.setattr(
-            "qwenpaw.utils.console_static.resolve_console_static_dir",
+            "aiarb.utils.console_static.resolve_console_static_dir",
             lambda: str(static),
         )
         monkeypatch.setattr(
-            "qwenpaw.utils.console_static.find_qwenpaw_source_repo_root",
+            "aiarb.utils.console_static.find_aiarb_source_repo_root",
             lambda: None,
         )
         notes = dc.console_static_diagnostic_notes()
         joined = "\n".join(notes)
-        assert "QWENPAW_CONSOLE_STATIC_DIR" in joined
+        assert "AIARB_CONSOLE_STATIC_DIR" in joined
         assert "index.html missing" in joined
         assert "wheel installs" in joined
 

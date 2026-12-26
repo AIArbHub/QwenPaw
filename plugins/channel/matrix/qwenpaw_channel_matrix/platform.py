@@ -63,6 +63,7 @@ from nio.responses import (
     WhoamiResponse,
 )
 
+from aiarb.app.channels.base import BaseChannel
 from aiarb.schemas import (
     AudioContent,
     ContentType,
@@ -72,11 +73,26 @@ from aiarb.schemas import (
     VideoContent,
 )
 
-logger = logging.getLogger("aiarb.plugins.matrix")
-from aiarb.app.channels.renderer import ChannelDisplayConfig
-from aiarb.app.channels.base import BaseChannel
-from aiarb.app.channels.utils import file_url_to_local_path
-from aiarb.constant import WORKING_DIR
+if ENCRYPTION_ENABLED:
+    from nio.store import DefaultStore, KeyStore
+
+    class _ScopedStore(DefaultStore):
+        """Use the scope-derived database basename for every state file."""
+
+        def __post_init__(self):
+            super().__post_init__()
+            base = Path(self.database_name).stem
+            for attribute, suffix in (
+                ("trust_db", ".trusted_devices"),
+                ("blacklist_db", ".blacklisted_devices"),
+                ("ignore_db", ".ignored_devices"),
+            ):
+                path = Path(self.store_path) / f"{base}{suffix}"
+                setattr(self, attribute, KeyStore(str(path)))
+
+else:
+    DefaultStore = None
+    _ScopedStore = None
 
 logger = logging.getLogger("aiarb.channels.matrix")
 
@@ -261,42 +277,6 @@ class MatrixPlatform:
             True,
         )
 
-    def __init__(
-        self,
-        process: Callable,
-        homeserver: str = "",
-        matrix_user_id: str = "",
-        access_token: str = "",
-        password: str = "",
-        device_name: str = "aiarb-worker",
-        device_id: str = "",
-        encryption: bool = False,
-        dm_disabled: bool = False,
-        group_disabled: bool = False,
-        groups: Optional[Dict[str, Any]] = None,
-        vision_enabled: bool = False,
-        history_limit: int = DEFAULT_HISTORY_LIMIT,
-        sync_timeout_ms: int = 30000,
-        on_reply_sent: Optional[Callable] = None,
-        display_config: ChannelDisplayConfig | None = None,
-        no_text_debounce: bool = True,
-        streaming_enabled: bool = False,
-        workspace_dir: Path | None = None,
-        access_control_dm: bool = False,
-        access_control_group: bool = False,
-        enabled: bool = True,
-        share_session_in_group: bool = True,
-        **_kwargs: Any,
-    ) -> None:
-        super().__init__(
-            process=process,
-            on_reply_sent=on_reply_sent,
-            display_config=display_config,
-            no_text_debounce=no_text_debounce,
-            streaming_enabled=streaming_enabled,
-            access_control_dm=access_control_dm,
-            access_control_group=access_control_group,
-        )
         self._workspace_dir = (
             Path(config["workspace_dir"]).expanduser().resolve()
             if config.get("workspace_dir")

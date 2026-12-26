@@ -587,7 +587,7 @@ jobs:
           path: .release-infra
           sparse-checkout: |
             scripts
-            src/AIARB/security
+            src/aiarb/security
           persist-credentials: false
 
       - name: Download and verify desktop installers
@@ -665,7 +665,7 @@ jobs:
           path: .release-infra
           sparse-checkout: |
             scripts
-            src/AIARB/security
+            src/aiarb/security
           persist-credentials: false
 
       - name: Set up Python

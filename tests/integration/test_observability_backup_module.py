@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
 """Integration tests for Observability + backup utils internals.
 
-Covers src/qwenpaw/observability/langfuse.py (66 uncovered) and
-src/qwenpaw/backup/_utils/safe_swap.py (97 uncovered).
+Covers src/aiarb/observability/langfuse.py (66 uncovered) and
+src/aiarb/backup/_utils/safe_swap.py (97 uncovered).
 """
 
 from __future__ import annotations

@@ -136,7 +136,10 @@ export default function CloudBackupConfigModal({
                   {errMsg}
                 </Typography.Paragraph>
                 {res.status_code && (
-                  <Typography.Text type="secondary" style={{ display: "block", marginBottom: 8 }}>
+                  <Typography.Text
+                    type="secondary"
+                    style={{ display: "block", marginBottom: 8 }}
+                  >
                     HTTP {res.status_code}
                   </Typography.Text>
                 )}
@@ -209,28 +212,40 @@ export default function CloudBackupConfigModal({
           <Switch />
         </Form.Item>
 
-        <Form.Item
-          name="remote_prefix"
-          label={t("cloudBackup.remotePrefix")}
-        >
+        <Form.Item name="remote_prefix" label={t("cloudBackup.remotePrefix")}>
           <Input placeholder={t("cloudBackup.remotePrefixPlaceholder")} />
         </Form.Item>
 
         {provider === "s3" && (
           <>
-            <Form.Item name={["s3", "endpoint_url"]} label={t("cloudBackup.s3Endpoint")}>
+            <Form.Item
+              name={["s3", "endpoint_url"]}
+              label={t("cloudBackup.s3Endpoint")}
+            >
               <Input placeholder={t("cloudBackup.s3EndpointPlaceholder")} />
             </Form.Item>
-            <Form.Item name={["s3", "region"]} label={t("cloudBackup.s3Region")}>
+            <Form.Item
+              name={["s3", "region"]}
+              label={t("cloudBackup.s3Region")}
+            >
               <Input placeholder="us-east-1" />
             </Form.Item>
-            <Form.Item name={["s3", "bucket"]} label={t("cloudBackup.s3Bucket")}>
+            <Form.Item
+              name={["s3", "bucket"]}
+              label={t("cloudBackup.s3Bucket")}
+            >
               <Input />
             </Form.Item>
-            <Form.Item name={["s3", "access_key_id"]} label={t("cloudBackup.s3AccessKey")}>
+            <Form.Item
+              name={["s3", "access_key_id"]}
+              label={t("cloudBackup.s3AccessKey")}
+            >
               <Input />
             </Form.Item>
-            <Form.Item name={["s3", "secret_access_key"]} label={t("cloudBackup.s3SecretKey")}>
+            <Form.Item
+              name={["s3", "secret_access_key"]}
+              label={t("cloudBackup.s3SecretKey")}
+            >
               <Input.Password />
             </Form.Item>
             <Form.Item
@@ -246,13 +261,22 @@ export default function CloudBackupConfigModal({
 
         {provider === "webdav" && (
           <>
-            <Form.Item name={["webdav", "url"]} label={t("cloudBackup.webdavUrl")}>
+            <Form.Item
+              name={["webdav", "url"]}
+              label={t("cloudBackup.webdavUrl")}
+            >
               <Input placeholder={t("cloudBackup.webdavUrlPlaceholder")} />
             </Form.Item>
-            <Form.Item name={["webdav", "username"]} label={t("cloudBackup.webdavUsername")}>
+            <Form.Item
+              name={["webdav", "username"]}
+              label={t("cloudBackup.webdavUsername")}
+            >
               <Input />
             </Form.Item>
-            <Form.Item name={["webdav", "password"]} label={t("cloudBackup.webdavPassword")}>
+            <Form.Item
+              name={["webdav", "password"]}
+              label={t("cloudBackup.webdavPassword")}
+            >
               <Input.Password />
             </Form.Item>
           </>

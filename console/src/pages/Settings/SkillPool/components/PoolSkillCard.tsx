@@ -2,6 +2,7 @@ import { InteractiveCard } from "@/components/interaction/InteractiveCard";
 import InlineHelp from "@/components/InlineHelp";
 import { Button, Checkbox, Tooltip } from "@agentscope-ai/design";
 import { Dropdown } from "antd";
+import { PushpinFilled, PushpinOutlined } from "@ant-design/icons";
 import { Check, MoreHorizontal, RefreshCw, Send, Trash2 } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
 import cardStyles from "./PoolSkillCard.module.less";
@@ -32,6 +33,8 @@ interface PoolSkillCardProps {
     skill: PoolSkillSpec,
     setting: "auto_sync" | "auto_update",
   ) => void | Promise<void>;
+  onTogglePin?: (name: string) => void;
+  isPinned?: boolean;
 }
 
 export function PoolSkillCard({
@@ -44,6 +47,8 @@ export function PoolSkillCard({
   onBroadcast,
   onDelete,
   onAutomationQuickAction,
+  onTogglePin,
+  isPinned = false,
 }: PoolSkillCardProps) {
   const { t } = useTranslation();
   const reduced = useReducedMotion();
@@ -88,76 +93,105 @@ export function PoolSkillCard({
               onChange={() => onToggleSelect(skill.name)}
             />
           ) : (
-            <Dropdown
-              trigger={["click"]}
-              menu={{
-                items: [
-                  {
-                    key: "auto_sync",
-                    label: (
-                      <span className={cardStyles.menuAction}>
-                        {t("skillPool.autoSync")}
-                        {skill.auto_sync && (
-                          <Check size={14} aria-label={t("common.enabled")} />
-                        )}
-                      </span>
-                    ),
-                    icon: <RefreshCw size={15} />,
-                    disabled: automationPending,
-                  },
-                  ...(isBuiltin
-                    ? [
-                        {
-                          key: "auto_update",
-                          label: (
-                            <span className={cardStyles.menuAction}>
-                              {t("skillPool.builtinAutoUpdate")}
-                              {skill.auto_update && (
-                                <Check
-                                  size={14}
-                                  aria-label={t("common.enabled")}
-                                />
-                              )}
-                            </span>
-                          ),
-                          icon: <RefreshCw size={15} />,
-                          disabled: automationPending,
-                        },
-                      ]
-                    : []),
-                  {
-                    key: "broadcast",
-                    label: t("skillPool.broadcast"),
-                    icon: <Send size={15} />,
-                    disabled: automationPending,
-                  },
-                  { type: "divider" },
-                  {
-                    key: "delete",
-                    label: t("skillPool.delete"),
-                    danger: true,
-                    icon: <Trash2 size={15} />,
-                    disabled: automationPending,
-                  },
-                ],
-                onClick: ({ key, domEvent }) => {
-                  domEvent.stopPropagation();
-                  if (key === "auto_sync" || key === "auto_update") {
-                    void onAutomationQuickAction(skill, key);
-                  } else if (key === "broadcast") {
-                    onBroadcast(skill);
-                  } else if (key === "delete") {
-                    onDelete(skill);
+            <span className={cardStyles.headingActions}>
+              {onTogglePin && (
+                <Tooltip
+                  title={
+                    isPinned
+                      ? t("skills.unpin", "取消置顶")
+                      : t("skills.pin", "置顶")
                   }
-                },
-              }}
-            >
-              <Button
-                type="text"
-                aria-label={t("common.actions")}
-                icon={<MoreHorizontal size={18} />}
-              />
-            </Dropdown>
+                >
+                  <button
+                    type="button"
+                    className={`${styles.pinButton} ${
+                      isPinned ? styles.pinButtonActive : ""
+                    }`}
+                    aria-label={
+                      isPinned
+                        ? t("skills.unpin", "取消置顶")
+                        : t("skills.pin", "置顶")
+                    }
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      onTogglePin(skill.name);
+                    }}
+                  >
+                    {isPinned ? <PushpinFilled /> : <PushpinOutlined />}
+                  </button>
+                </Tooltip>
+              )}
+              <Dropdown
+                trigger={["click"]}
+                menu={{
+                  items: [
+                    {
+                      key: "auto_sync",
+                      label: (
+                        <span className={cardStyles.menuAction}>
+                          {t("skillPool.autoSync")}
+                          {skill.auto_sync && (
+                            <Check size={14} aria-label={t("common.enabled")} />
+                          )}
+                        </span>
+                      ),
+                      icon: <RefreshCw size={15} />,
+                      disabled: automationPending,
+                    },
+                    ...(isBuiltin
+                      ? [
+                          {
+                            key: "auto_update",
+                            label: (
+                              <span className={cardStyles.menuAction}>
+                                {t("skillPool.builtinAutoUpdate")}
+                                {skill.auto_update && (
+                                  <Check
+                                    size={14}
+                                    aria-label={t("common.enabled")}
+                                  />
+                                )}
+                              </span>
+                            ),
+                            icon: <RefreshCw size={15} />,
+                            disabled: automationPending,
+                          },
+                        ]
+                      : []),
+                    {
+                      key: "broadcast",
+                      label: t("skillPool.broadcast"),
+                      icon: <Send size={15} />,
+                      disabled: automationPending,
+                    },
+                    { type: "divider" },
+                    {
+                      key: "delete",
+                      label: t("skillPool.delete"),
+                      danger: true,
+                      icon: <Trash2 size={15} />,
+                      disabled: automationPending,
+                    },
+                  ],
+                  onClick: ({ key, domEvent }) => {
+                    domEvent.stopPropagation();
+                    if (key === "auto_sync" || key === "auto_update") {
+                      void onAutomationQuickAction(skill, key);
+                    } else if (key === "broadcast") {
+                      onBroadcast(skill);
+                    } else if (key === "delete") {
+                      onDelete(skill);
+                    }
+                  },
+                }}
+              >
+                <Button
+                  type="text"
+                  aria-label={t("common.actions")}
+                  icon={<MoreHorizontal size={18} />}
+                />
+              </Dropdown>
+            </span>
           )}
         </div>
         <div className={cardStyles.title}>

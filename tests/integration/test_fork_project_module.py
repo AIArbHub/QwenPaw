@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Integration tests for the fork-project registry module.
 
-Covers src/qwenpaw/agents/fork_project.py (586 uncovered lines):
+Covers src/aiarb/agents/fork_project.py (586 uncovered lines):
 worktree path resolution, allowed fork directory validation,
 integration project pointer binding, active scope read/write,
 Windows lock-conflict classification, registry paths.

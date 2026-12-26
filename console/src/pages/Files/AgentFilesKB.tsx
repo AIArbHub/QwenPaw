@@ -10,7 +10,10 @@ export default function AgentFilesKBPage() {
   const { selectedAgent } = useAgentStore();
 
   return (
-    <section className={styles.page} aria-label={t("nav.agentFilesSpecificKB", "专属知识库")}>
+    <section
+      className={styles.page}
+      aria-label={t("nav.agentFilesSpecificKB", "专属知识库")}
+    >
       <header className={workspaceStyles.drawerHeader}>
         <div className={workspaceStyles.fileMark} aria-hidden="true">
           <BookOpen size={17} />

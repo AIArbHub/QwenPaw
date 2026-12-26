@@ -27,13 +27,10 @@ export function BuiltinMCPSetupGuide() {
     }
   }, [pendingSetup.length]);
 
-  const handleConfigure = useCallback(
-    async (client: MCPClientInfo) => {
-      setModalClient(client);
-      setApiKey("");
-    },
-    [],
-  );
+  const handleConfigure = useCallback(async (client: MCPClientInfo) => {
+    setModalClient(client);
+    setApiKey("");
+  }, []);
 
   const handleSave = useCallback(async () => {
     if (!modalClient || !apiKey.trim()) return;

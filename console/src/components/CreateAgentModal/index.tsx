@@ -96,7 +96,9 @@ const CreateAgentModal: React.FC<CreateAgentModalProps> = ({
         <Form.Item
           name="name"
           label={t("agent.name", "名称")}
-          rules={[{ required: true, message: t("agent.nameRequired", "请输入名称") }]}
+          rules={[
+            { required: true, message: t("agent.nameRequired", "请输入名称") },
+          ]}
         >
           <Input
             autoFocus
@@ -110,7 +112,10 @@ const CreateAgentModal: React.FC<CreateAgentModalProps> = ({
             rows={3}
             maxLength={200}
             showCount
-            placeholder={t("agent.descriptionPlaceholder", "简要介绍这个智能体")}
+            placeholder={t(
+              "agent.descriptionPlaceholder",
+              "简要介绍这个智能体",
+            )}
           />
         </Form.Item>
         <Form.Item
@@ -118,7 +123,10 @@ const CreateAgentModal: React.FC<CreateAgentModalProps> = ({
           label={t("agent.group", "分组")}
           extra={t("agent.groupHelp", "可选，用于在列表中分类管理智能体")}
         >
-          <Input maxLength={20} placeholder={t("agent.groupPlaceholder", "如：争议解决")} />
+          <Input
+            maxLength={20}
+            placeholder={t("agent.groupPlaceholder", "如：争议解决")}
+          />
         </Form.Item>
       </Form>
     </Modal>

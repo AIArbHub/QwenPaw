@@ -166,14 +166,14 @@ if [ -n "$EXTRAS" ]; then
     EXTRAS_SUFFIX="[$EXTRAS]"
 fi
 
-## Ensure console frontend assets are in src/qwenpaw/console/ for source installs.
+## Ensure console frontend assets are in src/aiarb/console/ for source installs.
 ## Sets _CONSOLE_COPIED=1 if we populated the directory (so we can clean up).
 _CONSOLE_COPIED=0
 _CONSOLE_AVAILABLE=0
 prepare_console() {
     local repo_dir="$1"
     local console_src="$repo_dir/console/dist"
-    local console_dest="$repo_dir/src/qwenpaw/console"
+    local console_dest="$repo_dir/src/aiarb/console"
 
     # Already populated
     if [ -f "$console_dest/index.html" ]; then
@@ -222,16 +222,16 @@ prepare_console() {
 cleanup_console() {
     local repo_dir="$1"
     if [ "$_CONSOLE_COPIED" = 1 ]; then
-        rm -rf "$repo_dir/src/qwenpaw/console/"*
+        rm -rf "$repo_dir/src/aiarb/console/"*
     fi
 }
 
-## Ensure docs are available in src/qwenpaw/docs/ for source installs.
+## Ensure docs are available in src/aiarb/docs/ for source installs.
 _DOCS_COPIED=0
 prepare_docs() {
     local repo_dir="$1"
     local docs_src="$repo_dir/website/public/docs"
-    local docs_dest="$repo_dir/src/qwenpaw/docs"
+    local docs_dest="$repo_dir/src/aiarb/docs"
 
     if [ -d "$docs_dest" ] && ls "$docs_dest"/*.md >/dev/null 2>&1; then
         return
@@ -247,7 +247,7 @@ prepare_docs() {
 cleanup_docs() {
     local repo_dir="$1"
     if [ "$_DOCS_COPIED" = 1 ]; then
-        rm -rf "$repo_dir/src/qwenpaw/docs"
+        rm -rf "$repo_dir/src/aiarb/docs"
     fi
 }
 

@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Integration tests for QwenPaw Hub control-app helpers.
 
-Covers src/qwenpaw/hub/control_app.py (570 uncovered lines):
+Covers src/aiarb/hub/control_app.py (570 uncovered lines):
 hub data-root resolution, pagination envelope, runtime payload
 assembly.
 """

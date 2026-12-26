@@ -323,9 +323,9 @@ class TestApiUninstallPlugin:
 
 class TestIsRunning:
     def test_delegates_to_config_utils(self, monkeypatch):
-        monkeypatch.setattr(config_utils, "is_AIARB_running", lambda: True)
+        monkeypatch.setattr(config_utils, "is_aiarb_running", lambda: True)
         assert pc._is_running() is True
-        monkeypatch.setattr(config_utils, "is_AIARB_running", lambda: False)
+        monkeypatch.setattr(config_utils, "is_aiarb_running", lambda: False)
         assert pc._is_running() is False
 
 
@@ -483,7 +483,7 @@ class TestInstallCommandHotPath:
                     },
                 },
                 0,
-                "qwenpaw plugin dependency-upgrade apply op1",
+                "aiarb plugin dependency-upgrade apply op1",
             ),
             (".", 200, {"status": "failed"}, 1, "installation: failed"),
             (".", 200, {"status": "inactive"}, 0, "installation: inactive"),

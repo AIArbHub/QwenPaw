@@ -76,8 +76,7 @@ const CHANNEL_DOC_EN_URLS: Partial<Record<ChannelKey, string>> = {
   mattermost: "https://AIArb.agentscope.io/docs/channels/?lang=en#Mattermost",
   matrix: "https://AIArb.agentscope.io/docs/channels/?lang=en#Matrix",
   sip: "https://AIArb.agentscope.io/docs/channels/?lang=en#SIP",
-  wecom:
-    "https://AIArb.agentscope.io/docs/channels/?lang=en#WeCom-WeChat-Work",
+  wecom: "https://AIArb.agentscope.io/docs/channels/?lang=en#WeCom-WeChat-Work",
   wechat:
     "https://AIArb.agentscope.io/docs/channels/?lang=en#WeChat-Personal-iLink",
   xiaoyi:
@@ -105,8 +104,7 @@ const CHANNEL_DOC_ZH_URLS: Partial<Record<ChannelKey, string>> = {
   wechat: "https://AIArb.agentscope.io/docs/channels/?lang=zh#微信个人iLink",
   xiaoyi:
     "https://developer.huawei.com/consumer/cn/doc/service/openclaw-0000002518410344",
-  yuanbao:
-    "https://AIArb.agentscope.io/docs/channels/?lang=zh#腾讯元宝Yuanbao",
+  yuanbao: "https://AIArb.agentscope.io/docs/channels/?lang=zh#腾讯元宝Yuanbao",
   onebot:
     "https://AIArb.agentscope.io/docs/channels/?lang=zh#OneBot-v11NapCat--QQ-完整协议",
   slack: "https://AIArb.agentscope.io/docs/channels/?lang=zh#Slack",

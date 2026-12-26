@@ -50,7 +50,7 @@ class ShellGuard:
     ) -> Optional["ShellGuard"]:
         """Leave the default path free of memory probes and threads."""
         requested = parse_shell_memory_limit(
-            os.environ.get("QWENPAW_SHELL_MEMORY_LIMIT_MB", "0"),
+            os.environ.get("AIARB_SHELL_MEMORY_LIMIT_MB", "0"),
         )
         if requested == 0:
             return None

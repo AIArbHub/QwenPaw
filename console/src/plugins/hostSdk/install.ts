@@ -1,6 +1,6 @@
 /**
- * hostSdk/install.ts — attach `window.AIArb.chat`, `window.AIArb.host.*`
- * (hooks + fetch), and `window.AIArb.audit` to the global namespace.
+ * hostSdk/install.ts — attach `window.AIARB.chat`, `window.AIARB.host.*`
+ * (hooks + fetch), and `window.AIARB.audit` to the global namespace.
  *
  * Call AFTER `installHostExternals()` from main.tsx.
  *
@@ -49,7 +49,7 @@ import { submitChat } from "./chatSubmit";
 import { composer } from "./composer";
 import { selectAgent } from "./selectAgent";
 import { openExternalLink } from "../../utils/openExternalLink";
-import type { ChatCodeBlockProps, ChatSubmitInput } from "../types/AIArb";
+import type { ChatCodeBlockProps, ChatSubmitInput } from "../types/aiarb";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Plugin-facing API surface
@@ -447,7 +447,8 @@ function makeChatNamespace(): AIArbChatNamespace {
 export function installHostSdk(): void {
   if (typeof window === "undefined") return;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const ns = (window.AIArb as any) ?? ((window as any).AIArb = {});
+  const ns = (window.AIARB ?? ((window as any).AIARB = {})) as any;
+  if ((window as any).AIArb !== ns) (window as any).AIArb = ns;
   ns.harnesses = harnessNamespace;
 
   if (!ns.chat) {
@@ -461,7 +462,7 @@ export function installHostSdk(): void {
     ns.audit = auditNamespace;
   }
 
-  // Extend window.AIArb.host with hooks + fetch.
+  // Extend window.AIARB.host with hooks + fetch.
   // hostExternals.ts attaches host first; we add new fields without
   // overwriting React / antd / antdIcons / getApiUrl / getApiToken.
   const host = ns.host ?? (ns.host = {});

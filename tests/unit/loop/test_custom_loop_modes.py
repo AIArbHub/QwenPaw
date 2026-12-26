@@ -34,6 +34,7 @@ from aiarb.modes.custom_loop import (
     LoopModeActivationStore,
     load_custom_loop_modes,
 )
+from aiarb.providers import typesafe_provider
 from aiarb.app.workspace.workspace_plugins import WorkspacePlugins
 from aiarb.runtime.slash_command_registry import SlashCommandRegistry
 

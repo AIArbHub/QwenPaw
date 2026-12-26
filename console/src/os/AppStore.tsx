@@ -424,9 +424,7 @@ export default function AppStore() {
                             color={isCompatible(entry) ? "green" : "orange"}
                             style={{ marginLeft: 6, fontSize: 10 }}
                           >
-                            {`AIArb ${entry.aiarb_compat_labels!.join(
-                              ", ",
-                            )}`}
+                            {`AIArb ${entry.aiarb_compat_labels!.join(", ")}`}
                           </Tag>
                         )}
                       </div>

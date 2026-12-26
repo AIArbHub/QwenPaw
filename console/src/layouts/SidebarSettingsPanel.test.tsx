@@ -67,9 +67,7 @@ describe("SidebarSettingsPanel", () => {
     expect(onClose).toHaveBeenCalledOnce();
     expect(onOpenSettings).toHaveBeenCalledOnce();
 
-    await userEvent.click(
-      screen.getByRole("button", { name: /About AIArb/ }),
-    );
+    await userEvent.click(screen.getByRole("button", { name: /About AIArb/ }));
     expect(mocks.openExternalLink).toHaveBeenCalledWith(
       "https://AIArb.agentscope.io/",
     );

@@ -2,7 +2,7 @@ import type {
   ComposerSnapshot,
   ModelSelection,
   Disposable,
-} from "../types/AIArb";
+} from "../types/aiarb";
 
 type Scope = Omit<ComposerSnapshot, "text" | "revision">;
 interface Binding {

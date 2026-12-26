@@ -18,11 +18,11 @@ def main() -> int:
     root = Path(__file__).resolve().parents[2]
     sys.path.insert(0, str(root / "src"))
     # This development-only command is the sole schema-generation importer.
-    from qwenpaw.config.config import ChannelConfig
-    from qwenpaw.channel_protocol.shared import SharedChannelDescriptor
-    from qwenpaw.plugins.architecture import PluginManifest
-    from qwenpaw.plugins.channel_adapter import describe_channel
-    from qwenpaw.plugins.official_channel_catalog import OFFICIAL_CHANNELS
+    from aiarb.config.config import ChannelConfig
+    from aiarb.channel_protocol.shared import SharedChannelDescriptor
+    from aiarb.plugins.architecture import PluginManifest
+    from aiarb.plugins.channel_adapter import describe_channel
+    from aiarb.plugins.official_channel_catalog import OFFICIAL_CHANNELS
 
     stale = []
     for row in OFFICIAL_CHANNELS:

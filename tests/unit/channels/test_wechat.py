@@ -567,7 +567,7 @@ def route_proxy():
         support_root=root / f"src",
         instance_id=f"wechat-log-test",
         generation=1,
-        qwenpaw_version=f"test",
+        AIARB_version=f"test",
         prepared_config=prepared,
     )
 
@@ -748,7 +748,7 @@ async def wechat_host(tmp_path, monkeypatch):
         runtime_settings=ChannelRuntimeSettings(
             python_executable=sys.executable,
             support_root=source.parents[2] / f"src",
-            qwenpaw_version=f"test",
+            AIARB_version=f"test",
             selected_channels=frozenset({f"wechat"}),
         ),
     )

@@ -109,15 +109,15 @@ async def test_reasoning_events_carry_fallback_metadata(
     assert len(events) == 1
     assert len(messages) == 1
 
-    event_notices = events[0].metadata["AIARB_model_fallbacks"]
+    event_notices = events[0].metadata["aiarb_model_fallbacks"]
     assert len(event_notices) == 1
     assert event_notices[0]["type"] == "model_fallback"
     assert event_notices[0]["to_model_id"] == "fallback"
-    actual = events[0].metadata["AIARB_actual_model"]
+    actual = events[0].metadata["aiarb_actual_model"]
     assert actual["model_id"] == "fallback"
 
     # The persisted assistant message carries the notice as well.
-    msg_notices = messages[0].metadata["AIARB_model_fallbacks"]
+    msg_notices = messages[0].metadata["aiarb_model_fallbacks"]
     assert len(msg_notices) == 1
     assert msg_notices[0]["to_model_id"] == "fallback"
 
@@ -152,4 +152,4 @@ async def test_reasoning_events_stay_clean_without_fallback(
 
     for evt in outputs:
         metadata = getattr(evt, "metadata", None) or {}
-        assert "AIARB_model_fallbacks" not in metadata
+        assert "aiarb_model_fallbacks" not in metadata

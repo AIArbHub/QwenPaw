@@ -150,7 +150,7 @@ export default defineConfig(({ command, mode }) => {
           find: /^@qwenpaw\/plugin-sdk$/,
           replacement: path.resolve(
             __dirname,
-            "../src/qwenpaw/plugins/frontend/index.js",
+            "../src/aiarb/plugins/frontend/index.js",
           ),
         },
         // Resolve the beta's real ESM entry for Vitest, without masking SDK subpaths.

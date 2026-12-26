@@ -26,9 +26,9 @@ from .provisioner import (
     RuntimeProvisionerAvailability,
 )
 
-DOCKER_HUB_IMAGE = "docker.io/agentscope/AIARB"
+DOCKER_HUB_IMAGE = "docker.io/agentscope/aiarb"
 ALIYUN_ACR_IMAGE = (
-    "agentscope-registry.ap-southeast-1.cr.aliyuncs.com/agentscope/AIARB"
+    "agentscope-registry.ap-southeast-1.cr.aliyuncs.com/agentscope/aiarb"
 )
 DEFAULT_DOCKER_IMAGE = f"{DOCKER_HUB_IMAGE}:latest"
 OFFICIAL_DOCKER_IMAGES = {

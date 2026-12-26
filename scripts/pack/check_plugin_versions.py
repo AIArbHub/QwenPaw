@@ -125,14 +125,27 @@ def compare_release_archives(base_root: Path, candidate_root: Path) -> None:
 
 def _mcp_wheel_payload(wheel):
     """Use the same identity for the market ZIP and the inert wheel resource."""
-    prefix = "qwenpaw/plugins/bundled/optional/mcp/"
+    prefix = next(
+        (
+            candidate
+            for candidate in (
+                "aiarb/plugins/bundled/optional/mcp/",
+                "qwenpaw/plugins/bundled/optional/mcp/",
+            )
+            if any(
+                name.startswith(candidate) and not name.endswith("/")
+                for name in wheel.namelist()
+            )
+        ),
+        None,
+    )
+    if prefix is None:
+        return None
     files = [
         name
         for name in wheel.namelist()
         if name.startswith(prefix) and not name.endswith("/")
     ]
-    if not files:
-        return None
     manifest = json.loads(wheel.read(prefix + "plugin.json"))
     if manifest.get("id") != "qwenpaw-mcp":
         raise ValueError("Invalid optional MCP wheel identity")
@@ -160,33 +173,39 @@ def _release_candidates(root, project_root):
                 mcp = _mcp_wheel_payload(wheel)
                 if mcp is not None:
                     add(mcp, "protocol")
-                index_name = "qwenpaw/official_channels/index.json"
+                host_prefix = ""
+                host_version = ""
+                metadata_names = [
+                    name
+                    for name in wheel.namelist()
+                    if name.endswith(".dist-info/METADATA")
+                ]
+                if len(metadata_names) == 1:
+                    metadata = BytesParser().parsebytes(
+                        wheel.read(metadata_names[0])
+                    )
+                    host_name = metadata.get("Name", "").lower()
+                    if host_name in {"aiarb", "qwenpaw"}:
+                        host_prefix = host_name + "/"
+                        host_version = metadata.get("Version", "")
+                index_name = f"{host_prefix}official_channels/index.json"
                 if index_name not in wheel.namelist():
-                    metadata_names = [
-                        name
-                        for name in wheel.namelist()
-                        if name.endswith(".dist-info/METADATA")
-                    ]
-                    if len(metadata_names) == 1:
-                        metadata = BytesParser().parsebytes(
-                            wheel.read(metadata_names[0])
+                    if host_prefix and (
+                        (
+                            host_version
+                            and Version(host_version) >= Version("2.3.0b1")
                         )
-                        if metadata.get("Name", "").lower() == "qwenpaw":
-                            if (
-                                Version(metadata["Version"])
-                                >= Version("2.3.0b1")
-                                or "qwenpaw/plugins/official_channel_catalog.py"
-                                in wheel.namelist()
-                            ):
-                                raise ValueError(
-                                    "Bundled channel index missing"
-                                )
-                            legacy_host = True
+                        or f"{host_prefix}plugins/official_channel_catalog.py"
+                        in wheel.namelist()
+                    ):
+                        raise ValueError("Bundled channel index missing")
+                    if host_prefix:
+                        legacy_host = True
                     continue
                 index = json.loads(wheel.read(index_name))
                 for row in index["plugins"]:
                     payload = wheel.read(
-                        "qwenpaw/official_channels/" + row["filename"]
+                        f"{host_prefix}official_channels/" + row["filename"]
                     )
                     if hashlib.sha256(payload).hexdigest() != row["sha256"]:
                         raise ValueError("Bundled archive integrity mismatch")
@@ -194,7 +213,7 @@ def _release_candidates(root, project_root):
     if project_root is not None:
         packing = _packing(project_root)
         version = runpy.run_path(
-            str(project_root / "src/qwenpaw/__version__.py")
+            str(project_root / "src/aiarb/__version__.py")
         )["__version__"]
         if "build_official_channel_bundle" not in packing:
             if Version(version) >= Version("2.3.0b1"):

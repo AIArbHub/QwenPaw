@@ -7,7 +7,7 @@ on:
       - "plugins/apps/qwenpaw-data/ui/**"
       - "plugins/apps/qwenpaw-data/backend/**"
       - "tests/unit/pawapp/test_qwenpaw_data*.py"
-      - "src/qwenpaw/pawapp/service.py"
+      - "src/aiarb/pawapp/service.py"
       - ".github/workflows/qwenpaw-data-app-tests.yml"
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
@@ -16,7 +16,7 @@ on:
       - "plugins/apps/qwenpaw-data/ui/**"
       - "plugins/apps/qwenpaw-data/backend/**"
       - "tests/unit/pawapp/test_qwenpaw_data*.py"
-      - "src/qwenpaw/pawapp/service.py"
+      - "src/aiarb/pawapp/service.py"
       - ".github/workflows/qwenpaw-data-app-tests.yml"
 
 jobs:

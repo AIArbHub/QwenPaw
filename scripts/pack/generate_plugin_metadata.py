@@ -485,7 +485,7 @@ def build_official_channel_bundle(
     rows, requirements = [], set()
     destination.mkdir(parents=True, exist_ok=True)
     inventory_path = (
-        project_root / "src/qwenpaw/plugins/official_channel_catalog.py"
+        project_root / "src/aiarb/plugins/official_channel_catalog.py"
     )
     inventory = runpy.run_path(str(inventory_path))["OFFICIAL_CHANNELS"]
     seen_keys, seen_ids, seen_sources = set(), set(), set()
@@ -670,7 +670,11 @@ def get_version(manifest: dict[str, Any]) -> dict[str, str] | None:
     Returns ``None`` when no version constraint is declared.
     """
     # --- Case 1: structured field available, use directly ---
-    aiarb_version = manifest.get("aiarb_version")
+    # ``qwenpaw_version`` is the pre-rebrand spelling retained in plugin
+    # manifests; metadata consumers only understand ``aiarb_version``.
+    aiarb_version = manifest.get("aiarb_version") or manifest.get(
+        "qwenpaw_version"
+    )
     if isinstance(aiarb_version, dict):
         return {
             k: _normalize_ver(str(v))
@@ -928,7 +932,7 @@ def main() -> int:
 
     project_root = plugins_root.parent
     inventory_path = (
-        project_root / "src/qwenpaw/plugins/official_channel_catalog.py"
+        project_root / "src/aiarb/plugins/official_channel_catalog.py"
     )
     if inventory_path.is_file():
         inventory = runpy.run_path(str(inventory_path))["OFFICIAL_CHANNELS"]

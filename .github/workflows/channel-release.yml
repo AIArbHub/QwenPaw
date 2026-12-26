@@ -42,7 +42,7 @@ jobs:
           import subprocess
           import sys
 
-          rows = runpy.run_path("src/qwenpaw/plugins/official_channel_catalog.py")["OFFICIAL_CHANNELS"]
+          rows = runpy.run_path("src/aiarb/plugins/official_channel_catalog.py")["OFFICIAL_CHANNELS"]
           args = [sys.executable, "scripts/pack/generate_plugin_metadata.py",
                   "--plugins-root", "plugins", "--dist", "dist/plugins",
                   "--metadata-out", "dist/plugins/index.json", "--cdn-prefix", "/files/plugins"]

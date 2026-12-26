@@ -285,7 +285,7 @@ class Host:
         from agentscope.model import ChatModelBase
         from agentscope.model._model_response import ChatResponse
         from qwenpaw.agents import model_factory
-        from qwenpaw.agents.react_agent import QwenPawAgent
+        from qwenpaw.agents.react_agent import AIArbAgent
         from qwenpaw.app.channels.manager import ChannelManager
         from qwenpaw.app.chats.session import SafeJSONSession
         from qwenpaw.app.workspace.workspace_plugins import WorkspacePlugins
@@ -378,7 +378,7 @@ class Host:
             phase, name = Phase.POST_AGENT_BUILD, "observe_real_agent"
 
             async def run(self, ctx):
-                assert isinstance(ctx.agent, QwenPawAgent)
+                assert isinstance(ctx.agent, AIArbAgent)
                 ws.builds.append(
                     {"pid": os.getpid(), "session_id": ctx.session_id},
                 )

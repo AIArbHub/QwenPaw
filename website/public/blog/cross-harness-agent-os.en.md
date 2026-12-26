@@ -85,7 +85,7 @@ For example, create three agents with distinct responsibilities:
 
 | Agent        | Execution backend | Responsibility                                                  |
 | ------------ | ----------------- | --------------------------------------------------------------- |
-| Project lead | AIArb Runtime   | Understand requirements, delegate work, and consolidate results |
+| Project lead | AIArb Runtime     | Understand requirements, delegate work, and consolidate results |
 | Implementer  | Codex             | Read the project, modify code, and run tests                    |
 | Reviewer     | Qoder             | Independently inspect the implementation, risks, and omissions  |
 
@@ -178,7 +178,7 @@ At the same time, AIArb clearly distinguishes capability ownership:
 
 | MCP source                | Management                            | Scope                                       |
 | ------------------------- | ------------------------------------- | ------------------------------------------- |
-| AIArb managed           | Editable and configurable             | Projected into supported third-party agents |
+| AIArb managed             | Editable and configurable             | Projected into supported third-party agents |
 | Codex local configuration | Read-only discovery                   | Codex only                                  |
 | Qoder local configuration | Depends on provider discovery support | Qoder only                                  |
 
@@ -192,18 +192,18 @@ _Figure 5: The MCP page separates centrally managed AIArb configuration from rea
 
 The immediate result of cross-harness support is summarized below:
 
-| Capability                        | AIArb native     | Codex               | Qoder               |
-| --------------------------------- | ------------------ | ------------------- | ------------------- |
-| AIArb Chat                      | Supported          | Supported           | Supported           |
-| Isolated agent workspace          | Supported          | Supported           | Supported           |
-| Model selection                   | Supported          | Supported           | Supported           |
-| Reasoning stream                  | Supported          | Supported           | Supported           |
-| Tool-event stream                 | Supported          | Supported           | Supported           |
-| Session resume                    | Supported          | Supported           | Supported           |
-| AIArb Skills                    | Native             | Runtime inheritance | Runtime inheritance |
-| AIArb MCP                       | Native             | Runtime inheritance | Runtime inheritance |
-| Execution permissions             | AIArb governance | Codex-native policy | Qoder-native policy |
-| Callable by another AIArb agent | Supported          | Supported           | Supported           |
+| Capability                      | AIArb native     | Codex               | Qoder               |
+| ------------------------------- | ---------------- | ------------------- | ------------------- |
+| AIArb Chat                      | Supported        | Supported           | Supported           |
+| Isolated agent workspace        | Supported        | Supported           | Supported           |
+| Model selection                 | Supported        | Supported           | Supported           |
+| Reasoning stream                | Supported        | Supported           | Supported           |
+| Tool-event stream               | Supported        | Supported           | Supported           |
+| Session resume                  | Supported        | Supported           | Supported           |
+| AIArb Skills                    | Native           | Runtime inheritance | Runtime inheritance |
+| AIArb MCP                       | Native           | Runtime inheritance | Runtime inheritance |
+| Execution permissions           | AIArb governance | Codex-native policy | Qoder-native policy |
+| Callable by another AIArb agent | Supported        | Supported           | Supported           |
 
 Users can choose a different agent for each task without finding another interface, creating another workspace, or rebuilding common capabilities.
 

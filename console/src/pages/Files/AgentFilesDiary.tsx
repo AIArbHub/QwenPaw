@@ -10,7 +10,10 @@ export default function AgentFilesDiaryPage() {
   const { selectedAgent } = useAgentStore();
 
   return (
-    <section className={styles.page} aria-label={t("nav.agentFilesDiary", "日记")}>
+    <section
+      className={styles.page}
+      aria-label={t("nav.agentFilesDiary", "日记")}
+    >
       <header className={workspaceStyles.drawerHeader}>
         <div className={workspaceStyles.fileMark} aria-hidden="true">
           <NotebookPen size={17} />

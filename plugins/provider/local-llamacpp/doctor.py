@@ -21,7 +21,7 @@ async def check_local_files(provider, call):
 
     directory = await provider.data_directory()
     selected = bool(
-        call.selected_providers & {"qwenpaw-local", "copaw-local"},
+        call.selected_providers & {"aiarb-local", "qwenpaw-local", "copaw-local"},
     )
 
     def inspect_files():

@@ -18,7 +18,7 @@ browser — visible to you the whole time, and yours to take over at any moment.
 | ------- | --------------------------------------------------------------------------------------------------- |
 | Browser | Desktop Google Chrome                                                                               |
 | OS      | Windows, macOS, Linux                                                                               |
-| AIArb | Runs on the same machine as Chrome and listens on a local address (`127.0.0.1`, `localhost`, `::1`) |
+| AIArb   | Runs on the same machine as Chrome and listens on a local address (`127.0.0.1`, `localhost`, `::1`) |
 
 The extension relies on Chrome Native Messaging: it has to be able to start
 AIArb's local connection helper. The following setups therefore do not work:
@@ -102,12 +102,12 @@ AIArb currently manages), and the extension **Version**.
 The **Connection checks** section lists health item by item, each marked
 **Ready** or **Needs attention**:
 
-| Check                     | Meaning                                                            | Advice when it needs attention                                   |
-| ------------------------- | ------------------------------------------------------------------ | ---------------------------------------------------------------- |
+| Check                     | Meaning                                                          | Advice when it needs attention                                   |
+| ------------------------- | ---------------------------------------------------------------- | ---------------------------------------------------------------- |
 | **Extension bridge**      | The connection between the extension and AIArb                   | Reload the extension, or reopen the target browser tab           |
-| **Native Messaging host** | Whether the local connection helper is installed and usable        | Reinstall the Native Messaging host (rerun setup from this page) |
+| **Native Messaging host** | Whether the local connection helper is installed and usable      | Reinstall the Native Messaging host (rerun setup from this page) |
 | **Extension assets**      | Whether the version loaded in Chrome matches the one AIArb ships | Reload the unpacked extension in `chrome://extensions`           |
-| **Bridge lifecycle**      | Whether the connection is stable                                   | Wait a moment or restart Chrome                                  |
+| **Bridge lifecycle**      | Whether the connection is stable                                 | Wait a moment or restart Chrome                                  |
 
 It is worth revisiting this page after upgrading AIArb: if **Extension
 assets** reports a version mismatch, rerun setup and reload the extension in
@@ -133,13 +133,13 @@ that step back to you.
 
 **Advanced information** shows the real paths on your machine:
 
-| Name                    | Location                                                                                                                                                                                                                                                                                                                              |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Extension folder        | `~/.aiarb/chrome-extension/aiarb-chrome`                                                                                                                                                                                                                                                                                          |
-| Local connection helper | `~/.aiarb/bin/aiarb-nm-host` (`aiarb-nm-host.bat` on Windows)                                                                                                                                                                                                                                                                   |
+| Name                    | Location                                                                                                                                                                                                                                                                                                                    |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Extension folder        | `~/.aiarb/chrome-extension/aiarb-chrome`                                                                                                                                                                                                                                                                                    |
+| Local connection helper | `~/.aiarb/bin/aiarb-nm-host` (`aiarb-nm-host.bat` on Windows)                                                                                                                                                                                                                                                               |
 | Local connection config | macOS: `~/Library/Application Support/Google/Chrome/NativeMessagingHosts/com.aiarb.browser.json`<br>Linux: `~/.config/google-chrome/NativeMessagingHosts/com.aiarb.browser.json`<br>Windows: `~/.aiarb/com.aiarb.browser.json` (also registered under `HKCU\Software\Google\Chrome\NativeMessagingHosts\com.aiarb.browser`) |
-| Local settings file     | `~/.aiarb/nm-bridge.json`                                                                                                                                                                                                                                                                                                           |
-| Connection endpoint     | Derived from the address the service actually listens on, for example `ws://127.0.0.1:8088/api/ws/chrome`                                                                                                                                                                                                                             |
+| Local settings file     | `~/.aiarb/nm-bridge.json`                                                                                                                                                                                                                                                                                                   |
+| Connection endpoint     | Derived from the address the service actually listens on, for example `ws://127.0.0.1:8088/api/ws/chrome`                                                                                                                                                                                                                   |
 
 ---
 

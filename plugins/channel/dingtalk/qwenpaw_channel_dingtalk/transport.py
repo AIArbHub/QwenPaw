@@ -31,6 +31,7 @@ from aiarb.config.utils import get_config_path
 from aiarb.constant import DEFAULT_MEDIA_DIR
 from aiarb.exceptions import ChannelError
 
+from aiarb.app.channels.utils import split_text
 from aiarb.schemas import ContentType
 
 

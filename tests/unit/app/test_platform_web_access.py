@@ -374,7 +374,7 @@ async def test_sse_is_delivered_before_completion_and_cancel_closes_upstream():
         assert threading.get_ident() != caller_thread
         return (
             "http://127.0.0.1:19088",
-            {"X-QwenPaw-Runtime-Token": "boundary"},
+            {"X-AIARB-Runtime-Token": "boundary"},
         )
 
     class Stream(httpx.AsyncByteStream):
@@ -390,7 +390,7 @@ async def test_sse_is_delivered_before_completion_and_cancel_closes_upstream():
     async def respond(request):
         assert request.url.path == "/api/console/chat"
         assert request.headers["x-agent-id"] == "personal"
-        assert request.headers["x-qwenpaw-runtime-token"] == "boundary"
+        assert request.headers["x-aiarb-runtime-token"] == "boundary"
         return httpx.Response(
             200,
             headers={"content-type": "text/event-stream"},
@@ -560,7 +560,7 @@ async def test_hub_bindings_are_scoped_to_local_user_and_runtime_owner(
     for name in users:
         assert hub._endpoint(name) == (
             "http://127.0.0.1:19088",
-            {"X-QwenPaw-Runtime-Token": name},
+            {"X-AIARB-Runtime-Token": name},
         )
 
     first_pool = alice._local_api._http_client()

@@ -139,13 +139,13 @@ def test_client_uses_single_v1_suffix(monkeypatch, provider_url: str) -> None:
     captured: dict[str, object] = {}
 
     class FakeAsyncOpenAI:
-        def __init__(self, *, base_url, api_key, timeout) -> None:
+        def __init__(self, *, base_url, api_key, timeout, **kwargs) -> None:
             captured["base_url"] = base_url
             captured["api_key"] = api_key
             captured["timeout"] = timeout
 
     monkeypatch.setattr(
-        "qwenpaw.providers.ollama_provider.AsyncOpenAI",
+        "aiarb.providers.ollama_provider.AsyncOpenAI",
         FakeAsyncOpenAI,
     )
 

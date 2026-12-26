@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Integration tests for MCP & Drivers module internals.
 
-Covers src/qwenpaw/agents/acp/* and src/qwenpaw/drivers/* (module
+Covers src/aiarb/agents/acp/* and src/aiarb/drivers/* (module
 level, 1,962 uncovered lines): acp service helpers, credentials
 providers, driver types.
 """

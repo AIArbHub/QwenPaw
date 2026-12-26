@@ -21,9 +21,9 @@ set -euo pipefail
 REPO_ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 cd "$REPO_ROOT"
 
-VERSION=$(sed -n 's/^__version__[[:space:]]*=[[:space:]]*"\([^"]*\)".*/\1/p' src/qwenpaw/__version__.py)
+VERSION=$(sed -n 's/^__version__[[:space:]]*=[[:space:]]*"\([^"]*\)".*/\1/p' src/aiarb/__version__.py)
 if [ -z "${VERSION}" ]; then
-  echo "ERROR: could not read __version__ from src/qwenpaw/__version__.py"
+  echo "ERROR: could not read __version__ from src/aiarb/__version__.py"
   exit 1
 fi
 ARCH="$(uname -m)"

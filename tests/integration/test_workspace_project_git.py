@@ -2,7 +2,7 @@
 """Integration tests for workspace project-directory and git endpoints.
 
 Fourth coverage-sprint batch, targeted at uncovered lines in
-src/qwenpaw/app/routers/workspace.py (project-directory set/get,
+src/aiarb/app/routers/workspace.py (project-directory set/get,
 git status/branches).
 
 Tests cover:

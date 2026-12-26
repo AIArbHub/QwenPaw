@@ -6,7 +6,7 @@ import type {
   ComposerSnapshot,
   Disposable,
   ModelSelection,
-} from "../types/AIArb";
+} from "../types/aiarb";
 
 const bindings: Disposable[] = [];
 afterEach(() => {

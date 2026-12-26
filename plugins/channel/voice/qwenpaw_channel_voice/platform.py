@@ -968,13 +968,16 @@ class VoicePlatform:  # pylint: disable=too-many-instance-attributes
         binding = self._forwarding
         if binding is None:
             return None
-        supplied = request.headers.get("X-Qwenpaw-Ingress-Token", "")
+        supplied = request.headers.get("X-AIARB-Ingress-Token", "")
         if not hmac.compare_digest(
             supplied.encode(),
             binding["bridge_token"].encode(),
         ):
             return None
-        original = request.headers.get("X-Qwenpaw-Ingress-Original-URL", "")
+        original = request.headers.get(
+            "X-AIARB-Ingress-Original-URL",
+            "",
+        )
         try:
             parsed = urlsplit(original)
         except ValueError:
@@ -1037,7 +1040,7 @@ class VoicePlatform:  # pylint: disable=too-many-instance-attributes
             ws_url,
             welcome_greeting=str(
                 self._config.get("welcome_greeting")
-                or "Hi! This is QwenPaw. How can I help you?",
+                or "Hi! This is AIArb. How can I help you?",
             ),
             tts_provider=str(self._config.get("tts_provider") or "google"),
             tts_voice=str(

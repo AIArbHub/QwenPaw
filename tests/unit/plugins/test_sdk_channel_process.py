@@ -108,7 +108,7 @@ async def test_sdk_driver_in_actual_worker_process(tmp_path):
         channel_key="example",
         instance_id="instance",
         generation=1,
-        qwenpaw_version=__version__,
+        AIARB_version=__version__,
         config={"ledger": str(ledger), "workspace_id": "forged"},
         plugin_id="sdk-example",
         workspace_id=str(tmp_path / "workspace-directory"),

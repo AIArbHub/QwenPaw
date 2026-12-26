@@ -69,16 +69,16 @@ def _contract(value):
 
 def validate_official_channel_contracts(project_root: Path) -> None:
     """Refuse schema/default/field drift without importing channel drivers."""
-    from qwenpaw.config.config import ChannelConfig
-    from qwenpaw.channel_protocol.shared import (
+    from aiarb.config.config import ChannelConfig
+    from aiarb.channel_protocol.shared import (
         SharedChannelDescriptor,
         validate_channel_contract,
     )
-    from qwenpaw.plugins.channel_config import validate_channel_config_schema
+    from aiarb.plugins.channel_config import validate_channel_config_schema
 
     root = Path(project_root).resolve()
     inventory = runpy.run_path(
-        str(root / "src/qwenpaw/plugins/official_channel_catalog.py"),
+        str(root / "src/aiarb/plugins/official_channel_catalog.py"),
     )["OFFICIAL_CHANNELS"]
     for row in inventory:
         source = root / "plugins/channel" / row["source_dir"]
@@ -117,7 +117,7 @@ def validate_official_channel_contracts(project_root: Path) -> None:
 def _validate_model_contract(model, key, schema):
     """Compare actual defaults and explicit declarative host constraints."""
     from jsonschema import Draft202012Validator
-    from qwenpaw.config.channel_normalizers import field_normalizer
+    from aiarb.config.channel_normalizers import field_normalizer
 
     expected = deepcopy(model.model_json_schema())
     defaults = model().model_dump(mode="json")

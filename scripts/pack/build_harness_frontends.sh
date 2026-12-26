@@ -3,7 +3,7 @@
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-SDK_DIR="${REPO_ROOT}/src/qwenpaw/plugins/frontend"
+SDK_DIR="${REPO_ROOT}/src/aiarb/plugins/frontend"
 
 for frontend_dir in "${REPO_ROOT}"/plugins/harness/*/frontend; do
     [[ -d "$frontend_dir" ]] || continue

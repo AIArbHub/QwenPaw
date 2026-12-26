@@ -65,8 +65,7 @@ const ChatHeaderTitle: React.FC<{ actions?: React.ReactNode }> = ({
   // When the current agent is a 群聊主持人, show its member avatar stack.
   const currentAgent = agents.find((a) => a.id === selectedAgent);
   const isHost = currentAgent ? isHostAgent(currentAgent) : false;
-  const hostMeta =
-    currentAgent && isHost ? parseHostMeta(currentAgent) : null;
+  const hostMeta = currentAgent && isHost ? parseHostMeta(currentAgent) : null;
 
   // Resolve agent avatar URL (for non-host agents in design mode).
   const agentAvatarSrc = (() => {
@@ -287,7 +286,9 @@ const ChatHeaderTitle: React.FC<{ actions?: React.ReactNode }> = ({
                   }}
                 >
                   <span className={className}>{chatName}</span>
-                  {backendId && <Pencil size={13} className={styles.editIcon} />}
+                  {backendId && (
+                    <Pencil size={13} className={styles.editIcon} />
+                  )}
                 </button>
               </span>
             ) : (

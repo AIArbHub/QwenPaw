@@ -91,7 +91,7 @@ class FirecrawlProvider(SearchProvider):
             "query": query,
             "limit": max_results,
             "sources": ["web"],
-            "origin": "AIARB",
+            "origin": "aiarb",
         }
         api_key = await _current_agent_firecrawl_key()
         try:

@@ -20,10 +20,10 @@ import psutil
 import pytest
 from click.testing import CliRunner
 
-from qwenpaw.cli import shutdown_cmd
-from qwenpaw.cli.shutdown_cmd import ShutdownOutcome
-from qwenpaw.plugins.channel_workers import ChannelDefinition
-from qwenpaw.process_ownership import (
+from aiarb.cli import shutdown_cmd
+from aiarb.cli.shutdown_cmd import ShutdownOutcome
+from aiarb.plugins.channel_workers import ChannelDefinition
+from aiarb.process_ownership import (
     backend_instance,
     managed_launch,
     observe_backend,
@@ -43,7 +43,7 @@ def _make_shutdown_channel(source):
             import threading
             import time
             from pathlib import Path
-            from qwenpaw.plugins.channel_workers import ChannelDriver
+            from aiarb.plugins.channel_workers import ChannelDriver
 
             class Driver(ChannelDriver):
                 async def start(self, ch):
@@ -97,10 +97,10 @@ def test_app_shutdown_drains_two_workers_after_another_crashes(tmp_path):
         from pathlib import Path
         from unittest.mock import AsyncMock
         import psutil
-        from qwenpaw.app import _app
-        from qwenpaw.app._app import app
-        from qwenpaw.app.migration import ensure_default_agent_exists
-        from qwenpaw.config.config import load_agent_config, save_agent_config
+        from aiarb.app import _app
+        from aiarb.app._app import app
+        from aiarb.app.migration import ensure_default_agent_exists
+        from aiarb.config.config import load_agent_config, save_agent_config
         from tests.channel_support.process import alive, eventually
 
         async def run():
@@ -159,11 +159,11 @@ def test_app_shutdown_drains_two_workers_after_another_crashes(tmp_path):
         [sys.executable, "-c", script, *map(str, sources)],
         env={
             **os.environ,
-            "QWENPAW_WORKING_DIR": str(tmp_path / "app"),
-            "QWENPAW_SECRET_DIR": str(tmp_path / "secrets"),
-            "QWENPAW_BACKUP_DIR": str(tmp_path / "backups"),
-            "QWENPAW_RUNNING_IN_CONTAINER": "true",
-            "QWENPAW_TELEMETRY_DISABLED": "true",
+            "AIARB_WORKING_DIR": str(tmp_path / "app"),
+            "AIARB_SECRET_DIR": str(tmp_path / "secrets"),
+            "AIARB_BACKUP_DIR": str(tmp_path / "backups"),
+            "AIARB_RUNNING_IN_CONTAINER": "true",
+            "AIARB_TELEMETRY_DISABLED": "true",
         },
         capture_output=True,
         encoding="utf-8",
@@ -331,11 +331,11 @@ def test_cli_shuts_down_ready_reload_server(tmp_path, monkeypatch, crash):
                 os.environ.get("PYTHONPATH", ""),
             ],
         ),
-        "QWENPAW_WORKING_DIR": str(tmp_path / "app"),
-        "QWENPAW_SECRET_DIR": str(tmp_path / "secrets"),
-        "QWENPAW_BACKUP_DIR": str(tmp_path / "backups"),
-        "QWENPAW_RUNNING_IN_CONTAINER": "true",
-        "QWENPAW_TELEMETRY_DISABLED": "true",
+        "AIARB_WORKING_DIR": str(tmp_path / "app"),
+        "AIARB_SECRET_DIR": str(tmp_path / "secrets"),
+        "AIARB_BACKUP_DIR": str(tmp_path / "backups"),
+        "AIARB_RUNNING_IN_CONTAINER": "true",
+        "AIARB_TELEMETRY_DISABLED": "true",
     }
     # Only the listener on our reserved port belongs to this test.
     monkeypatch.setattr(shutdown_cmd, "_find_frontend_dev_pids", set)
@@ -344,7 +344,7 @@ def test_cli_shuts_down_ready_reload_server(tmp_path, monkeypatch, crash):
         [
             sys.executable,
             "-m",
-            "qwenpaw",
+            "aiarb",
             "app",
             "--reload",
             "--host",
@@ -436,8 +436,8 @@ def test_cli_waits_for_request_import_and_workspace_drains(
         import uvicorn
         from fastapi import FastAPI
 
-        from qwenpaw.app._app import _stop_workspaces_after_dependents
-        from qwenpaw.process_ownership import backend_instance, managed_launch
+        from aiarb.app._app import _stop_workspaces_after_dependents
+        from aiarb.process_ownership import backend_instance, managed_launch
 
         ready = Path(sys.argv[1])
         request_started = Path(sys.argv[2])

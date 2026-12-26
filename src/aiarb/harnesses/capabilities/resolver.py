@@ -9,16 +9,16 @@ from pathlib import Path
 from types import SimpleNamespace
 from typing import Any, cast
 
-from ..utils.io_utils import run_sync_io
-from ..agents.skill_system import (
+from ...utils.io_utils import run_sync_io
+from ...agents.skill_system import (
     ensure_skills_initialized,
     get_workspace_skills_dir,
     resolve_effective_skills,
 )
-from ..agents.skill_system.store import read_skill_from_dir
-from ..app.driver_config_service import DriverConfigService
-from ..drivers.capabilities import mcp_tool_whitelist
-from ..drivers.constants import (
+from ...agents.skill_system.store import read_skill_from_dir
+from ...app.driver_config_service import DriverConfigService
+from ...drivers.capabilities import mcp_tool_whitelist
+from ...drivers.constants import (
     CAPABILITY_KIND_TOOL,
     CREDENTIAL_ALIAS_DEFAULT,
     CREDENTIAL_KIND_NONE,
@@ -26,16 +26,16 @@ from ..drivers.constants import (
     PROTOCOL_MCP,
     SUBJECT_UNKNOWN_USER,
 )
-from ..drivers.contracts import CredentialRef, DriverCard, DriverCardError
-from ..drivers.credentials.bindings import (
+from ...drivers.contracts import CredentialRef, DriverCard, DriverCardError
+from ...drivers.credentials.bindings import (
     implicit_auth_headers,
     resolve_binding,
     resolve_credentials,
 )
-from ..drivers.credentials.providers import build_provider
-from ..drivers.policy import DriverInvocationContext, evaluate_policy
-from ..drivers.policy_types import PolicyTarget
-from .harnesses import (
+from ...drivers.credentials.providers import build_provider
+from ...drivers.policy import DriverInvocationContext, evaluate_policy
+from ...drivers.policy_types import PolicyTarget
+from .models import (
     HarnessMCPServerDefinition,
     HarnessRuntimeCapabilities,
     HarnessSkillDefinition,

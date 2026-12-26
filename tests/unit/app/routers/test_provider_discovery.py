@@ -82,7 +82,7 @@ async def test_multimodal_probe_returns_busy_conflict() -> None:
     with pytest.raises(HTTPException) as error:
         await probe_model_multimodal(
             manager=manager,
-            provider_id="qwenpaw-local",
+            provider_id="aiarb-local",
             model_id="local-B",
         )
     assert error.value.status_code == 409

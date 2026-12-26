@@ -10,7 +10,10 @@ export default function AgentFilesPersonaPage() {
   const { selectedAgent } = useAgentStore();
 
   return (
-    <section className={styles.page} aria-label={t("nav.agentFilesPersona", "灵魂人设")}>
+    <section
+      className={styles.page}
+      aria-label={t("nav.agentFilesPersona", "灵魂人设")}
+    >
       <header className={workspaceStyles.drawerHeader}>
         <div className={workspaceStyles.fileMark} aria-hidden="true">
           <Sparkles size={17} />

@@ -12,7 +12,14 @@ import {
   EyeOutlined,
   CopyOutlined,
 } from "@ant-design/icons";
-import { Pin, PinOff, Tag, PawPrint, SquareTerminal, History } from "lucide-react";
+import {
+  Pin,
+  PinOff,
+  Tag,
+  PawPrint,
+  SquareTerminal,
+  History,
+} from "lucide-react";
 import type { AgentSummary } from "../../../../api/types/agents";
 import { getApiUrl } from "../../../../api/config";
 import { getAgentDisplayName } from "../../../../utils/agentDisplayName";

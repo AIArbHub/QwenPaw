@@ -10,7 +10,9 @@
   border: 1px solid rgba(0, 0, 0, 0.08);
   background: #ffffff;
   cursor: pointer;
-  transition: box-shadow 0.2s ease, transform 0.2s ease;
+  transition:
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
 
   &:hover {
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
@@ -142,7 +144,9 @@
   align-items: center;
   justify-content: center;
   color: rgba(20, 20, 19, 0.45);
-  transition: color 0.2s, border-color 0.2s;
+  transition:
+    color 0.2s,
+    border-color 0.2s;
   flex-shrink: 0;
 
   &:hover {
@@ -181,7 +185,7 @@
   gap: 3px;
   padding: 1px 6px;
   border-radius: 10px;
-  background: rgba(0, 101, 253, 0.10);
+  background: rgba(0, 101, 253, 0.1);
   color: #0065fd;
   font-size: 10px;
   font-weight: 500;
@@ -194,7 +198,7 @@
   transition: background 0.15s;
 
   &:hover {
-    background: rgba(0, 101, 253, 0.20);
+    background: rgba(0, 101, 253, 0.2);
   }
 }
 
@@ -388,7 +392,7 @@
       }
 
       &:hover:not(:disabled) {
-        background: rgba(0, 101, 253, 0.10);
+        background: rgba(0, 101, 253, 0.1);
       }
 
       strong {

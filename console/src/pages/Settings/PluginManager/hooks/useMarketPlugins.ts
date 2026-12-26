@@ -250,8 +250,7 @@ export function useMarketPlugins({
   }, [loadNextPage]);
 
   const isCompatible = useCallback(
-    (entry: MarketPluginEntry) =>
-      isMarketPluginCompatible(entry, aiarbVersion),
+    (entry: MarketPluginEntry) => isMarketPluginCompatible(entry, aiarbVersion),
     [aiarbVersion],
   );
 

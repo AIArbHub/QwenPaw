@@ -151,7 +151,7 @@ async def test_falls_back_on_transient_error_before_output() -> None:
     assert chunks[0].content[0]["text"] == "ok"
     assert primary.calls == 1
     assert fallback.calls == 1
-    assert chunks[0].metadata["AIARB_model_fallbacks"] == [
+    assert chunks[0].metadata["aiarb_model_fallbacks"] == [
         {
             "type": "model_fallback",
             "from_provider_id": "",
@@ -202,7 +202,7 @@ async def test_stream_idle_timeout_falls_back_after_retries() -> None:
         assert primary.calls == 2
         assert fallback.calls == 1
         assert state["closed"] == 2
-        assert chunks[-1].metadata["AIARB_model_fallbacks"] == [
+        assert chunks[-1].metadata["aiarb_model_fallbacks"] == [
             {
                 "type": "model_fallback",
                 "from_provider_id": "",
@@ -234,7 +234,7 @@ async def test_falls_back_when_primary_model_is_not_found() -> None:
     assert response.content[0]["text"] == "fallback-ok"
     assert primary.calls == 1
     assert fallback.calls == 1
-    assert response.metadata["AIARB_model_fallbacks"] == [
+    assert response.metadata["aiarb_model_fallbacks"] == [
         {
             "type": "model_fallback",
             "from_provider_id": "primary-provider",
@@ -264,7 +264,7 @@ async def test_falls_back_when_primary_quota_returns_http_400() -> None:
     assert response.content[0]["text"] == "fallback-ok"
     assert primary.calls == 1
     assert fallback.calls == 1
-    assert response.metadata["qwenpaw_model_fallbacks"] == [
+    assert response.metadata["aiarb_model_fallbacks"] == [
         {
             "type": "model_fallback",
             "from_provider_id": "primary-provider",
@@ -340,12 +340,12 @@ async def test_identity_and_context_follow_fallback(
     # once the request settles, identity resets to the primary so the
     # compaction budget and capability learning size for the model the
     # NEXT request will try first.
-    actual = response.metadata["AIARB_actual_model"]
+    actual = response.metadata["aiarb_actual_model"]
     assert actual["model_id"] == "fallback"
     assert actual["context_size"] == fallback_size
     assert model.model == "primary"
     assert model.context_size == primary_size
-    assert response.metadata["AIARB_model_fallbacks"] == [
+    assert response.metadata["aiarb_model_fallbacks"] == [
         {
             "type": "model_fallback",
             "from_provider_id": "primary-provider",
@@ -607,12 +607,12 @@ async def test_concurrent_requests_keep_active_metadata_isolated() -> None:
     # After both requests settle, identity is back on the primary.
     assert model.model_key == "primary"
     assert model.context_size == 128_000
-    assert first[0].metadata["AIARB_actual_model"] == {
+    assert first[0].metadata["aiarb_actual_model"] == {
         "provider_id": "fallback-provider",
         "model_id": "fallback",
         "context_size": 1_000_000,
     }
-    assert second[0].metadata["AIARB_actual_model"] == {
+    assert second[0].metadata["aiarb_actual_model"] == {
         "provider_id": "primary-provider",
         "model_id": "primary",
         "context_size": 128_000,
@@ -662,7 +662,7 @@ async def test_usage_and_model_key_follow_actual_fallback(
         assert model.model_key == "fallback-provider:fallback"
         async for chunk in response:
             assert current_model_slot() == fallback_slot
-            assert chunk.metadata["AIARB_actual_model"]["provider_id"] == (
+            assert chunk.metadata["aiarb_actual_model"]["provider_id"] == (
                 fallback_slot.provider_id
             )
         assert current_model_slot() == primary_slot
@@ -702,7 +702,7 @@ async def test_structured_output_reports_multi_hop_fallback() -> None:
     response = await model.generate_structured_output(messages=[], tools=[])
 
     assert response.content == {"answer": "ok"}
-    assert response.metadata["AIARB_model_fallbacks"] == [
+    assert response.metadata["aiarb_model_fallbacks"] == [
         {
             "type": "model_fallback",
             "from_provider_id": "primary-provider",
@@ -720,7 +720,7 @@ async def test_structured_output_reports_multi_hop_fallback() -> None:
             "reason_kind": "rate_limited",
         },
     ]
-    assert response.metadata["AIARB_actual_model"] == {
+    assert response.metadata["aiarb_actual_model"] == {
         "provider_id": "final-provider",
         "model_id": "final-fallback",
         "context_size": 1_000_000,
@@ -757,7 +757,7 @@ async def test_concurrent_structured_fallback_events_are_isolated() -> None:
     )
 
     assert all(
-        len(response.metadata["AIARB_model_fallbacks"]) == 1
+        len(response.metadata["aiarb_model_fallbacks"]) == 1
         for response in responses
     )
     assert responses[0].metadata is not responses[1].metadata
@@ -774,12 +774,12 @@ async def test_broken_candidate_does_not_block_rest_of_chain() -> None:
 
     assert revoked.calls == 1
     assert healthy.calls == 1
-    events = response.metadata["AIARB_model_fallbacks"]
+    events = response.metadata["aiarb_model_fallbacks"]
     assert [event["to_model_id"] for event in events] == [
         "revoked",
         "healthy",
     ]
-    actual = response.metadata["AIARB_actual_model"]
+    actual = response.metadata["aiarb_actual_model"]
     assert actual["model_id"] == "healthy"
 
 
@@ -795,7 +795,7 @@ async def test_structured_output_skips_broken_candidate() -> None:
     response = await model.generate_structured_output(messages=[], tools=[])
 
     assert healthy.calls == 1
-    events = response.metadata["AIARB_model_fallbacks"]
+    events = response.metadata["aiarb_model_fallbacks"]
     assert len(events) == 2
 
 
@@ -1059,7 +1059,7 @@ async def test_deepseek_fallback_preserves_exact_reasoning() -> None:
     assert fallback_assistants[0]["reasoning_content"] == (
         "must be replayed to DeepSeek"
     )
-    assert fallback.formatter._AIARB_omit_thinking_ids == set()
+    assert fallback.formatter._aiarb_omit_thinking_ids == set()
 
 
 async def test_anthropic_fallback_preserves_native_thinking() -> None:

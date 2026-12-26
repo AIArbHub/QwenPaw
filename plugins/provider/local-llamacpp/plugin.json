@@ -1,6 +1,6 @@
 {
   "id": "local-llamacpp",
-  "name": "QwenPaw Local",
+  "name": "AIArb Local",
   "version": "1.1.0",
   "description": "Install and download local models; manage the llama.cpp server.",
   "type": "provider",

@@ -50,6 +50,16 @@ if TYPE_CHECKING:
 
 logger = logging.getLogger(__name__)
 MAX_AUTO_MEMORY_TURN_MARKERS = 1000
+
+
+def _is_auto_memory_recall_msg(msg: Any) -> bool:
+    """Return True if ``msg`` is the synthetic auto-memory-recall payload."""
+    meta = getattr(msg, "metadata", None)
+    if not isinstance(meta, Mapping):
+        return False
+    return bool(meta.get(AUTO_MEMORY_SEARCH_BLOCK_IDS_KEY))
+
+
 AUTO_MEMORY_TURN_STATE_KEY = "AIARB_auto_memory_turn_state"
 _MEMORY_SKIP_SOURCES = ("cron", "heartbeat", "portability_adaptation")
 _TOOL_RESULT_METADATA_KEY = "AIARB_tool_result_metadata"

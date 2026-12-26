@@ -204,10 +204,7 @@ describe("original chunk diagnostics", () => {
   it("still saves the latest report if preserving the earlier report fails", () => {
     const previous = captureChunkDiagnostic(new Error("Initial failure"));
     previous.automaticReloadAttempted = true;
-    sessionStorage.setItem(
-      "AIArb:chunk-diagnostic",
-      JSON.stringify(previous),
-    );
+    sessionStorage.setItem("AIArb:chunk-diagnostic", JSON.stringify(previous));
     const setItem = Storage.prototype.setItem;
     vi.spyOn(Storage.prototype, "setItem").mockImplementation(function (
       this: Storage,
@@ -226,10 +223,7 @@ describe("original chunk diagnostics", () => {
 
   it("tolerates storage restrictions and malformed stored reports", () => {
     sessionStorage.setItem("AIArb:chunk-diagnostic", "not-json");
-    sessionStorage.setItem(
-      "AIArb:chunk-diagnostic-before-reload",
-      "not-json",
-    );
+    sessionStorage.setItem("AIArb:chunk-diagnostic-before-reload", "not-json");
     expect(readChunkDiagnostic()).toBeNull();
     expect(readBeforeAutomaticReloadDiagnostic(location.href)).toBeNull();
     vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {

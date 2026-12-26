@@ -3618,7 +3618,7 @@ def build_fallback_agent_profile_config(
     """Build the same profile as when ``agent.json``
     is missing (no disk read/write).
 
-    Used by :func:`load_agent_config` and ``qwenpaw doctor fix``
+    Used by :func:`load_agent_config` and ``aiarb doctor fix``
     so defaults stay in sync.
     """
     if agent_id not in config.agents.profiles:

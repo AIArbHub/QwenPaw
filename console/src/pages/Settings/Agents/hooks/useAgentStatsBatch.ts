@@ -18,9 +18,7 @@ export interface AgentStatInfo {
 async function fetchAgentChatList(
   agentId: string,
 ): Promise<Array<{ id: string; updated_at: string | null }>> {
-  const url = getApiUrl(
-    "/chats?archived=false&include_app_owned=false",
-  );
+  const url = getApiUrl("/chats?archived=false&include_app_owned=false");
   const headers: Record<string, string> = buildAuthHeaders();
   // 覆盖当前登录态携带的 selectedAgent，按目标智能体计数。
   headers["X-Agent-Id"] = agentId;
@@ -44,7 +42,8 @@ function formatLastActive(ts: string | null | undefined): string {
   const minute = 60_000;
   const hour = 60 * minute;
   const day = 24 * hour;
-  if (diff < hour && diff >= 0) return `${Math.max(1, Math.floor(diff / minute))}分钟前`;
+  if (diff < hour && diff >= 0)
+    return `${Math.max(1, Math.floor(diff / minute))}分钟前`;
   if (diff < day && diff >= 0) return `${Math.floor(diff / hour)}小时前`;
   if (diff >= 0 && diff < 7 * day) return `${Math.floor(diff / day)}天前`;
   const y = date.getFullYear();
@@ -61,9 +60,7 @@ function formatLastActive(ts: string | null | undefined): string {
  * 采用「逐智能体拉取会话列表」的方式统计会话数与最近活跃时间，消息数暂不接入
  * （卡片对应格子显示 `--` 占位）。当智能体列表切换时传入新的 agentIds 重新拉取。
  */
-export function useAgentStatsBatch(
-  agentIds: string[],
-): {
+export function useAgentStatsBatch(agentIds: string[]): {
   statsMap: Record<string, AgentStatInfo>;
   loading: boolean;
 } {

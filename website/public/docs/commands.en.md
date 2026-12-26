@@ -359,7 +359,7 @@ Checkpoints store conversation state, memory source files, and ordinary workspac
 | Project `.git/`                       | Excluded; project history is never modified                                                           |
 | `checkpoints/`                        | Excluded so the shadow repository never snapshots itself                                              |
 | Credentials and runtime configuration | Excluded, including `credentials.yaml`, `agent.json`, and `access_control.json`                       |
-| AIArb runtime state                 | Excluded, including `history.db`, cron state, caches, derived memory indexes, media, and tool results |
+| AIArb runtime state                   | Excluded, including `history.db`, cron state, caches, derived memory indexes, media, and tool results |
 | Persona and runtime skill files       | Excluded, including `AGENTS.md`, `SOUL.md`, and `skills/`                                             |
 | Development artifacts                 | Excluded, including `.venv/`, `node_modules/`, `dist/`, `build/`, logs, and Python caches             |
 
@@ -916,21 +916,21 @@ Commands for controlling and monitoring AIArb's runtime status. These commands e
 
 Send `/daemon <subcommand>` or short names (e.g., `/status`) in chat, or run `aiarb daemon <subcommand>` from the terminal.
 
-| Command                             | Description                                                                               | Chat | Terminal |
-| ----------------------------------- | ----------------------------------------------------------------------------------------- | ---- | -------- |
-| `/stop`                             | Immediately terminate the running task in current session                                 | ✅   | ❌       |
-| `/stop session=<session_id>`        | Terminate task in specified session                                                       | ✅   | ❌       |
-| `/daemon status` or `/status`       | Show runtime status (config, working directory, memory service)                           | ✅   | ✅       |
-| `/daemon restart` or `/restart`     | Zero-downtime reload (chat); prints instructions (terminal)                               | ✅   | ✅       |
-| `/daemon reload-config`             | Re-read and validate configuration file                                                   | ✅   | ✅       |
-| `/daemon version`                   | Version number, working directory, and log path                                           | ✅   | ✅       |
+| Command                             | Description                                                                             | Chat | Terminal |
+| ----------------------------------- | --------------------------------------------------------------------------------------- | ---- | -------- |
+| `/stop`                             | Immediately terminate the running task in current session                               | ✅   | ❌       |
+| `/stop session=<session_id>`        | Terminate task in specified session                                                     | ✅   | ❌       |
+| `/daemon status` or `/status`       | Show runtime status (config, working directory, memory service)                         | ✅   | ✅       |
+| `/daemon restart` or `/restart`     | Zero-downtime reload (chat); prints instructions (terminal)                             | ✅   | ✅       |
+| `/daemon reload-config`             | Re-read and validate configuration file                                                 | ✅   | ✅       |
+| `/daemon version`                   | Version number, working directory, and log path                                         | ✅   | ✅       |
 | `/daemon logs` or `/daemon logs 50` | View last N lines of log (default 100, max 2000, from `aiarb.log` in working directory) | ✅   | ✅       |
-| `/approval approve [request_id]`    | Approve pending tool execution (or queue head if no ID)                                   | ✅   | ❌       |
-| `/approval deny [request_id]`       | Deny pending tool execution with optional reason                                          | ✅   | ❌       |
-| `/approval list`                    | List all pending approval requests                                                        | ✅   | ❌       |
-| `/approval cancel <request_id>`     | Cancel a specific approval request                                                        | ✅   | ❌       |
-| `/approve`                          | Shorthand for `/approval approve`                                                         | ✅   | ❌       |
-| `/deny`                             | Shorthand for `/approval deny`                                                            | ✅   | ❌       |
+| `/approval approve [request_id]`    | Approve pending tool execution (or queue head if no ID)                                 | ✅   | ❌       |
+| `/approval deny [request_id]`       | Deny pending tool execution with optional reason                                        | ✅   | ❌       |
+| `/approval list`                    | List all pending approval requests                                                      | ✅   | ❌       |
+| `/approval cancel <request_id>`     | Cancel a specific approval request                                                      | ✅   | ❌       |
+| `/approve`                          | Shorthand for `/approval approve`                                                       | ✅   | ❌       |
+| `/deny`                             | Shorthand for `/approval deny`                                                          | ✅   | ❌       |
 
 ---
 

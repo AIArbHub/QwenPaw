@@ -5,7 +5,16 @@ import React, {
   useRef,
   useState,
 } from "react";
-import { Button, Checkbox, Drawer, Empty, Input, Modal, Spin, Tooltip } from "antd";
+import {
+  Button,
+  Checkbox,
+  Drawer,
+  Empty,
+  Input,
+  Modal,
+  Spin,
+  Tooltip,
+} from "antd";
 import { VariableSizeList, type ListChildComponentProps } from "react-window";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useLocation } from "react-router-dom";
@@ -938,8 +947,9 @@ const ChatSessionDrawer: React.FC<ChatSessionDrawerProps> = (props) => {
           });
 
           if (!sessionApi.isActiveOwner(owner)) return;
-          resolved.forEach(({ id, backendId }) =>
-            sessionApi.onSessionRemoved?.(backendId ?? id),
+          resolved.forEach(
+            ({ id, backendId }) =>
+              sessionApi.onSessionRemoved?.(backendId ?? id),
           );
 
           const freshList =
@@ -972,7 +982,15 @@ const ChatSessionDrawer: React.FC<ChatSessionDrawerProps> = (props) => {
         }
       },
     });
-  }, [selectedIds, sessions, modal, t, message, location.pathname, setSessions]);
+  }, [
+    selectedIds,
+    sessions,
+    modal,
+    t,
+    message,
+    location.pathname,
+    setSessions,
+  ]);
 
   /** Row height calculator for VariableSizeList */
   const getRowHeight = useCallback(

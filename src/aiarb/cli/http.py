@@ -8,7 +8,7 @@ from typing import Any, Optional
 import click
 import httpx
 
-from ..utils.runtime_api import api_client
+from ..utils.runtime_api import api_client, is_managed_runtime
 
 
 DEFAULT_BASE_URL = "http://127.0.0.1:8088"
@@ -71,7 +71,7 @@ def local_runtime_url(require_verified: bool = False) -> str | None:
     )
 
     managed = read_runtime_api()
-    if managed is None and os.getenv("QWENPAW_RUNTIME_ID"):
+    if managed is None and is_managed_runtime():
         raise click.ClickException("Managed runtime endpoint is unavailable")
     endpoint = managed or read_last_api()
     if endpoint is None:

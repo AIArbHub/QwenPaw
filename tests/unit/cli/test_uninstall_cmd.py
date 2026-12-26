@@ -98,7 +98,7 @@ class TestConfirmation:
 
         assert result.exit_code == 0
         assert "Cancelled." not in result.output
-        assert "QwenPaw uninstalled." in result.output
+        assert "AIArb uninstalled." in result.output
 
 
 class TestWithoutPurge:
@@ -107,7 +107,7 @@ class TestWithoutPurge:
 
         assert result.exit_code == 0
         assert "will be preserved" in result.output
-        assert "This will remove ALL QwenPaw data" not in result.output
+        assert "This will remove ALL AIArb data" not in result.output
 
     def test_removes_installer_dirs_only(self, env):
         (env["wd"] / "venv").mkdir()
@@ -145,7 +145,7 @@ class TestWithPurge:
         result = CliRunner().invoke(un_mod.uninstall_cmd, ["--purge", "--yes"])
 
         assert result.exit_code == 0
-        assert "This will remove ALL QwenPaw data" in result.output
+        assert "This will remove ALL AIArb data" in result.output
 
     def test_removes_working_dir_entirely(self, env):
         (env["wd"] / "config.json").write_text("{}", encoding="utf-8")
@@ -180,7 +180,7 @@ class TestWithPurge:
         result = CliRunner().invoke(un_mod.uninstall_cmd, ["--purge", "--yes"])
 
         assert result.exit_code == 0
-        assert "QwenPaw uninstalled." in result.output
+        assert "AIArb uninstalled." in result.output
 
 
 class TestShellProfileCleanup:

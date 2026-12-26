@@ -90,7 +90,9 @@ export const useChatWorkspaceStore = create<ChatWorkspaceState>()((set) => ({
 
       // Governance: never exceed MAX_TABS. Drop the idle-est non-active tab.
       while (tabs.length >= MAX_TABS) {
-        const sorted = [...tabs].sort((a, b) => a.lastActiveAt - b.lastActiveAt);
+        const sorted = [...tabs].sort(
+          (a, b) => a.lastActiveAt - b.lastActiveAt,
+        );
         const victim = sorted[0];
         tabs = tabs.filter((t) => t.key !== victim.key);
       }

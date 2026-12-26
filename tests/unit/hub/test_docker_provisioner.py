@@ -27,9 +27,9 @@ _record = partial(runtime_record, provisioner="docker", port=0)
 class _FakeImage:
     id = "sha256:resolved-image"
     short_id = "sha256:resolved"
-    tags = ["docker.io/agentscope/AIARB:latest"]
+    tags = ["docker.io/agentscope/aiarb:latest"]
     attrs = {
-        "RepoDigests": ["docker.io/agentscope/AIARB@sha256:digest"],
+        "RepoDigests": ["docker.io/agentscope/aiarb@sha256:digest"],
         "Size": 123,
         "Created": "2026-08-19T00:00:00Z",
     }
@@ -192,7 +192,7 @@ def _configure(provisioner: DockerRuntimeProvisioner) -> None:
     provisioner.configure(
         {
             "source": "docker_hub",
-            "image": "docker.io/agentscope/AIARB:latest",
+            "image": "docker.io/agentscope/aiarb:latest",
             "pull_policy": "if_not_present",
             "cpu_limit": 2.5,
             "memory_limit_mb": 3072,
@@ -241,7 +241,7 @@ def test_container_launch_applies_persistence_security_and_limits(
     )
 
     launch = client.containers.run_kwargs
-    assert launch["image"] == "docker.io/agentscope/AIARB:latest"
+    assert launch["image"] == "docker.io/agentscope/aiarb:latest"
     assert launch["network"] == "isolated-network"
     assert launch["working_dir"] == "/data/member"
     assert launch["nano_cpus"] == 2_500_000_000

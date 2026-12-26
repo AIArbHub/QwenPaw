@@ -60,7 +60,9 @@ export default function CloudBackupSection() {
     try {
       setSyncing(true);
       const res = await api.syncAll();
-      message.success(t("cloudBackup.syncSuccess", { count: res.uploaded_count }));
+      message.success(
+        t("cloudBackup.syncSuccess", { count: res.uploaded_count }),
+      );
       fetchData();
     } catch {
       message.error(t("cloudBackup.syncFailed"));
@@ -110,8 +112,7 @@ export default function CloudBackupSection() {
         <div className={styles.syncInfo}>
           <Typography.Text type="secondary" className={styles.syncText}>
             {t("cloudBackup.lastSync")}: {lastSyncText}
-            {config.last_sync_status &&
-              ` · ${config.last_sync_status}`}
+            {config.last_sync_status && ` · ${config.last_sync_status}`}
           </Typography.Text>
         </div>
       )}

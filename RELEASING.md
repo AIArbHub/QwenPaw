@@ -57,7 +57,7 @@ A full run is ~60–75 min, dominated by the desktop Tauri builds.
      gh release create v2.0.0-beta.8 --draft --prerelease \
        --target main --title "v2.0.0-beta.8" --notes "..."
      ```
-   - The tag should correspond to `src/qwenpaw/__version__.py` (`resolve`
+   - The tag should correspond to `src/aiarb/__version__.py` (`resolve`
      validates this with `packaging` normalization and fails on a mismatch, e.g.
      tag `v2.0.1-beta.1` must match version `2.0.1b1`).
    - Prefer pinning the draft to a commit (`--target <sha>`). If you use
@@ -107,7 +107,7 @@ jobs succeed. If anything fails, the release stays a draft.
 | `deploy-website` fails (stable/post only) | Release is published, but the public site (`qwenpaw.agentscope.io`) still shows the previous version | Re-run the job, or manually dispatch `deploy-website.yml` (workflow_dispatch). Idempotent, non-blocking. |
 | "Multiple draft releases found" | More than one draft exists | Re-run *Run workflow* with an explicit `tag`. |
 | "No draft release found" / "not a draft" | No draft, or wrong tag | Create the draft / fix the tag, then re-run. |
-| resolve rejects the tag (version mismatch) | The draft tag doesn't match `src/qwenpaw/__version__.py` | Align the tag with the version (packaging-normalized, e.g. `v2.0.1-beta.1` ↔ `2.0.1b1`), then re-run. |
+| resolve rejects the tag (version mismatch) | The draft tag doesn't match `src/aiarb/__version__.py` | Align the tag with the version (packaging-normalized, e.g. `v2.0.1-beta.1` ↔ `2.0.1b1`), then re-run. |
 
 ## Rollback to the legacy flow
 

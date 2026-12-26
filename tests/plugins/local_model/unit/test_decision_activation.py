@@ -28,7 +28,7 @@ async def test_start_restore_and_stop_local_decision_preserves_chat(
         )
         binding = (
             PluginRegistry()
-            .get_provider("qwenpaw-local")
+            .get_provider("aiarb-local")
             .provider_class._sdk_binding
         )
         runtime = binding.spec.connect.__self__
@@ -55,7 +55,7 @@ async def test_start_restore_and_stop_local_decision_preserves_chat(
             "/api/local-models/server",
             json={"model_id": model_id},
         )
-        slot = ModelSlotConfig(provider_id="qwenpaw-local", model=model_id)
+        slot = ModelSlotConfig(provider_id="aiarb-local", model=model_id)
         assert result.status == 200
         assert result.json()["model_info"]["model_type"] == "decision"
         assert manager.default_models["decision"] == slot

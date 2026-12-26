@@ -173,7 +173,7 @@ def test_explicit_channel_uses_current_layout(tmp_path, target):
 
 @pytest.mark.parametrize(
     "changed_path",
-    ["src/qwenpaw/app/channels/console/channel.py", CONSOLE_TEST],
+    ["src/aiarb/app/channels/console/channel.py", CONSOLE_TEST],
 )
 def test_console_change_runs_console_contract(tmp_path, changed_path):
     result = _run_script(tmp_path, changed_paths=(changed_path,))
@@ -194,13 +194,13 @@ def test_multiple_changed_unit_files_run_together(tmp_path):
 @pytest.mark.parametrize(
     "common_path",
     [
-        "src/qwenpaw/app/channels/base.py",
-        "src/qwenpaw/plugins/channel_adapter.py",
-        "src/qwenpaw/plugins/official_execution_context.py",
-        "src/qwenpaw/plugins/execution_backend.py",
-        "src/qwenpaw/config/channel_config_compat.py",
-        "src/qwenpaw/plugins/execution/channel.py",
-        "src/qwenpaw/channel_protocol/models.py",
+        "src/aiarb/app/channels/base.py",
+        "src/aiarb/plugins/channel_adapter.py",
+        "src/aiarb/plugins/official_execution_context.py",
+        "src/aiarb/plugins/execution_backend.py",
+        "src/aiarb/config/channel_config_compat.py",
+        "src/aiarb/plugins/execution/channel.py",
+        "src/aiarb/channel_protocol/models.py",
         "tests/channel_support/helpers.py",
         "tests/conftest.py",
         "tests/unit/channels/conftest.py",
@@ -274,7 +274,7 @@ def test_deleted_check_path_is_rejected(
         tmp_path,
         changed_paths=(deleted_path,)
         + (
-            ("src/qwenpaw/app/channels/base.py",) if with_common_change else ()
+            ("src/aiarb/app/channels/base.py",) if with_common_change else ()
         ),
         deleted_paths=(deleted_path,),
     )
@@ -292,7 +292,7 @@ def test_noncanonical_contract_path_is_rejected(tmp_path, with_common_change):
         tmp_path,
         changed_paths=(path,)
         + (
-            ("src/qwenpaw/app/channels/base.py",) if with_common_change else ()
+            ("src/aiarb/app/channels/base.py",) if with_common_change else ()
         ),
     )
     assert result.returncode != 0

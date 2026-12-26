@@ -131,7 +131,8 @@ describe("localized legacy route declarations", () => {
       {
         path: "/plugin/locale-author/workspace",
         component: Comp,
-        label: (locale: string) => (locale.startsWith("zh") ? "工作区" : "Workspace"),
+        label: (locale: string) =>
+          locale.startsWith("zh") ? "工作区" : "Workspace",
       },
     ]);
     const group = menuRegistry

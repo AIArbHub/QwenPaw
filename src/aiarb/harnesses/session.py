@@ -12,15 +12,15 @@ from typing import Any
 from agentscope.message import Msg
 from agentscope.state import AgentState
 
-from ..._session_signals import (
+from .._session_signals import (
     TRANSCRIPT_RECORDING_READY_KEY,
     TRANSCRIPT_TURN_ID_CONTEXT_KEY,
     TURN_COMMIT_KEY,
 )
-from .._state_utils import StateProxy
-from ...schemas import AgentResponse, Message, MessageType
-from ...plugins.harnesses import HarnessHistoryItem, HarnessHistoryKind
-from ...utils.io_utils import run_sync_io
+from ..runtime._state_utils import StateProxy
+from ..schemas import AgentResponse, Message, MessageType
+from ..plugins.harnesses import HarnessHistoryItem, HarnessHistoryKind
+from ..utils.io_utils import run_sync_io
 
 _HISTORY_BATCH_SIZE = 16
 

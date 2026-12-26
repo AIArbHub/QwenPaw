@@ -1038,7 +1038,7 @@ async def test_channel_worker_checks_declared_dependency_closure(
         dependency_paths=(host.site,),
         instance_id="closure",
         generation=1,
-        qwenpaw_version=__version__,
+        AIARB_version=__version__,
         prepared_config=prepared,
     )
     spec = replace(proxy._launch_spec, workspace_id="test-workspace")
@@ -1252,7 +1252,7 @@ async def test_channel_probe_rejects_runtime_abi_mismatch(host):
         support_root=Path(__file__).resolve().parents[3] / "src",
         instance_id="abi-mismatch",
         generation=1,
-        qwenpaw_version=__version__,
+        AIARB_version=__version__,
         prepared_config=prepared,
         runtime_identity=identity,
     )

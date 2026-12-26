@@ -99,7 +99,7 @@ def test_linux_packaging(tmp_path, status, version, expected):
     script = tmp_path / "scripts/pack-tauri/build_linux_pyinstaller.sh"
     script.parent.mkdir(parents=True)
     shutil.copyfile(REPO_ROOT / script.relative_to(tmp_path), script)
-    version_file = tmp_path / "src/qwenpaw/__version__.py"
+    version_file = tmp_path / "src/aiarb/__version__.py"
     version_file.parent.mkdir(parents=True)
     version_file.write_text(f'__version__ = "{version}"\n')
     bundle = tmp_path / "console/src-tauri/target/release/bundle"
@@ -347,7 +347,7 @@ def test_publish_jobs_load_infrastructure_from_workflow_revision(
     assert infrastructure_checkout["with"] == {
         "ref": "${{ github.workflow_sha }}",
         "path": ".release-infra",
-        "sparse-checkout": "scripts\nsrc/qwenpaw/security\n",
+        "sparse-checkout": "scripts\nsrc/aiarb/security\n",
         "persist-credentials": False,
     }
     assert job["env"]["RELEASE_INFRA"] == (

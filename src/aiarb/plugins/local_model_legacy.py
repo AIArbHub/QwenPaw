@@ -36,7 +36,7 @@ def _local_model_selected(manager) -> bool:
     from ._providers import configured_models
 
     return any(
-        slot.provider_id in {"qwenpaw-local", "copaw-local"}
+        slot.provider_id in {"aiarb-local", "qwenpaw-local", "copaw-local"}
         for slot in configured_models(manager)
     )
 
@@ -46,7 +46,8 @@ def _used_local_models(data_dir: Path) -> bool:
 
     manager = ProviderManager.get_instance()
     return (
-        (manager.plugin_path / "qwenpaw-local.json").is_file()
+        (manager.plugin_path / "aiarb-local.json").is_file()
+        or (manager.plugin_path / "qwenpaw-local.json").is_file()
         or (data_dir / "config.json").is_file()
         or any((data_dir / "models").rglob("*.gguf"))
         or any((data_dir / "bin").rglob("llama-server*"))

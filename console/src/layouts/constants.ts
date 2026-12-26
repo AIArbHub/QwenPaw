@@ -23,9 +23,7 @@ export const getReleaseNotesUrl = (lang: string): string =>
   `https://AIArb.agentscope.io/release-notes?lang=${getWebsiteLang(lang)}`;
 
 export const getFeatureDemosUrl = (lang: string): string =>
-  `https://AIArb.agentscope.io/docs/functiondemo?lang=${getWebsiteLang(
-    lang,
-  )}`;
+  `https://AIArb.agentscope.io/docs/functiondemo?lang=${getWebsiteLang(lang)}`;
 
 // ── Version helpers ────────────────────────────────────────────────────────
 

@@ -967,7 +967,7 @@ class TestRemoteImageDownloadLimit:
 
     def test_default_limit(self, monkeypatch):
         monkeypatch.delenv(
-            "QWENPAW_REMOTE_IMAGE_DOWNLOAD_MAX_MB",
+            "AIARB_REMOTE_IMAGE_DOWNLOAD_MAX_MB",
             raising=False,
         )
         result = view_media._remote_image_download_max_bytes()
@@ -976,7 +976,7 @@ class TestRemoteImageDownloadLimit:
 
     def test_positive_limit_has_no_upper_clamp(self, monkeypatch):
         monkeypatch.setenv(
-            "QWENPAW_REMOTE_IMAGE_DOWNLOAD_MAX_MB",
+            "AIARB_REMOTE_IMAGE_DOWNLOAD_MAX_MB",
             "10000",
         )
 
@@ -991,7 +991,7 @@ class TestRemoteImageDownloadLimit:
         value,
     ):
         monkeypatch.setenv(
-            "QWENPAW_REMOTE_IMAGE_DOWNLOAD_MAX_MB",
+            "AIARB_REMOTE_IMAGE_DOWNLOAD_MAX_MB",
             value,
         )
 

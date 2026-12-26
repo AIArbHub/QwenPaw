@@ -67,7 +67,10 @@ export default function OCRConfigPanel() {
     } catch (err: any) {
       setLoadError(
         err?.message ||
-          t("documentTools.ocr.loadFailed", "加载 OCR 配置失败，请检查后端服务是否正常运行"),
+          t(
+            "documentTools.ocr.loadFailed",
+            "加载 OCR 配置失败，请检查后端服务是否正常运行",
+          ),
       );
       // Set default config so UI is still usable
       setOcrConfig({
@@ -115,7 +118,11 @@ export default function OCRConfigPanel() {
       } catch (err: any) {
         // Show error but don't block — local state is already updated
         message.warning(
-          err?.message || t("documentTools.ocr.saveFailed", "保存失败，配置已更新但可能需要重启后端"),
+          err?.message ||
+            t(
+              "documentTools.ocr.saveFailed",
+              "保存失败，配置已更新但可能需要重启后端",
+            ),
         );
         // Refresh to get server's actual state
         try {
@@ -157,7 +164,10 @@ export default function OCRConfigPanel() {
         } else {
           const errMsg =
             result.stderr_tail ||
-            t("documentTools.ocr.installFailed", "安装失败，请检查网络或手动安装");
+            t(
+              "documentTools.ocr.installFailed",
+              "安装失败，请检查网络或手动安装",
+            );
           setInstallError(errMsg);
           message.error(
             t("documentTools.ocr.installFailed", "安装失败：") + errMsg,
@@ -179,7 +189,9 @@ export default function OCRConfigPanel() {
   if (loading && !ocrConfig) {
     return (
       <div style={{ textAlign: "center", padding: 40 }}>
-        <Spin tip={t("common.loading", "加载中...")}><div /></Spin>
+        <Spin tip={t("common.loading", "加载中...")}>
+          <div />
+        </Spin>
       </div>
     );
   }
@@ -215,13 +227,28 @@ export default function OCRConfigPanel() {
           showIcon
           closable
           onClose={() => setInstallError(null)}
-          message={t("documentTools.ocr.installFailedTitle", "OCR 引擎安装失败")}
+          message={t(
+            "documentTools.ocr.installFailedTitle",
+            "OCR 引擎安装失败",
+          )}
           description={
             <div>
-              <Text style={{ fontSize: 12, fontFamily: "monospace", whiteSpace: "pre-wrap", display: "block", maxHeight: 120, overflow: "auto" }}>
+              <Text
+                style={{
+                  fontSize: 12,
+                  fontFamily: "monospace",
+                  whiteSpace: "pre-wrap",
+                  display: "block",
+                  maxHeight: 120,
+                  overflow: "auto",
+                }}
+              >
                 {installError}
               </Text>
-              <Text type="secondary" style={{ fontSize: 11, marginTop: 8, display: "block" }}>
+              <Text
+                type="secondary"
+                style={{ fontSize: 11, marginTop: 8, display: "block" }}
+              >
                 {t(
                   "documentTools.ocr.manualInstallHint",
                   "您也可以在终端中手动执行：pip install paddlepaddle paddleocr",
@@ -250,7 +277,13 @@ export default function OCRConfigPanel() {
       >
         <Space direction="vertical" style={{ width: "100%" }} size="middle">
           {/* Global OCR toggle */}
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+            }}
+          >
             <div>
               <Text strong style={{ fontSize: 15 }}>
                 {t("documentTools.redaction.globalOcrToggle", "OCR 总开关")}
@@ -279,7 +312,10 @@ export default function OCRConfigPanel() {
               <Space>
                 <FontSizeOutlined />
                 <span style={{ fontWeight: 600 }}>
-                  {t("documentTools.redaction.textRecognition", "1. 文字识别引擎")}
+                  {t(
+                    "documentTools.redaction.textRecognition",
+                    "1. 文字识别引擎",
+                  )}
                 </span>
                 <Tag color="blue">
                   {t("documentTools.redaction.required", "必需")}
@@ -290,7 +326,10 @@ export default function OCRConfigPanel() {
           >
             {/* Mode selector — use Radio.Group with buttonStyle="solid" for reliable clicking */}
             <div style={{ marginBottom: 12 }}>
-              <Text strong style={{ fontSize: 14, display: "block", marginBottom: 8 }}>
+              <Text
+                strong
+                style={{ fontSize: 14, display: "block", marginBottom: 8 }}
+              >
                 {t("documentTools.redaction.engineMode", "引擎模式")}
               </Text>
               <Radio.Group
@@ -311,10 +350,12 @@ export default function OCRConfigPanel() {
                 disabled={saving}
               >
                 <Radio.Button value="local">
-                  <DesktopOutlined /> {t("documentTools.redaction.localDeployment", "本地部署")}
+                  <DesktopOutlined />{" "}
+                  {t("documentTools.redaction.localDeployment", "本地部署")}
                 </Radio.Button>
                 <Radio.Button value="cloud_api">
-                  <CloudServerOutlined /> {t("documentTools.redaction.cloudApi", "云端 API")}
+                  <CloudServerOutlined />{" "}
+                  {t("documentTools.redaction.cloudApi", "云端 API")}
                 </Radio.Button>
               </Radio.Group>
             </div>
@@ -335,8 +376,14 @@ export default function OCRConfigPanel() {
 
                 {/* Local engine selection */}
                 <div style={{ marginBottom: 8 }}>
-                  <Text strong style={{ fontSize: 14, display: "block", marginBottom: 6 }}>
-                    {t("documentTools.redaction.selectLocalEngine", "选择本地引擎")}
+                  <Text
+                    strong
+                    style={{ fontSize: 14, display: "block", marginBottom: 6 }}
+                  >
+                    {t(
+                      "documentTools.redaction.selectLocalEngine",
+                      "选择本地引擎",
+                    )}
                   </Text>
                   <Select
                     value={ocrConfig?.text_engine?.provider || "auto"}
@@ -352,13 +399,28 @@ export default function OCRConfigPanel() {
                     disabled={saving}
                     options={[
                       {
-                        label: t("documentTools.redaction.autoDetectBest", "自动选择最佳（推荐）"),
+                        label: t(
+                          "documentTools.redaction.autoDetectBest",
+                          "自动选择最佳（推荐）",
+                        ),
                         value: "auto",
                       },
-                      { label: "MiniCPM-V (AI 智能识别，准确率最高)", value: "minicpm" },
-                      { label: "PaddleOCR (中文最优，需 ~3GB 磁盘)", value: "paddleocr" },
-                      { label: "EasyOCR (多语言，需 ~500MB)", value: "easyocr" },
-                      { label: "Tesseract (最快最轻，~50MB)", value: "tesseract" },
+                      {
+                        label: "MiniCPM-V (AI 智能识别，准确率最高)",
+                        value: "minicpm",
+                      },
+                      {
+                        label: "PaddleOCR (中文最优，需 ~3GB 磁盘)",
+                        value: "paddleocr",
+                      },
+                      {
+                        label: "EasyOCR (多语言，需 ~500MB)",
+                        value: "easyocr",
+                      },
+                      {
+                        label: "Tesseract (最快最轻，~50MB)",
+                        value: "tesseract",
+                      },
                     ]}
                   />
                 </div>
@@ -379,7 +441,10 @@ export default function OCRConfigPanel() {
                     disabled={saving}
                   />
                   <Text style={{ marginLeft: 8, fontSize: 13 }}>
-                    {t("documentTools.redaction.useGpuAcceleration", "GPU 加速（推荐，速度更快）")}
+                    {t(
+                      "documentTools.redaction.useGpuAcceleration",
+                      "GPU 加速（推荐，速度更快）",
+                    )}
                   </Text>
                 </div>
 
@@ -389,7 +454,10 @@ export default function OCRConfigPanel() {
                     type="success"
                     showIcon
                     icon={<CheckCircleFilled />}
-                    message={`${t("documentTools.ocr.installedEngines", "已安装引擎")}: ${ocrEngines.join(", ")}`}
+                    message={`${t(
+                      "documentTools.ocr.installedEngines",
+                      "已安装引擎",
+                    )}: ${ocrEngines.join(", ")}`}
                     style={{ marginBottom: 8 }}
                   />
                 ) : installing ? (
@@ -397,7 +465,10 @@ export default function OCRConfigPanel() {
                     type="info"
                     showIcon
                     icon={<LoadingOutlined />}
-                    message={t("documentTools.ocr.installing", "正在安装 OCR 引擎...")}
+                    message={t(
+                      "documentTools.ocr.installing",
+                      "正在安装 OCR 引擎...",
+                    )}
                     style={{ marginBottom: 8 }}
                   />
                 ) : (
@@ -421,56 +492,129 @@ export default function OCRConfigPanel() {
                     onClick={() => handleInstall("auto")}
                     style={{ fontSize: 15, height: 40 }}
                   >
-                    {t("documentTools.ocr.installNow", "一键安装 PaddleOCR（推荐）")}
+                    {t(
+                      "documentTools.ocr.installNow",
+                      "一键安装 PaddleOCR（推荐）",
+                    )}
                   </Button>
-                  <Button loading={installing} onClick={() => handleInstall("minicpm")} style={{ fontSize: 14, height: 40 }}>
+                  <Button
+                    loading={installing}
+                    onClick={() => handleInstall("minicpm")}
+                    style={{ fontSize: 14, height: 40 }}
+                  >
                     MiniCPM-V (AI)
                   </Button>
-                  <Button loading={installing} onClick={() => handleInstall("paddleocr")} style={{ fontSize: 14, height: 40 }}>
+                  <Button
+                    loading={installing}
+                    onClick={() => handleInstall("paddleocr")}
+                    style={{ fontSize: 14, height: 40 }}
+                  >
                     PaddleOCR
                   </Button>
-                  <Button loading={installing} onClick={() => handleInstall("easyocr")} style={{ fontSize: 14, height: 40 }}>
+                  <Button
+                    loading={installing}
+                    onClick={() => handleInstall("easyocr")}
+                    style={{ fontSize: 14, height: 40 }}
+                  >
                     EasyOCR
                   </Button>
-                  <Button loading={installing} onClick={() => handleInstall("tesseract")} style={{ fontSize: 14, height: 40 }}>
+                  <Button
+                    loading={installing}
+                    onClick={() => handleInstall("tesseract")}
+                    style={{ fontSize: 14, height: 40 }}
+                  >
                     Tesseract (含二进制)
                   </Button>
                 </Space>
 
                 {/* Engine status hints */}
-                <div style={{ marginTop: 12, fontSize: 12, color: "#888", lineHeight: 1.8 }}>
+                <div
+                  style={{
+                    marginTop: 12,
+                    fontSize: 12,
+                    color: "#888",
+                    lineHeight: 1.8,
+                  }}
+                >
                   <div>
-                    <CheckCircleFilled style={{ color: ocrEngines.includes("minicpm") ? "#52c41a" : "#d9d9d9", marginRight: 6 }} />
-                    MiniCPM-V: {ocrEngines.includes("minicpm")
+                    <CheckCircleFilled
+                      style={{
+                        color: ocrEngines.includes("minicpm")
+                          ? "#52c41a"
+                          : "#d9d9d9",
+                        marginRight: 6,
+                      }}
+                    />
+                    MiniCPM-V:{" "}
+                    {ocrEngines.includes("minicpm")
                       ? "已安装（AI 智能识别，推荐用于扫描件/手写/印章）"
                       : "未安装（需 torch + transformers，约 4GB 模型，首次运行自动下载）"}
                   </div>
                   <div>
-                    <CheckCircleFilled style={{ color: ocrEngines.includes("paddleocr") ? "#52c41a" : "#d9d9d9", marginRight: 6 }} />
-                    PaddleOCR: {ocrEngines.includes("paddleocr")
+                    <CheckCircleFilled
+                      style={{
+                        color: ocrEngines.includes("paddleocr")
+                          ? "#52c41a"
+                          : "#d9d9d9",
+                        marginRight: 6,
+                      }}
+                    />
+                    PaddleOCR:{" "}
+                    {ocrEngines.includes("paddleocr")
                       ? "已安装（中文最优）"
                       : "未安装（需 paddlepaddle + paddleocr + paddlex，约 3GB）"}
                   </div>
                   <div>
-                    <CheckCircleFilled style={{ color: ocrEngines.includes("easyocr") ? "#52c41a" : "#d9d9d9", marginRight: 6 }} />
-                    EasyOCR: {ocrEngines.includes("easyocr")
+                    <CheckCircleFilled
+                      style={{
+                        color: ocrEngines.includes("easyocr")
+                          ? "#52c41a"
+                          : "#d9d9d9",
+                        marginRight: 6,
+                      }}
+                    />
+                    EasyOCR:{" "}
+                    {ocrEngines.includes("easyocr")
                       ? "已安装（多语言支持）"
                       : "未安装（需 easyocr，约 500MB）"}
                   </div>
                   <div>
-                    <CheckCircleFilled style={{ color: ocrEngines.includes("tesseract") ? "#52c41a" : "#d9d9d9", marginRight: 6 }} />
-                    Tesseract: {ocrEngines.includes("tesseract")
+                    <CheckCircleFilled
+                      style={{
+                        color: ocrEngines.includes("tesseract")
+                          ? "#52c41a"
+                          : "#d9d9d9",
+                        marginRight: 6,
+                      }}
+                    />
+                    Tesseract:{" "}
+                    {ocrEngines.includes("tesseract")
                       ? "已安装（最轻最快）"
                       : "未安装（点击按钮自动安装 Python 库 + Windows 二进制程序）"}
                   </div>
-                  {!ocrEngines.includes("minicpm") && !ocrEngines.includes("paddleocr") && !ocrEngines.includes("easyocr") && !ocrEngines.includes("tesseract") && (
-                    <div style={{ marginTop: 8, padding: "8px 12px", background: "#f6ffed", border: "1px solid #b7eb8f", borderRadius: 6 }}>
-                      <InfoCircleOutlined style={{ color: "#52c41a", marginRight: 6 }} />
-                      <span style={{ color: "#389e0d" }}>
-                        无需安装本地引擎也可使用 OCR：切换到「云端 API」模式，填写 API 密钥即可。推荐百度 OCR（国内首选）或 OCR.space（免费 500 次/月）。
-                      </span>
-                    </div>
-                  )}
+                  {!ocrEngines.includes("minicpm") &&
+                    !ocrEngines.includes("paddleocr") &&
+                    !ocrEngines.includes("easyocr") &&
+                    !ocrEngines.includes("tesseract") && (
+                      <div
+                        style={{
+                          marginTop: 8,
+                          padding: "8px 12px",
+                          background: "#f6ffed",
+                          border: "1px solid #b7eb8f",
+                          borderRadius: 6,
+                        }}
+                      >
+                        <InfoCircleOutlined
+                          style={{ color: "#52c41a", marginRight: 6 }}
+                        />
+                        <span style={{ color: "#389e0d" }}>
+                          无需安装本地引擎也可使用 OCR：切换到「云端
+                          API」模式，填写 API 密钥即可。推荐百度
+                          OCR（国内首选）或 OCR.space（免费 500 次/月）。
+                        </span>
+                      </div>
+                    )}
                 </div>
               </div>
             ) : (
@@ -489,15 +633,22 @@ export default function OCRConfigPanel() {
 
                 {/* Cloud provider selection */}
                 <div style={{ marginBottom: 8 }}>
-                  <Text strong style={{ fontSize: 14, display: "block", marginBottom: 6 }}>
-                    {t("documentTools.redaction.selectCloudProvider", "选择云服务商")}
+                  <Text
+                    strong
+                    style={{ fontSize: 14, display: "block", marginBottom: 6 }}
+                  >
+                    {t(
+                      "documentTools.redaction.selectCloudProvider",
+                      "选择云服务商",
+                    )}
                   </Text>
                   <Select
                     value={ocrConfig?.text_engine?.provider || "ocr-space"}
                     onChange={(val) => {
                       const defaultEndpoints: Record<string, string> = {
                         "ocr-space": "https://api.ocr.space",
-                        "baidu-ocr": "https://aip.baidubce.com/rest/2.0/ocr/v1/general_basic",
+                        "baidu-ocr":
+                          "https://aip.baidubce.com/rest/2.0/ocr/v1/general_basic",
                         "tencent-ocr": "https://ocr.tencentcloudapi.com/",
                         "mineru-cloud": "https://mineru.net",
                       };
@@ -515,10 +666,22 @@ export default function OCRConfigPanel() {
                     style={{ width: "100%" }}
                     disabled={saving}
                     options={[
-                      { label: "OCR.space（免费 500次/月，适合少量文档）", value: "ocr-space" },
-                      { label: "百度智能云 OCR（国内速度快，推荐）", value: "baidu-ocr" },
-                      { label: "腾讯云 OCR（表格识别能力强）", value: "tencent-ocr" },
-                      { label: "MinerU 云端（mineru.net，版面解析最强）", value: "mineru-cloud" },
+                      {
+                        label: "OCR.space（免费 500次/月，适合少量文档）",
+                        value: "ocr-space",
+                      },
+                      {
+                        label: "百度智能云 OCR（国内速度快，推荐）",
+                        value: "baidu-ocr",
+                      },
+                      {
+                        label: "腾讯云 OCR（表格识别能力强）",
+                        value: "tencent-ocr",
+                      },
+                      {
+                        label: "MinerU 云端（mineru.net，版面解析最强）",
+                        value: "mineru-cloud",
+                      },
                       { label: "自定义 API 端点", value: "custom" },
                     ]}
                   />
@@ -547,7 +710,10 @@ export default function OCRConfigPanel() {
 
                 {/* API Key input */}
                 <div style={{ marginBottom: 8 }}>
-                  <Text strong style={{ fontSize: 14, display: "block", marginBottom: 6 }}>
+                  <Text
+                    strong
+                    style={{ fontSize: 14, display: "block", marginBottom: 6 }}
+                  >
                     {t("documentTools.redaction.apiKeyInput", "API 密钥")}
                   </Text>
                   <Input.Password
@@ -590,7 +756,10 @@ export default function OCRConfigPanel() {
               <Space>
                 <TableOutlined />
                 <span style={{ fontWeight: 600 }}>
-                  {t("documentTools.redaction.layoutParsing", "2. 版面解析引擎")}
+                  {t(
+                    "documentTools.redaction.layoutParsing",
+                    "2. 版面解析引擎",
+                  )}
                 </span>
                 <Tag color="purple">
                   {t("documentTools.redaction.optional", "可选增强")}
@@ -600,10 +769,20 @@ export default function OCRConfigPanel() {
             style={{ background: "#fafafa" }}
           >
             {/* Enable/disable toggle — placed in the card body, not in `extra`, to ensure clickability */}
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: layoutEnabled ? 12 : 0 }}>
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                marginBottom: layoutEnabled ? 12 : 0,
+              }}
+            >
               <div>
                 <Text strong style={{ fontSize: 15 }}>
-                  {t("documentTools.redaction.enableLayoutParser", "启用版面解析")}
+                  {t(
+                    "documentTools.redaction.enableLayoutParser",
+                    "启用版面解析",
+                  )}
                 </Text>
                 <div style={{ fontSize: 14, color: "#999", lineHeight: 1.6 }}>
                   {t(
@@ -636,7 +815,10 @@ export default function OCRConfigPanel() {
             {layoutEnabled && (
               <>
                 <div style={{ marginBottom: 12 }}>
-                  <Text strong style={{ fontSize: 14, display: "block", marginBottom: 8 }}>
+                  <Text
+                    strong
+                    style={{ fontSize: 14, display: "block", marginBottom: 8 }}
+                  >
                     {t("documentTools.redaction.engineMode", "引擎模式")}
                   </Text>
                   <Radio.Group
@@ -657,10 +839,12 @@ export default function OCRConfigPanel() {
                     disabled={saving}
                   >
                     <Radio.Button value="local">
-                      <DesktopOutlined /> {t("documentTools.redaction.localDeployment", "本地部署")}
+                      <DesktopOutlined />{" "}
+                      {t("documentTools.redaction.localDeployment", "本地部署")}
                     </Radio.Button>
                     <Radio.Button value="cloud_api">
-                      <CloudServerOutlined /> {t("documentTools.redaction.cloudApi", "云端 API")}
+                      <CloudServerOutlined />{" "}
+                      {t("documentTools.redaction.cloudApi", "云端 API")}
                     </Radio.Button>
                   </Radio.Group>
                 </div>
@@ -668,33 +852,51 @@ export default function OCRConfigPanel() {
                 {layoutMode === "local" ? (
                   /* ===== MINERU LOCAL CONFIG ===== */
                   <div>
-                <Alert
-                  type="info"
-                  showIcon
-                  icon={<InfoCircleOutlined />}
-                  message={t(
-                    "documentTools.redaction.mineruLocalRequirements",
-                    "MinerU 本地部署说明",
-                  )}
-                  description={
-                    <div style={{ fontSize: 14, lineHeight: 1.8 }}>
-                      <div>· 本地运行需要较强硬件：<Text strong>显卡 ≥8GB 显存</Text>，内存 16GB+，磁盘 ~10GB</div>
-                      <div>· 首次运行需下载模型文件（约 10GB），之后可直接离线使用</div>
-                      <div>· 数据完全不出本机，适合涉密卷宗</div>
-                      <div>· 安装命令：<Text code>pip install mineru</Text>（原 magic-pdf 已更名）</div>
-                      <div style={{ marginTop: 6, color: "#1677ff" }}>
-                        <InfoCircleOutlined style={{ marginRight: 4 }} />
-                        如果您的电脑配置不够，推荐使用右侧「云端 API」模式，无需安装任何软件
-                      </div>
-                    </div>
-                  }
-                  style={{ marginBottom: 12 }}
-                />
+                    <Alert
+                      type="info"
+                      showIcon
+                      icon={<InfoCircleOutlined />}
+                      message={t(
+                        "documentTools.redaction.mineruLocalRequirements",
+                        "MinerU 本地部署说明",
+                      )}
+                      description={
+                        <div style={{ fontSize: 14, lineHeight: 1.8 }}>
+                          <div>
+                            · 本地运行需要较强硬件：
+                            <Text strong>显卡 ≥8GB 显存</Text>，内存 16GB+，磁盘
+                            ~10GB
+                          </div>
+                          <div>
+                            · 首次运行需下载模型文件（约
+                            10GB），之后可直接离线使用
+                          </div>
+                          <div>· 数据完全不出本机，适合涉密卷宗</div>
+                          <div>
+                            · 安装命令：<Text code>pip install mineru</Text>（原
+                            magic-pdf 已更名）
+                          </div>
+                          <div style={{ marginTop: 6, color: "#1677ff" }}>
+                            <InfoCircleOutlined style={{ marginRight: 4 }} />
+                            如果您的电脑配置不够，推荐使用右侧「云端
+                            API」模式，无需安装任何软件
+                          </div>
+                        </div>
+                      }
+                      style={{ marginBottom: 12 }}
+                    />
 
-                <div style={{ marginBottom: 8 }}>
-                  <Text strong style={{ fontSize: 14, display: "block", marginBottom: 4 }}>
-                    {t("documentTools.redaction.modelSize", "模型大小")}
-                  </Text>
+                    <div style={{ marginBottom: 8 }}>
+                      <Text
+                        strong
+                        style={{
+                          fontSize: 14,
+                          display: "block",
+                          marginBottom: 4,
+                        }}
+                      >
+                        {t("documentTools.redaction.modelSize", "模型大小")}
+                      </Text>
                       <Select
                         value={ocrConfig?.layout_parser?.model_size || "auto"}
                         onChange={(val) =>
@@ -708,10 +910,22 @@ export default function OCRConfigPanel() {
                         style={{ width: "100%" }}
                         disabled={saving}
                         options={[
-                          { label: t("documentTools.redaction.autoSelect", "自动（根据硬件选择）"), value: "auto" },
+                          {
+                            label: t(
+                              "documentTools.redaction.autoSelect",
+                              "自动（根据硬件选择）",
+                            ),
+                            value: "auto",
+                          },
                           { label: "Small (~2GB VRAM, 较快)", value: "small" },
-                          { label: "Medium (~6GB VRAM, 平衡)", value: "medium" },
-                          { label: "Large (~10GB+ VRAM, 最准)", value: "large" },
+                          {
+                            label: "Medium (~6GB VRAM, 平衡)",
+                            value: "medium",
+                          },
+                          {
+                            label: "Large (~10GB+ VRAM, 最准)",
+                            value: "large",
+                          },
                         ]}
                       />
                     </div>
@@ -730,12 +944,22 @@ export default function OCRConfigPanel() {
                         size="small"
                         disabled={saving}
                       />
-                    <Text style={{ marginLeft: 8, fontSize: 13 }}>
-                      {t("documentTools.redaction.useGpuForMinerU", "GPU 加速（强烈推荐）")}
-                    </Text>
+                      <Text style={{ marginLeft: 8, fontSize: 13 }}>
+                        {t(
+                          "documentTools.redaction.useGpuForMinerU",
+                          "GPU 加速（强烈推荐）",
+                        )}
+                      </Text>
                     </div>
 
-                    <div style={{ fontSize: 13, color: "#666", marginTop: 8, lineHeight: 1.6 }}>
+                    <div
+                      style={{
+                        fontSize: 13,
+                        color: "#666",
+                        marginTop: 8,
+                        lineHeight: 1.6,
+                      }}
+                    >
                       {t(
                         "documentTools.redaction.mineruInstallCommand",
                         "如需手动安装，请在终端执行：pip install mineru",
@@ -745,83 +969,138 @@ export default function OCRConfigPanel() {
                 ) : (
                   /* ===== MINERU CLOUD API CONFIG ===== */
                   <div>
-                  <Alert
-                  type="success"
-                  showIcon
-                  icon={<RocketOutlined />}
-                  message={t(
-                    "documentTools.redaction.mineruCloudDesc",
-                    "MinerU 云端 API — 推荐方案",
-                  )}
-                  description={
-                    <div style={{ fontSize: 14, lineHeight: 1.8 }}>
-                      <div>· 无需安装任何软件，无需 GPU，打开浏览器即可使用</div>
-                      <div>· 访问 <a href="https://mineru.net" target="_blank" rel="noopener noreferrer" style={{ color: "#1677ff" }}>mineru.net</a> 注册账号并获取 API Token</div>
-                      <div>· 支持四种解析层级：Flash（秒级）、Basic（OCR）、Standard（标准）、Advanced（精细）</div>
-                      <div>· 适合处理复杂表格、双栏排版、扫描件等难解析文档</div>
-                      <div style={{ marginTop: 6, color: "#52c41a" }}>
-                        <CheckCircleFilled style={{ marginRight: 4 }} />
-                        最适合仲裁员：无需懂技术，注册即用
-                      </div>
+                    <Alert
+                      type="success"
+                      showIcon
+                      icon={<RocketOutlined />}
+                      message={t(
+                        "documentTools.redaction.mineruCloudDesc",
+                        "MinerU 云端 API — 推荐方案",
+                      )}
+                      description={
+                        <div style={{ fontSize: 14, lineHeight: 1.8 }}>
+                          <div>
+                            · 无需安装任何软件，无需 GPU，打开浏览器即可使用
+                          </div>
+                          <div>
+                            · 访问{" "}
+                            <a
+                              href="https://mineru.net"
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              style={{ color: "#1677ff" }}
+                            >
+                              mineru.net
+                            </a>{" "}
+                            注册账号并获取 API Token
+                          </div>
+                          <div>
+                            ·
+                            支持四种解析层级：Flash（秒级）、Basic（OCR）、Standard（标准）、Advanced（精细）
+                          </div>
+                          <div>
+                            · 适合处理复杂表格、双栏排版、扫描件等难解析文档
+                          </div>
+                          <div style={{ marginTop: 6, color: "#52c41a" }}>
+                            <CheckCircleFilled style={{ marginRight: 4 }} />
+                            最适合仲裁员：无需懂技术，注册即用
+                          </div>
+                        </div>
+                      }
+                      style={{ marginBottom: 12 }}
+                    />
+
+                    <div style={{ marginBottom: 12 }}>
+                      <Text
+                        strong
+                        style={{
+                          fontSize: 14,
+                          display: "block",
+                          marginBottom: 6,
+                        }}
+                      >
+                        {t(
+                          "documentTools.redaction.mineruCloudProvider",
+                          "云服务商",
+                        )}
+                      </Text>
+                      <Select
+                        value={
+                          ocrConfig?.layout_parser?.provider || "mineru-cloud"
+                        }
+                        onChange={(val) => {
+                          const defaultEndpoints: Record<string, string> = {
+                            "mineru-cloud": "https://mineru.net",
+                            custom: "",
+                          };
+                          updateConfig({
+                            layout_parser: {
+                              ...(ocrConfig?.layout_parser || {}),
+                              provider: val,
+                              endpoint: defaultEndpoints[val] || "",
+                            },
+                          });
+                        }}
+                        style={{ width: "100%" }}
+                        disabled={saving}
+                        options={[
+                          {
+                            label: "MinerU 官方云服务 (mineru.net) — 推荐",
+                            value: "mineru-cloud",
+                          },
+                          {
+                            label: "自定义端点（私有化部署）",
+                            value: "custom",
+                          },
+                        ]}
+                      />
                     </div>
-                  }
-                  style={{ marginBottom: 12 }}
-                />
 
-                <div style={{ marginBottom: 12 }}>
-                  <Text strong style={{ fontSize: 14, display: "block", marginBottom: 6 }}>
-                    {t("documentTools.redaction.mineruCloudProvider", "云服务商")}
-                  </Text>
-                  <Select
-                    value={ocrConfig?.layout_parser?.provider || "mineru-cloud"}
-                    onChange={(val) => {
-                      const defaultEndpoints: Record<string, string> = {
-                        "mineru-cloud": "https://mineru.net",
-                        custom: "",
-                      };
-                      updateConfig({
-                        layout_parser: {
-                          ...(ocrConfig?.layout_parser || {}),
-                          provider: val,
-                          endpoint: defaultEndpoints[val] || "",
-                        },
-                      });
-                    }}
-                    style={{ width: "100%" }}
-                    disabled={saving}
-                    options={[
-                      { label: "MinerU 官方云服务 (mineru.net) — 推荐", value: "mineru-cloud" },
-                      { label: "自定义端点（私有化部署）", value: "custom" },
-                    ]}
-                  />
-                </div>
-
-                {/* MinerU 解析层级选择 */}
-                <div style={{ marginBottom: 12 }}>
-                  <Text strong style={{ fontSize: 14, display: "block", marginBottom: 6 }}>
-                    解析层级（质量越高越慢）
-                  </Text>
-                  <Select
-                    value={ocrConfig?.layout_parser?.model_size || "auto"}
-                    onChange={(val) =>
-                      updateConfig({
-                        layout_parser: {
-                          ...(ocrConfig?.layout_parser || {}),
-                          model_size: val,
-                        },
-                      })
-                    }
-                    style={{ width: "100%" }}
-                    disabled={saving}
-                    options={[
-                      { label: "Flash — 极速预览（秒级，适合快速浏览）", value: "flash" },
-                      { label: "Basic — OCR 基础解析（适合一般文档）", value: "basic" },
-                      { label: "Standard — 标准解析（适合复杂表格、双栏）", value: "standard" },
-                      { label: "Advanced — 精细解析（最准，速度较慢）", value: "advanced" },
-                      { label: "自动选择（推荐）", value: "auto" },
-                    ]}
-                  />
-                </div>
+                    {/* MinerU 解析层级选择 */}
+                    <div style={{ marginBottom: 12 }}>
+                      <Text
+                        strong
+                        style={{
+                          fontSize: 14,
+                          display: "block",
+                          marginBottom: 6,
+                        }}
+                      >
+                        解析层级（质量越高越慢）
+                      </Text>
+                      <Select
+                        value={ocrConfig?.layout_parser?.model_size || "auto"}
+                        onChange={(val) =>
+                          updateConfig({
+                            layout_parser: {
+                              ...(ocrConfig?.layout_parser || {}),
+                              model_size: val,
+                            },
+                          })
+                        }
+                        style={{ width: "100%" }}
+                        disabled={saving}
+                        options={[
+                          {
+                            label: "Flash — 极速预览（秒级，适合快速浏览）",
+                            value: "flash",
+                          },
+                          {
+                            label: "Basic — OCR 基础解析（适合一般文档）",
+                            value: "basic",
+                          },
+                          {
+                            label: "Standard — 标准解析（适合复杂表格、双栏）",
+                            value: "standard",
+                          },
+                          {
+                            label: "Advanced — 精细解析（最准，速度较慢）",
+                            value: "advanced",
+                          },
+                          { label: "自动选择（推荐）", value: "auto" },
+                        ]}
+                      />
+                    </div>
 
                     {ocrConfig?.layout_parser?.provider === "custom" && (
                       <div style={{ marginBottom: 12 }}>
@@ -843,7 +1122,14 @@ export default function OCRConfigPanel() {
                     )}
 
                     <div style={{ marginBottom: 8 }}>
-                      <Text strong style={{ fontSize: 14, display: "block", marginBottom: 6 }}>
+                      <Text
+                        strong
+                        style={{
+                          fontSize: 14,
+                          display: "block",
+                          marginBottom: 6,
+                        }}
+                      >
                         API Token（访问密钥）
                       </Text>
                       <Input.Password
@@ -863,10 +1149,25 @@ export default function OCRConfigPanel() {
                         style={{ width: "100%", height: 40, fontSize: 15 }}
                         disabled={saving}
                       />
-                      <div style={{ fontSize: 13, color: "#999", marginTop: 6, lineHeight: 1.6 }}>
+                      <div
+                        style={{
+                          fontSize: 13,
+                          color: "#999",
+                          marginTop: 6,
+                          lineHeight: 1.6,
+                        }}
+                      >
                         <InfoCircleOutlined style={{ marginRight: 4 }} />
-                        获取方式：访问 <a href="https://mineru.net" target="_blank" rel="noopener noreferrer" style={{ color: "#1677ff" }}>mineru.net</a> →
-                        登录 → 个人中心 → API Token → 复制
+                        获取方式：访问{" "}
+                        <a
+                          href="https://mineru.net"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          style={{ color: "#1677ff" }}
+                        >
+                          mineru.net
+                        </a>{" "}
+                        → 登录 → 个人中心 → API Token → 复制
                       </div>
                     </div>
                   </div>
@@ -875,10 +1176,17 @@ export default function OCRConfigPanel() {
             )}
 
             {!layoutEnabled && (
-              <div style={{ textAlign: "center", padding: "8px 0", color: "#999" }}>
-                <TableOutlined style={{ fontSize: 24, marginBottom: 8, display: "block" }} />
+              <div
+                style={{ textAlign: "center", padding: "8px 0", color: "#999" }}
+              >
+                <TableOutlined
+                  style={{ fontSize: 24, marginBottom: 8, display: "block" }}
+                />
                 <div style={{ fontSize: 12 }}>
-                  {t("documentTools.redaction.layoutParserDisabled", "版面解析未启用。启用后可处理复杂表格、双栏排版、公式等。")}
+                  {t(
+                    "documentTools.redaction.layoutParserDisabled",
+                    "版面解析未启用。启用后可处理复杂表格、双栏排版、公式等。",
+                  )}
                 </div>
               </div>
             )}
@@ -895,7 +1203,14 @@ export default function OCRConfigPanel() {
                   <Row gutter={[12, 12]}>
                     <Col span={12}>
                       <div>
-                        <Text strong style={{ fontSize: 12, display: "block", marginBottom: 4 }}>
+                        <Text
+                          strong
+                          style={{
+                            fontSize: 12,
+                            display: "block",
+                            marginBottom: 4,
+                          }}
+                        >
                           {t("documentTools.redaction.language", "识别语言")}
                         </Text>
                         <Select
@@ -913,8 +1228,20 @@ export default function OCRConfigPanel() {
                     </Col>
                     <Col span={12}>
                       <div>
-                        <Text strong style={{ fontSize: 12, display: "block", marginBottom: 4 }}>
-                          DPI ({t("documentTools.redaction.imageQuality", "图像质量")})
+                        <Text
+                          strong
+                          style={{
+                            fontSize: 12,
+                            display: "block",
+                            marginBottom: 4,
+                          }}
+                        >
+                          DPI (
+                          {t(
+                            "documentTools.redaction.imageQuality",
+                            "图像质量",
+                          )}
+                          )
                         </Text>
                         <InputNumber
                           value={ocrConfig?.dpi || 300}
@@ -933,8 +1260,18 @@ export default function OCRConfigPanel() {
                     </Col>
                     <Col span={12}>
                       <div>
-                        <Text strong style={{ fontSize: 12, display: "block", marginBottom: 4 }}>
-                          {t("documentTools.ocr.confidenceThreshold", "置信度阈值")}
+                        <Text
+                          strong
+                          style={{
+                            fontSize: 12,
+                            display: "block",
+                            marginBottom: 4,
+                          }}
+                        >
+                          {t(
+                            "documentTools.ocr.confidenceThreshold",
+                            "置信度阈值",
+                          )}
                         </Text>
                         <InputNumber
                           value={ocrConfig?.confidence_threshold ?? 0.5}
@@ -953,14 +1290,23 @@ export default function OCRConfigPanel() {
                     </Col>
                     <Col span={12}>
                       <div>
-                        <Text strong style={{ fontSize: 12, display: "block", marginBottom: 4 }}>
+                        <Text
+                          strong
+                          style={{
+                            fontSize: 12,
+                            display: "block",
+                            marginBottom: 4,
+                          }}
+                        >
                           {t("documentTools.ocr.maxWorkers", "并行工作线程")}
                         </Text>
                         <InputNumber
                           value={ocrConfig?.max_workers ?? 2}
                           onChange={(val) => {
                             if (val && val >= 1 && val <= 16) {
-                              updateConfig({ max_workers: parseInt(String(val)) });
+                              updateConfig({
+                                max_workers: parseInt(String(val)),
+                              });
                             }
                           }}
                           min={1}
@@ -980,13 +1326,18 @@ export default function OCRConfigPanel() {
           <div>
             <Switch
               checked={ocrConfig?.fallback_to_cloud || false}
-              onChange={(checked) => updateConfig({ fallback_to_cloud: checked })}
+              onChange={(checked) =>
+                updateConfig({ fallback_to_cloud: checked })
+              }
               size="small"
               disabled={saving}
             />
-                    <Text style={{ marginLeft: 8, fontSize: 13 }}>
-                      {t("documentTools.redaction.autoFallbackToCloud", "本地失败时自动切换到云端")}
-                    </Text>
+            <Text style={{ marginLeft: 8, fontSize: 13 }}>
+              {t(
+                "documentTools.redaction.autoFallbackToCloud",
+                "本地失败时自动切换到云端",
+              )}
+            </Text>
           </div>
 
           {/* Config file path */}

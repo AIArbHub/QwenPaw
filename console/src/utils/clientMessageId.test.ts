@@ -85,9 +85,7 @@ describe("attachClientMessageId", () => {
     const first = attachClientMessageId({}, "id-old");
     const second = attachClientMessageId(first, "id-new");
     expect(
-      (second.metadata as Record<string, unknown>)[
-        AIARB_CLIENT_MESSAGE_ID_KEY
-      ],
+      (second.metadata as Record<string, unknown>)[AIARB_CLIENT_MESSAGE_ID_KEY],
     ).toBe("id-new");
   });
 

@@ -44,7 +44,7 @@ def no_config(monkeypatch):
 def no_repo_root(monkeypatch):
     monkeypatch.setattr(
         dfr,
-        "find_AIARB_source_repo_root",
+        "find_aiarb_source_repo_root",
         lambda: None,
     )
 
@@ -192,12 +192,12 @@ class TestWorkspaceAgentJsonValid:
             raise RuntimeError("weird structure")
 
         monkeypatch.setattr(
-            dfr,
-            "_normalize_working_dir_bound_paths",
+            dfr.AgentProfileConfig,
+            "model_validate",
             boom,
         )
-        # normalization failure must not reject the profile
-        assert dfr._workspace_agent_json_valid(p) is True
+        # validation failure must not reject the profile
+        assert dfr._workspace_agent_json_valid(p) is False
 
     def test_valid_profile(self, tmp_path):
         p = tmp_path / "a.json"
@@ -1116,7 +1116,7 @@ class TestPlanRebuildConsole:
         repo.mkdir()
         monkeypatch.setattr(
             dfr,
-            "find_AIARB_source_repo_root",
+            "find_aiarb_source_repo_root",
             lambda: repo,
         )
         monkeypatch.setattr(dfr.shutil, "which", lambda n: None)
@@ -1138,7 +1138,7 @@ class TestPlanRebuildConsole:
         (target / "old.js").write_text("old")
         monkeypatch.setattr(
             dfr,
-            "find_AIARB_source_repo_root",
+            "find_aiarb_source_repo_root",
             lambda: repo,
         )
         monkeypatch.setattr(dfr.shutil, "which", lambda n: "/usr/bin/npm")
@@ -1155,7 +1155,7 @@ class TestPlanRebuildConsole:
         # previous bundle backed up, then replaced by dist
         assert (target / "index.html").is_file()
         assert not (target / "old.js").exists()
-        bkp_root = repo / ".qwenpaw-doctor-fix-backups"
+        bkp_root = repo / ".aiarb-doctor-fix-backups"
         sessions = list(bkp_root.iterdir())
         assert len(sessions) == 1
         assert (sessions[0] / "meta.json").is_file()
@@ -1177,7 +1177,7 @@ class TestPlanRebuildConsole:
         (dist / "index.html").write_text("<html></html>")
         monkeypatch.setattr(
             dfr,
-            "find_AIARB_source_repo_root",
+            "find_aiarb_source_repo_root",
             lambda: repo,
         )
         monkeypatch.setattr(dfr.shutil, "which", lambda n: "/usr/bin/npm")
@@ -1193,7 +1193,7 @@ class TestPlanRebuildConsole:
             no_backup=True,
         )
         planned[0].apply_fn()
-        assert not (repo / ".qwenpaw-doctor-fix-backups").exists()
+        assert not (repo / ".aiarb-doctor-fix-backups").exists()
 
     def test_rebuild_prev_bundle_slot_replaced(
         self,
@@ -1214,7 +1214,7 @@ class TestPlanRebuildConsole:
         (target / "cur.js").write_text("cur")
         monkeypatch.setattr(
             dfr,
-            "find_AIARB_source_repo_root",
+            "find_aiarb_source_repo_root",
             lambda: repo,
         )
         monkeypatch.setattr(dfr.shutil, "which", lambda n: "/usr/bin/npm")
@@ -1229,7 +1229,7 @@ class TestPlanRebuildConsole:
         monkeypatch.setattr(dfr, "_utc_session_id", lambda: "FIXEDSID")
         prev = (
             repo
-            / ".qwenpaw-doctor-fix-backups"
+            / ".aiarb-doctor-fix-backups"
             / "FIXEDSID"
             / "previous-console-bundle"
         )
@@ -1244,7 +1244,7 @@ class TestPlanRebuildConsole:
         repo.mkdir()
         monkeypatch.setattr(
             dfr,
-            "find_AIARB_source_repo_root",
+            "find_aiarb_source_repo_root",
             lambda: repo,
         )
         monkeypatch.setattr(dfr.shutil, "which", lambda n: "/usr/bin/npm")
@@ -1258,7 +1258,7 @@ class TestPlanRebuildConsole:
         console.mkdir(parents=True)
         monkeypatch.setattr(
             dfr,
-            "find_AIARB_source_repo_root",
+            "find_aiarb_source_repo_root",
             lambda: repo,
         )
         monkeypatch.setattr(dfr.shutil, "which", lambda n: "/usr/bin/npm")
@@ -1278,7 +1278,7 @@ class TestPlanRebuildConsole:
         (console / "package-lock.json").write_text("{}")
         monkeypatch.setattr(
             dfr,
-            "find_AIARB_source_repo_root",
+            "find_aiarb_source_repo_root",
             lambda: repo,
         )
         monkeypatch.setattr(dfr.shutil, "which", lambda n: "/usr/bin/npm")

@@ -104,9 +104,9 @@ describe("useCreateNewSession", () => {
     expect(
       sessionStorage.getItem(`AIArb-session-model:${agent}:existing`),
     ).toBe(model);
-    expect(
-      sessionStorage.getItem("AIArb-session-model:other-agent:new"),
-    ).toBe(model);
+    expect(sessionStorage.getItem("AIArb-session-model:other-agent:new")).toBe(
+      model,
+    );
     expect(changed).toHaveBeenCalledOnce();
     const event = changed.mock.calls[0][0] as CustomEvent<{
       agentId: string;

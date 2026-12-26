@@ -130,7 +130,7 @@ class RelayLocalApi:
                 run_id,
             ):
                 raise ValueError("Invalid Relay run identity")
-            headers["X-QwenPaw-Relay-Run"] = run_id
+            headers["X-AIARB-Relay-Run"] = run_id
         for name in (
             "content-type",
             "range",

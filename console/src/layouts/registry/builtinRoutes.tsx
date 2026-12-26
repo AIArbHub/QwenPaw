@@ -68,16 +68,10 @@ const AgentFilesPersonaPage = lazyImportWithRetry(
 const AgentFilesDiaryPage = lazyImportWithRetry(
   "../../pages/Files/AgentFilesDiary",
 );
-const AgentFilesKBPage = lazyImportWithRetry(
-  "../../pages/Files/AgentFilesKB",
-);
+const AgentFilesKBPage = lazyImportWithRetry("../../pages/Files/AgentFilesKB");
 const MemoryPage = lazyImportWithRetry("../../pages/Memory");
-const KnowledgeBasePage = lazyImportWithRetry(
-  "../../pages/KnowledgeBase",
-);
-const DocumentToolsPage = lazyImportWithRetry(
-  "../../pages/DocumentTools",
-);
+const KnowledgeBasePage = lazyImportWithRetry("../../pages/KnowledgeBase");
+const DocumentToolsPage = lazyImportWithRetry("../../pages/DocumentTools");
 const ImportPage = lazyImportWithRetry("../../pages/Import");
 const SettingsCenterPage = lazyImportWithRetry("../../pages/SettingsCenter");
 
@@ -165,7 +159,12 @@ export const BUILTIN_ROUTES: Route[] = [
     id: "core.agent-files-workspace",
     path: "/agent-files/workspace",
     component: AgentFilesWorkspacePage,
-    meta: routeMeta("nav.agentFilesWorkspace", "工作区文件", "workspace", "agent"),
+    meta: routeMeta(
+      "nav.agentFilesWorkspace",
+      "工作区文件",
+      "workspace",
+      "agent",
+    ),
   },
   {
     id: "core.agent-files-persona",
@@ -183,7 +182,12 @@ export const BUILTIN_ROUTES: Route[] = [
     id: "core.agent-files-kb",
     path: "/agent-files/kb",
     component: AgentFilesKBPage,
-    meta: routeMeta("nav.agentFilesSpecificKB", "专属知识库", "workspace", "agent"),
+    meta: routeMeta(
+      "nav.agentFilesSpecificKB",
+      "专属知识库",
+      "workspace",
+      "agent",
+    ),
   },
   {
     id: "core.memory",

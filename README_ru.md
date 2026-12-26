@@ -475,8 +475,8 @@ cd console && npm ci && npm run build
 cd ..
 
 # Скопируйте результат сборки консоли в директорию пакета
-mkdir -p src/qwenpaw/console
-cp -R console/dist/. src/qwenpaw/console/
+mkdir -p src/aiarb/console
+cp -R console/dist/. src/aiarb/console/
 
 # Установите Python-пакет
 pip install -e .

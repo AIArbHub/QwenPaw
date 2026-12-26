@@ -59,7 +59,7 @@ _MAX_ZIP_BYTES = 200 * 1024 * 1024
 # where the staging directory lands (path-injection hardening).
 _SKILL_STAGE_PREFIX = "AIARB_skill_stage_"
 _SKILL_IMPORT_STAGE_PREFIX = ".skill-import-"
-_REQUIREMENTS_METADATA_NAMESPACES = ("openclaw", "AIARB", "clawdbot")
+_REQUIREMENTS_METADATA_NAMESPACES = ("openclaw", "aiarb", "clawdbot")
 _FRONTMATTER_ENCODINGS = (
     "utf-8-sig",
     "utf-8",
@@ -82,7 +82,13 @@ _FLAT_POOL_AUTOMATION_KEYS = (
     "auto_sync_targets",
     "auto_sync_synced_hash",
 )
-_PAWPORT_MARKER = ".AIARB-pawport.json"
+# Canonical marker plus older spellings kept readable so a retry can
+# still finish an install that was prepared before the AIArb rebrand.
+_PAWPORT_MARKERS = (
+    ".aiarb-pawport.json",
+    ".AIARB-pawport.json",
+    ".qwenpaw-pawport.json",
+)
 
 
 # ---------------------------------------------------------------------------
@@ -1336,12 +1342,12 @@ def read_skill_pool_manifest() -> dict[str, Any]:
 
 
 def _extract_emoji_from_metadata(metadata: Any) -> str:
-    """Extract emoji from metadata.AIARB.emoji."""
+    """Extract emoji from metadata.aiarb.emoji."""
     if not isinstance(metadata, dict):
         return ""
-    AIARB = metadata.get("AIARB")
-    if isinstance(AIARB, dict):
-        return str(AIARB.get("emoji", "") or "")
+    aiarb = metadata.get("aiarb")
+    if isinstance(aiarb, dict):
+        return str(aiarb.get("emoji", "") or "")
     return ""
 
 
@@ -1454,7 +1460,7 @@ def import_skill_dir(
         stage_dir = safe_skill_dir(stage_root, skill_name)
         shutil.copytree(src_dir, stage_dir, ignore=_ignore)
         if pawport_owner is not None:
-            (stage_dir / _PAWPORT_MARKER).write_text(
+            (stage_dir / _PAWPORT_MARKERS[0]).write_text(
                 json.dumps(
                     {**pawport_owner, "state": "prepared"},
                     sort_keys=True,
@@ -1470,14 +1476,29 @@ def import_skill_dir(
         shutil.rmtree(stage_root, ignore_errors=True)
 
 
+def _read_pawport_marker(skill_dir: Path) -> dict[str, Any] | None:
+    for name in _PAWPORT_MARKERS:
+        try:
+            marker = json.loads((skill_dir / name).read_text())
+        except (OSError, ValueError, TypeError):
+            continue
+        if isinstance(marker, dict):
+            return marker
+    return None
+
+
+def _remove_pawport_markers(skill_dir: Path) -> None:
+    for name in _PAWPORT_MARKERS:
+        (skill_dir / name).unlink(missing_ok=True)
+
+
 def discard_prepared_pawport_skill(
     skill_dir: Path,
     owner: dict[str, Any],
 ) -> bool:
     """Remove only a matching PawPort skill left before manifest commit."""
-    try:
-        marker = json.loads((skill_dir / _PAWPORT_MARKER).read_text())
-    except (OSError, ValueError, TypeError):
+    marker = _read_pawport_marker(skill_dir)
+    if marker is None:
         return False
     if marker.get("state") != "prepared" or any(
         marker.get(key) != value for key, value in owner.items()
@@ -1489,14 +1510,13 @@ def discard_prepared_pawport_skill(
 
 def commit_pawport_skill(skill_dir: Path, owner: dict[str, Any]) -> None:
     """Drop the prepared marker after the workspace manifest is committed."""
-    try:
-        marker = json.loads((skill_dir / _PAWPORT_MARKER).read_text())
-    except (OSError, ValueError, TypeError):
+    marker = _read_pawport_marker(skill_dir)
+    if marker is None:
         return
     if marker.get("state") == "prepared" and all(
         marker.get(key) == value for key, value in owner.items()
     ):
-        (skill_dir / _PAWPORT_MARKER).unlink(missing_ok=True)
+        _remove_pawport_markers(skill_dir)
 
 
 def write_skill_to_dir(

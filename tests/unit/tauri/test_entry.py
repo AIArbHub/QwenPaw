@@ -29,19 +29,19 @@ def test_install_desktop_runtime_preserves_existing_cors_values(monkeypatch):
     assert "http://127.0.0.1:5173" not in origins
 
 
-def test_ensure_AIARB_app_not_loaded_rejects_late_cors(monkeypatch):
+def test_ensure_aiarb_app_not_loaded_rejects_late_cors(monkeypatch):
     monkeypatch.setitem(sys.modules, "aiarb.app._app", object())
 
     with pytest.raises(RuntimeError, match="desktop CORS origins"):
-        entry._ensure_AIARB_app_not_loaded()
+        entry._ensure_aiarb_app_not_loaded()
 
 
-def test_sync_loaded_AIARB_constant_cors_origins(monkeypatch):
+def test_sync_loaded_aiarb_constant_cors_origins(monkeypatch):
     constant_module = types.SimpleNamespace(CORS_ORIGINS="")
     monkeypatch.setitem(sys.modules, "aiarb.constant", constant_module)
     monkeypatch.setenv(DESKTOP_CORS_ORIGINS_ENV, "tauri://localhost")
 
-    entry._sync_loaded_AIARB_constant_cors_origins()
+    entry._sync_loaded_aiarb_constant_cors_origins()
 
     assert constant_module.CORS_ORIGINS == "tauri://localhost"
 
@@ -207,3 +207,4 @@ def test_main_supports_frozen_entry_without_package_context(
     entry.main()
 
     assert calls == ["freeze-support", "sandbox-check", "info"]
+

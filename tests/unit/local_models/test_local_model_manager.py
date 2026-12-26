@@ -2,20 +2,17 @@
 
 from __future__ import annotations
 
+import asyncio
 import json
 from pathlib import Path
-from typing import cast
 
 import pytest
 
-from aiarb.local_models import manager as local_model_manager_module
 from aiarb.local_models.llamacpp import LlamaCppServerSetupResult
 from aiarb.local_models.manager import (
     DownloadSource,
     LocalModelManager,
 )
-from aiarb.local_models.llamacpp import LlamaCppBackend
-from aiarb.local_models.model_manager import ModelManager
 from aiarb.providers.provider import ModelInfo
 
 
@@ -61,6 +58,7 @@ class _FakeLlamaCppBackend:
         model_name: str,
         max_context_length: int | None = None,
         port: int | None = None,
+        before_restart=None,
     ) -> LlamaCppServerSetupResult:
         self.calls.append(
             (
@@ -127,26 +125,53 @@ class _FakeModelManager:
     def cancel_download(self) -> None:
         self.calls.append(("cancel", None))
 
-    def remove_downloaded_model(self, model_name: str) -> None:
+    def remove_downloaded_model(
+        self,
+        model_name: str,
+        running_model_id: str | None = None,
+    ) -> None:
         self.calls.append(("remove", model_name))
 
 
+def _make_manager(
+    data_dir: Path,
+    *,
+    model_manager=None,
+    llamacpp_backend=None,
+) -> LocalModelManager:
+    """Build a manager with injected children and an isolated config path."""
+    manager = LocalModelManager()
+    manager._model_manager = (
+        model_manager if model_manager is not None else _FakeModelManager()
+    )
+    manager._llamacpp_backend = (
+        llamacpp_backend
+        if llamacpp_backend is not None
+        else _FakeLlamaCppBackend()
+    )
+    manager._server_lifecycle_lock = asyncio.Lock()
+    manager._config_path = data_dir / LocalModelManager.CONFIG_FILE_NAME
+    manager._config = manager._load_config()
+    return manager
+
+
 @pytest.mark.asyncio
-async def test_local_model_manager_forwards_sync_calls() -> None:
+async def test_local_model_manager_forwards_sync_calls(tmp_path: Path) -> None:
     fake_model_manager = _FakeModelManager()
     fake_llamacpp_backend = _FakeLlamaCppBackend()
-    manager = LocalModelManager(
-        model_manager=cast(ModelManager, fake_model_manager),
-        llamacpp_backend=cast(LlamaCppBackend, fake_llamacpp_backend),
+    manager = _make_manager(
+        tmp_path,
+        model_manager=fake_model_manager,
+        llamacpp_backend=fake_llamacpp_backend,
     )
 
-    assert manager.check_llamacpp_installability() == (True, "")
-    assert manager.check_llamacpp_installation() == (True, "")
-    server_stopped = await manager.start_llamacpp_download()
-    assert manager.get_llamacpp_download_progress() == {
+    assert manager.check_installability() == (True, "")
+    assert manager.check_installation() == (True, "")
+    server_stopped = await manager.start_runtime_download()
+    assert manager.get_runtime_download_progress() == {
         "status": "downloading",
     }
-    manager.cancel_llamacpp_download()
+    manager.cancel_runtime_download()
     assert server_stopped is False
 
     assert manager.get_recommended_models() == ["demo-model"]
@@ -173,6 +198,7 @@ async def test_local_model_manager_forwards_sync_calls() -> None:
         ),
         ("progress", None),
         ("cancel", None),
+        ("server_status", None),
     ]
     assert fake_model_manager.calls == [
         ("recommended", None),
@@ -190,22 +216,17 @@ async def test_local_model_manager_forwards_async_server_calls(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    monkeypatch.setattr(
-        local_model_manager_module,
-        "DEFAULT_LOCAL_PROVIDER_DIR",
-        tmp_path,
-    )
     fake_llamacpp_backend = _FakeLlamaCppBackend()
-    manager = LocalModelManager(
-        model_manager=cast(ModelManager, _FakeModelManager()),
-        llamacpp_backend=cast(LlamaCppBackend, fake_llamacpp_backend),
+    manager = _make_manager(
+        tmp_path,
+        llamacpp_backend=fake_llamacpp_backend,
     )
     await manager.set_max_context_length(131072)
     await manager.set_port(43110)
 
-    ready = await manager.check_llamacpp_server_ready(timeout=7.5)
-    setup_result = await manager.setup_server("demo")
-    await manager.shutdown_server()
+    ready = await manager.server_ready(timeout=7.5)
+    setup_result = await manager.ensure_server("demo")
+    await manager.stop_server()
 
     assert ready is True
     assert setup_result.port == 8080
@@ -229,15 +250,7 @@ async def test_set_max_context_length_persists_local_model_config(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    monkeypatch.setattr(
-        local_model_manager_module,
-        "DEFAULT_LOCAL_PROVIDER_DIR",
-        tmp_path,
-    )
-    manager = LocalModelManager(
-        model_manager=cast(ModelManager, _FakeModelManager()),
-        llamacpp_backend=cast(LlamaCppBackend, _FakeLlamaCppBackend()),
-    )
+    manager = _make_manager(tmp_path)
 
     await manager.set_max_context_length(131072)
 
@@ -254,15 +267,7 @@ async def test_set_port_persists_local_model_config(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    monkeypatch.setattr(
-        local_model_manager_module,
-        "DEFAULT_LOCAL_PROVIDER_DIR",
-        tmp_path,
-    )
-    manager = LocalModelManager(
-        model_manager=cast(ModelManager, _FakeModelManager()),
-        llamacpp_backend=cast(LlamaCppBackend, _FakeLlamaCppBackend()),
-    )
+    manager = _make_manager(tmp_path)
 
     await manager.set_port(43110)
 
@@ -275,15 +280,17 @@ async def test_set_port_persists_local_model_config(
 
 
 @pytest.mark.asyncio
-async def test_start_llamacpp_download_stops_running_server_first() -> None:
+async def test_start_llamacpp_download_stops_running_server_first(
+    tmp_path: Path,
+) -> None:
     fake_llamacpp_backend = _FakeLlamaCppBackend()
     fake_llamacpp_backend.server_running = True
-    manager = LocalModelManager(
-        model_manager=cast(ModelManager, _FakeModelManager()),
-        llamacpp_backend=cast(LlamaCppBackend, fake_llamacpp_backend),
+    manager = _make_manager(
+        tmp_path,
+        llamacpp_backend=fake_llamacpp_backend,
     )
 
-    server_stopped = await manager.start_llamacpp_download()
+    server_stopped = await manager.start_runtime_download()
 
     assert server_stopped is True
     assert fake_llamacpp_backend.calls == [

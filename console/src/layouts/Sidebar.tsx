@@ -81,10 +81,7 @@ import { useMenuItems, useRoutes } from "../plugins/registry/hooks";
 import { Slot } from "../plugins/registry/Slot";
 import { flattenMenu } from "./registry/adapter";
 import type { FlatMenuEntry } from "./registry/adapter";
-import {
-  filterMenuForAgentCapabilities,
-  getAgentMenuCapabilities,
-} from "./registry/capabilities";
+import { filterMenuForAgentCapabilities } from "./registry/capabilities";
 import {
   filterSidebarMenuItems,
   orderSidebarEntries,
@@ -633,9 +630,7 @@ export default function Sidebar({
             sessionApi.isActiveOwner(intent.owner)
           ) {
             sessionApi.finishSessionSwitch(controller);
-            window.dispatchEvent(
-              new CustomEvent("AIArb:sidebar-switch-done"),
-            );
+            window.dispatchEvent(new CustomEvent("AIArb:sidebar-switch-done"));
           }
         });
     },

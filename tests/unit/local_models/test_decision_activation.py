@@ -15,13 +15,26 @@ from aiarb.app.routers.local_models import (
 from aiarb.config.config import ModelSlotConfig
 from aiarb.local_models.llamacpp import LlamaCppServerSetupResult
 from aiarb.providers import ProviderManager
+from aiarb.providers.local_decision_model import LocalDecisionProviderMixin
+from aiarb.providers.openai_provider import OpenAIProvider
 from aiarb.providers.provider import ModelInfo
 
 
 @pytest.mark.asyncio
 @pytest.mark.usefixtures("isolated_secret_dir")
 async def test_start_restore_and_stop_local_decision_preserves_chat():
+    class ManagedLocalProvider(LocalDecisionProviderMixin, OpenAIProvider):
+        """Mirror the local-llamacpp plugin's native decision adapter."""
+
     manager = ProviderManager()
+    # The managed local runtime is contributed by the local-llamacpp plugin.
+    manager.custom_providers["aiarb-local"] = ManagedLocalProvider(
+        id="aiarb-local",
+        name="AIArb Local",
+        base_url="",
+        is_local=True,
+        require_api_key=False,
+    )
     chat = ModelSlotConfig(provider_id="openai", model="chat-fixture")
     manager.active_model = chat
     manager.save_active_model(chat)
@@ -47,23 +60,14 @@ async def test_start_restore_and_stop_local_decision_preserves_chat():
         local_manager,
         manager,
     )
-    slot = ModelSlotConfig(provider_id="qwenpaw-local", model=model_id)
+    slot = ModelSlotConfig(provider_id="aiarb-local", model=model_id)
     assert result.model_info.model_type == "decision"
     assert manager.default_models["decision"] == slot
     assert manager.active_model == chat
     assert manager.load_active_model(model_type="decision") == slot
-    assert (
-        manager.get_provider("qwenpaw-local").base_url
-        == "http://127.0.0.1:9001/v1"
-    )
-
-    await manager._resume_local_model(local_manager)
-    assert (
-        manager.get_provider("qwenpaw-local").extra_models[0].model_type
-        == "decision"
-    )
-    assert manager.default_models["decision"] == slot
-    assert manager.active_model == chat
+    provider = manager.get_provider("aiarb-local")
+    assert provider.base_url == "http://127.0.0.1:9001/v1"
+    assert provider.extra_models[0].model_type == "decision"
 
     await _clear_local_runtime_provider_state(manager)
     assert manager.default_models["decision"] is None

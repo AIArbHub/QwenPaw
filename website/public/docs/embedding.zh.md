@@ -128,10 +128,10 @@ POST /api/agents/{agentId}/memory/reindex/undo
 | `backend`              | 凭证与地址                             | 备注                                                                  |
 | ---------------------- | -------------------------------------- | --------------------------------------------------------------------- |
 | `openai`               | `api_key` 必填；`base_url` 可选        | 用于 OpenAI 及 OpenAI 兼容文本向量服务；仅此后端使用 `use_dimensions` |
-| `dashscope`            | `api_key` 必填                         | 模型名决定文本或多模态 API 路径；AIARB 当前只发送文本               |
+| `dashscope`            | `api_key` 必填                         | 模型名决定文本或多模态 API 路径；AIARB 当前只发送文本                 |
 | `dashscope_multimodal` | `api_key` 必填                         | 与 `dashscope` 使用相同适配；不会自动读取多模态文件                   |
 | `gemini`               | `api_key` 必填                         | 当前只发送文本，不开放 `task_type`，也不使用 `base_url`               |
-| `ollama`               | 不需要 API Key；`base_url` 作为 `host` | 本地或自托管文本向量服务，AIARB 进程必须能访问该地址                |
+| `ollama`               | 不需要 API Key；`base_url` 作为 `host` | 本地或自托管文本向量服务，AIARB 进程必须能访问该地址                  |
 
 ### 字段
 

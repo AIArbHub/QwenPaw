@@ -45,11 +45,13 @@ function SessionsHistoryPage() {
         archived: false,
         include_app_owned: false,
       });
-      setSessions((data ?? []) as Array<{
-        id: string;
-        name?: string;
-        created_at?: string;
-      }>);
+      setSessions(
+        (data ?? []) as Array<{
+          id: string;
+          name?: string;
+          created_at?: string;
+        }>,
+      );
     } catch (error) {
       console.error("Failed to load session history:", error);
     } finally {
@@ -223,9 +225,7 @@ function SessionsHistoryPage() {
                       {session.name || t("chat.newChat", "新对话")}
                     </span>
                     <span className={styles.sessionMeta}>
-                      <span className={styles.sessionId}>
-                        ID: {session.id}
-                      </span>
+                      <span className={styles.sessionId}>ID: {session.id}</span>
                       {session.created_at && (
                         <span>{formatTime(session.created_at)}</span>
                       )}

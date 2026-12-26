@@ -9,7 +9,7 @@ ARG UV_IMAGE=agentscope-registry.ap-southeast-1.cr.aliyuncs.com/agentscope/uv:0.
 FROM --platform=$BUILDPLATFORM ${NODE_IMAGE} AS console-builder
 WORKDIR /app
 COPY console /app/console
-COPY src/qwenpaw/plugins/frontend /app/src/qwenpaw/plugins/frontend
+COPY src/aiarb/plugins/frontend /app/src/aiarb/plugins/frontend
 RUN cd /app/console && npm ci --include=dev && NODE_OPTIONS=--max-old-space-size=6144 npm run build
 
 # Alias for uv binary so COPY --from can reference a build-arg image.
@@ -127,10 +127,10 @@ COPY plugins/hub ./plugins/hub
 COPY plugins/protocol/mcp ./plugins/protocol/mcp
 COPY plugins/provider ./plugins/provider
 COPY plugins/transcription ./plugins/transcription
-COPY packages/qwenpawmail-mcp/src/qwenpawmail_mcp ./packages/qwenpawmail-mcp/src/qwenpawmail_mcp
-COPY website/public/docs/ ./src/qwenpaw/docs/
+COPY packages/aiarbmail-mcp/src/aiarbmail_mcp ./packages/aiarbmail-mcp/src/aiarbmail_mcp
+COPY website/public/docs/ ./src/aiarb/docs/
 # Inject console dist from build stage (repo does not commit dist).
-COPY --from=console-builder /app/console/dist/ ./src/qwenpaw/console/
+COPY --from=console-builder /app/console/dist/ ./src/aiarb/console/
 # Speed up Python package installation with uv.
 COPY --from=uv-src /uv /bin/uv
 # Validate the binary, including when UV_IMAGE points at an internal mirror.

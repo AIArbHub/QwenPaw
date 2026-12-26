@@ -480,7 +480,9 @@ export default function DesktopOS() {
                 <ChunkRecoverySuspense
                   fallback={
                     <div className={styles.loading}>
-                      <Spin tip={t("common.loading")}><div /></Spin>
+                      <Spin tip={t("common.loading")}>
+                        <div />
+                      </Spin>
                     </div>
                   }
                 >

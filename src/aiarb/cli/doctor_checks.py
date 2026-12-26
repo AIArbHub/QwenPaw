@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Read-only diagnostics for `qwenpaw doctor` (no config or disk mutations)."""
+"""Read-only diagnostics for `aiarb doctor` (no config or disk mutations)."""
 
 from __future__ import annotations
 
@@ -93,7 +93,7 @@ def check_app_log_writable() -> tuple[bool, str]:
         return (
             False,
             f"cannot write to existing log file {log_path} "
-            "(required when starting `qwenpaw app`)",
+            "(required when starting `aiarb app`)",
         )
 
     parent = log_path.parent
@@ -101,7 +101,7 @@ def check_app_log_writable() -> tuple[bool, str]:
         return (
             False,
             f"log directory does not exist: {parent} "
-            "(required when starting `qwenpaw app`)",
+            "(required when starting `aiarb app`)",
         )
     if os.access(parent, os.W_OK | os.X_OK):
         return (
@@ -205,7 +205,7 @@ def environment_summary_lines(
     """One line per fact; safe to paste into bug reports.
 
     *server_python_environment* describes the **HTTP API process** (running
-    ``qwenpaw app``), when ``GET /api/doctor/runtime`` returned
+    ``aiarb app``), when ``GET /api/doctor/runtime`` returned
     ``python_environment``. Doctor's own interpreter uses
     ``doctor_python_environment``.
     """
@@ -312,7 +312,7 @@ def _powershell_language_mode(
 
 
 def windows_environment_lines() -> list[str]:
-    """Windows-specific read-only diagnostics for ``qwenpaw doctor``."""
+    """Windows-specific read-only diagnostics for ``aiarb doctor``."""
     if platform.system() != "Windows":
         return []
 
@@ -418,7 +418,7 @@ def scan_unknown_config_keys(raw: dict[str, Any]) -> list[str]:
 def legacy_single_agent_workspace_note(cfg: Config) -> str | None:
     """Align with ``migrate_legacy_workspace_to_default_agent`` preconditions.
 
-    When this applies, ``qwenpaw app`` may run an automatic migration;
+    When this applies, ``aiarb app`` may run an automatic migration;
     doctor only informs — it does not migrate.
     """
     profiles = cfg.agents.profiles
@@ -433,8 +433,8 @@ def legacy_single_agent_workspace_note(cfg: Config) -> str | None:
     return (
         "Only `default` is listed and workspace "
         f"`{agent_json}` is missing — the same situation "
-        "`qwenpaw app` uses to trigger legacy → multi-agent workspace "
-        "migration. Start `qwenpaw app` once (or see docs / `qwenpaw init`). "
+        "`aiarb app` uses to trigger legacy → multi-agent workspace "
+        "migration. Start `aiarb app` once (or see docs / `aiarb init`). "
         "Doctor does not change config or files."
     )
 
@@ -732,7 +732,7 @@ def check_enabled_agents_load_agent_config(cfg: Config) -> tuple[bool, str]:
             problems.append(
                 f"{agent_id}: enabled but missing {path} — at startup "
                 "`load_agent_config` would create a fallback agent.json on "
-                "disk; ensure the file exists or use `qwenpaw doctor fix` "
+                "disk; ensure the file exists or use `aiarb doctor fix` "
                 "where applicable.",
             )
             continue
@@ -1202,12 +1202,12 @@ def console_static_diagnostic_notes() -> list[str]:
 
     from ..utils.console_static import (
         CONSOLE_STATIC_ENV,
-        find_qwenpaw_source_repo_root,
+        find_aiarb_source_repo_root,
         resolve_console_static_dir,
     )
 
     notes: list[str] = []
-    env_dir = EnvVarLoader.get_str("QWENPAW_CONSOLE_STATIC_DIR", "").strip()
+    env_dir = EnvVarLoader.get_str(CONSOLE_STATIC_ENV, "").strip()
     if env_dir:
         notes.append(
             f"{CONSOLE_STATIC_ENV} is set — the app serves console files "
@@ -1239,12 +1239,12 @@ def console_static_diagnostic_notes() -> list[str]:
         + (npm if npm else "not found (install Node.js or fix PATH)"),
     )
 
-    repo = find_qwenpaw_source_repo_root()
+    repo = find_aiarb_source_repo_root()
     if repo is not None:
         notes.append(
             f"source checkout detected at {repo} — if you changed the web "
             "console under `console/`, you could rebuild the bundled UI with "
-            "`qwenpaw doctor fix -y --only rebuild-console-npm`.",
+            "`aiarb doctor fix -y --only rebuild-console-npm`.",
         )
     else:
         notes.append(

@@ -98,7 +98,7 @@ def test_local_whisper_packs_for_the_official_catalog(tmp_path) -> None:
     (entry,) = index["files"].values()
     assert entry["plugin_id"] == "local-whisper"
     assert entry["platform"] == "transcription"
-    assert entry["qwenpaw_version"] == {"min": "2.3.1"}
+    assert entry["aiarb_version"] == {"min": "2.3.1"}
     archive = f"bundle/local-whisper/local-whisper-{entry['version']}.zip"
     assert entry["url"] == f"/files/plugins/{archive}"
     with zipfile.ZipFile(tmp_path / archive) as plugin_zip:

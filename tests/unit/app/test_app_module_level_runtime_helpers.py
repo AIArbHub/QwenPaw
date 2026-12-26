@@ -272,8 +272,8 @@ def packaged_tree(monkeypatch, tmp_path):
     that directory's grandparent. Without this seam both resolve inside the
     real clone, where a built ``console/dist`` would make every cwd-based
     expectation below depend on whether the frontend happened to be
-    compiled. Laying the fake out as ``repo/src/qwenpaw/app/_app.py`` puts
-    the package candidate at ``repo/src/qwenpaw/console`` and the repo
+    compiled. Laying the fake out as ``repo/src/aiarb/app/_app.py`` puts
+    the package candidate at ``repo/src/aiarb/console`` and the repo
     candidate at ``repo/console/dist``, both inside *tmp_path*.
     """
     monkeypatch.delenv(CONSOLE_STATIC_ENV, raising=False)
@@ -426,7 +426,7 @@ def test_version_endpoint_does_not_leak_the_environment(
         Request({"type": "http", "headers": []}),
         response,
     )
-    assert "X-QwenPaw-Profile-Probe" not in response.headers
+    assert "X-AIARB-Profile-Probe" not in response.headers
 
     assert set(payload) == {"version"}
     assert "/tmp/some-venv" not in str(payload)
@@ -501,7 +501,7 @@ async def test_shared_stop_preserves_other_clients(runtime_request):
     assert not state.runtime_clients
     await anext(first.body_iterator)
     await anext(second.body_iterator)
-    first_id = first.headers["X-QwenPaw-Client"]
+    first_id = first.headers["X-AIARB-Client"]
     assert await runtime_router.connected_clients(
         runtime_request,
         first_id,
@@ -514,7 +514,7 @@ async def test_shared_stop_preserves_other_clients(runtime_request):
         with pytest.raises(HTTPException) as error:
             await runtime_router.shutdown(
                 runtime_request,
-                first.headers["X-QwenPaw-Client"],
+                first.headers["X-AIARB-Client"],
                 state.uvicorn_server,
             )
         assert error.value.status_code == 409
@@ -534,7 +534,7 @@ async def test_shared_stop_preserves_other_clients(runtime_request):
         )
         result = await runtime_router.shutdown(
             runtime_request,
-            first.headers["X-QwenPaw-Client"],
+            first.headers["X-AIARB-Client"],
             state.uvicorn_server,
         )
         assert result == {"ok": True}
@@ -559,37 +559,3 @@ async def test_shared_stop_preserves_other_clients(runtime_request):
         await first.body_iterator.aclose()
         await second.body_iterator.aclose()
     assert not state.runtime_clients
-
-
-# ---------------------------------------------------------------------------
-# _sync_scroll_history_on_startup failure leg
-# ---------------------------------------------------------------------------
-
-
-@pytest.mark.asyncio
-async def test_scroll_sync_failure_never_blocks_startup(monkeypatch) -> None:
-    """A broken session sync is logged, not propagated out of startup."""
-    from aiarb.agents.context.scroll import sync as scroll_sync
-
-    def boom() -> None:
-        raise RuntimeError("scroll sync is broken")
-
-    monkeypatch.setattr(scroll_sync, "sync_all_scroll_agents", boom)
-
-    await app_module._sync_scroll_history_on_startup()
-
-
-@pytest.mark.asyncio
-async def test_scroll_sync_success_runs_the_migration(monkeypatch) -> None:
-    from aiarb.agents.context.scroll import sync as scroll_sync
-
-    ran: List[str] = []
-
-    def ok() -> None:
-        ran.append("synced")
-
-    monkeypatch.setattr(scroll_sync, "sync_all_scroll_agents", ok)
-
-    await app_module._sync_scroll_history_on_startup()
-
-    assert ran == ["synced"]

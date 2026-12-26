@@ -24,7 +24,7 @@ from aiarb.utils.runtime_api import async_api_client
 from aiarb.cli.main import cli
 
 _RUNTIME_URL = "http://127.0.0.1:9001"
-_TOKEN_HEADER = "X-QwenPaw-Runtime-Token"
+_TOKEN_HEADER = "X-AIARB-Runtime-Token"
 
 
 @pytest.fixture(autouse=True)

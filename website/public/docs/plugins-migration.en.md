@@ -68,15 +68,15 @@ So if you drop a legacy plugin into the new version unchanged and it only has `"
 
 ### Manifest Field Reference
 
-| Field                                                                                                               | Type     | Legacy                                   | New                                                                               | Migration advice                                            |
-| ------------------------------------------------------------------------------------------------------------------- | -------- | ---------------------------------------- | --------------------------------------------------------------------------------- | ----------------------------------------------------------- |
-| `aiarb_version`                                                                                                   | `object` | Undefined, ignored                       | New, recommended                                                                  | New plugins should add this field                           |
-| `aiarb_version.min`                                                                                               | `string` | Undefined                                | Minimum compatible AIArb version, inclusive                                     | Set to the lowest new version you actually verified against |
-| `aiarb_version.max`                                                                                               | `string` | Undefined                                | Highest compatible AIArb version, exclusive                                     | Recommended to set explicitly                               |
+| Field                                                                                                               | Type     | Legacy                                   | New                                                                             | Migration advice                                            |
+| ------------------------------------------------------------------------------------------------------------------- | -------- | ---------------------------------------- | ------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| `aiarb_version`                                                                                                     | `object` | Undefined, ignored                       | New, recommended                                                                | New plugins should add this field                           |
+| `aiarb_version.min`                                                                                                 | `string` | Undefined                                | Minimum compatible AIArb version, inclusive                                     | Set to the lowest new version you actually verified against |
+| `aiarb_version.max`                                                                                                 | `string` | Undefined                                | Highest compatible AIArb version, exclusive                                     | Recommended to set explicitly                               |
 | `min_version`                                                                                                       | `string` | Supported, but not enforced at load time | Legacy field, only used for compatibility checks when `aiarb_version` is absent | Keep it if you need legacy compatibility                    |
-| `max_version`                                                                                                       | `string` | Undefined                                | Legacy field, used together with `min_version`                                    | Only for legacy-manifest compatibility scenarios            |
-| `id`, `version`, `name`, `type`, `description`, `author`, `entry.backend`, `entry.frontend`, `dependencies`, `meta` | —        | Supported                                | Still supported                                                                   | No change                                                   |
-| `entry_point`                                                                                                       | `string` | Legacy field                             | Still compatible                                                                  | New plugins should still use `entry.backend`                |
+| `max_version`                                                                                                       | `string` | Undefined                                | Legacy field, used together with `min_version`                                  | Only for legacy-manifest compatibility scenarios            |
+| `id`, `version`, `name`, `type`, `description`, `author`, `entry.backend`, `entry.frontend`, `dependencies`, `meta` | —        | Supported                                | Still supported                                                                 | No change                                                   |
+| `entry_point`                                                                                                       | `string` | Legacy field                             | Still compatible                                                                | New plugins should still use `entry.backend`                |
 
 If a single plugin needs to support both the legacy and new versions, you can keep both the old and new fields:
 
@@ -291,8 +291,8 @@ If your plugin relies on the behavior of "resetting skill toggles on every start
 
 The new version continues to support the existing `window.AIArb.*` frontend Host SDK. Plugins using existing legacy frontend APIs can usually run without changes.
 
-| API                                                            | Type       | Purpose                                                             |
-| -------------------------------------------------------------- | ---------- | ------------------------------------------------------------------- |
+| API                                                          | Type       | Purpose                                                             |
+| ------------------------------------------------------------ | ---------- | ------------------------------------------------------------------- |
 | `window.AIArb.host`                                          | Compatible | Access React, Ant Design, API helpers, runtime state, etc.          |
 | `window.AIArb.menu`                                          | Compatible | Register sidebar menu items                                         |
 | `window.AIArb.route`                                         | Compatible | Register page routes                                                |
@@ -334,11 +334,11 @@ The new version's plugin marketplace catalog filters entries by AIArb version. T
 
 | Field                 | Type     | Read priority | Description                                                                        |
 | --------------------- | -------- | ------------- | ---------------------------------------------------------------------------------- |
-| `aiarb_version`     | `object` | 1             | Recommended field, same format as the plugin manifest                              |
-| `aiarb_version.min` | `string` | 1             | Minimum compatible AIArb version, inclusive                                      |
-| `aiarb_version.max` | `string` | 1             | Highest compatible AIArb version, exclusive                                      |
-| `min_version`         | `string` | 2             | Legacy field, only used when `aiarb_version` is absent                           |
-| `max_version`         | `string` | 2             | Legacy field, only used when `aiarb_version` is absent                           |
+| `aiarb_version`       | `object` | 1             | Recommended field, same format as the plugin manifest                              |
+| `aiarb_version.min`   | `string` | 1             | Minimum compatible AIArb version, inclusive                                        |
+| `aiarb_version.max`   | `string` | 1             | Highest compatible AIArb version, exclusive                                        |
+| `min_version`         | `string` | 2             | Legacy field, only used when `aiarb_version` is absent                             |
+| `max_version`         | `string` | 2             | Legacy field, only used when `aiarb_version` is absent                             |
 | No version constraint | -        | 3             | Treated as compatible, but omitting constraints is not recommended when publishing |
 
 When publishing a new-version plugin, keep the version constraints in the packaged `plugin.json` consistent with the marketplace index entry. If an existing entry only has `"min_version": "1.1.10"`, it may get filtered out under AIArb 2.0.x.

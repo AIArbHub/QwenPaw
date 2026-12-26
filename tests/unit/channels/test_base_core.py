@@ -73,12 +73,18 @@ def base_channel(mock_process) -> BaseChannel:
     Use ConsoleChannel as a testable instance of BaseChannel.
     ConsoleChannel is the simplest implementation,
     suitable for testing base class logic.
+
+    ConsoleChannel intentionally disables no-text debounce (each console HTTP
+    submission is a complete message), but this fixture backs the BaseChannel
+    buffering tests, which require the default enabled behaviour.
     """
-    return ConsoleChannel(
+    channel = ConsoleChannel(
         process=mock_process,
         enabled=True,
         bot_prefix="[TEST] ",
     )
+    channel._no_text_debounce = True
+    return channel
 
 
 @pytest.fixture

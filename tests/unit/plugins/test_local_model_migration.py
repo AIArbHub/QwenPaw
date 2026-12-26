@@ -64,10 +64,10 @@ async def test_saved_local_settings_migrate_once(tmp_path):
         path = loader.find_installed_plugin_dir(PLUGIN_ID)
         assert (path / "requirements.txt").is_file()
         assert load_config().local_model_plugin_migrated
-        assert loader.registry.get_provider("qwenpaw-local") is None
+        assert loader.registry.get_provider("aiarb-local") is None
         await loader.unload_plugin(PLUGIN_ID, delete_files=True)
         await local_model_legacy.load_upgraded_local_model(loader)
-        assert loader.registry.get_provider("qwenpaw-local") is None
+        assert loader.registry.get_provider("aiarb-local") is None
         assert not await migrate_local_model_plugin(loader)
         assert loader.find_installed_plugin_dir(PLUGIN_ID) is None
 
@@ -108,7 +108,7 @@ async def test_restore_requires_effective_selection_of_published_model(
         manager = ProviderManager.get_instance()
         binding = _providers.ProviderBinding(
             None,
-            SimpleNamespace(id="qwenpaw-local"),
+            SimpleNamespace(id="aiarb-local"),
         )
         binding.provider = lambda: SimpleNamespace(
             enabled=True,
@@ -122,7 +122,7 @@ async def test_restore_requires_effective_selection_of_published_model(
                 SimpleNamespace(
                     provider_id="openai"
                     if selected == "cloud"
-                    else "qwenpaw-local",
+                    else "aiarb-local",
                     model=selected,
                 ),
             ],
@@ -140,7 +140,7 @@ def test_effective_choices_respect_agent_overrides_and_disabled_agents(
     from qwenpaw.config import config, utils
 
     cloud = SimpleNamespace(provider_id="openai", model="cloud")
-    local = SimpleNamespace(provider_id="qwenpaw-local", model="A")
+    local = SimpleNamespace(provider_id="aiarb-local", model="A")
     profiles = {
         "unreadable": SimpleNamespace(enabled=True),
         "override": SimpleNamespace(enabled=True),
@@ -216,44 +216,44 @@ async def test_old_provider_snapshot_moves_to_plugin_storage(
             source.write_text(json.dumps(snapshot), encoding="utf-8")
         manager._migrate_copaw_config()
         assert not source.exists()
-        target = manager.plugin_path / "qwenpaw-local.json"
+        target = manager.plugin_path / "aiarb-local.json"
         assert is_encrypted(json.loads(target.read_text())["api_key"])
-        assert manager.get_provider("qwenpaw-local") is None
+        assert manager.get_provider("aiarb-local") is None
         await manager.register_plugin_provider_async(
-            "qwenpaw-local",
+            "aiarb-local",
             OpenAIProvider,
             "Local",
             "",
             metadata={"require_api_key": False, "is_local": True},
         )
-        provider = manager.get_provider("qwenpaw-local")
+        provider = manager.get_provider("aiarb-local")
         assert provider.base_url == "http://localhost:1234/v1"
         assert provider.api_key == "legacy-key"
         assert provider.generate_kwargs == {"temperature": 0.3}
         assert provider.extra_models[0].id == "A"
         assert provider.max_inline_media_bytes == media_limit
         await manager.update_provider_async(
-            "qwenpaw-local",
+            "aiarb-local",
             {"generate_kwargs": {"temperature": 0.4}},
         )
         assert (
-            manager.get_provider("qwenpaw-local").max_inline_media_bytes
+            manager.get_provider("aiarb-local").max_inline_media_bytes
             == media_limit
         )
         saved = json.loads(
-            (manager.plugin_path / "qwenpaw-local.json").read_text(),
+            (manager.plugin_path / "aiarb-local.json").read_text(),
         )
         assert saved["max_inline_media_bytes"] == media_limit
-        manager.unregister_plugin_provider("qwenpaw-local")
+        manager.unregister_plugin_provider("aiarb-local")
         await manager.register_plugin_provider_async(
-            "qwenpaw-local",
+            "aiarb-local",
             OpenAIProvider,
             "Local",
             "",
             metadata={"require_api_key": False, "is_local": True},
         )
         assert (
-            manager.get_provider("qwenpaw-local").max_inline_media_bytes
+            manager.get_provider("aiarb-local").max_inline_media_bytes
             == media_limit
         )
 
@@ -269,7 +269,7 @@ async def test_local_provider_snapshot_migration_preserves_legacy_settings(
         manager = ProviderManager.get_instance()
         current = manager.builtin_path / "qwenpaw-local.json"
         legacy = manager.builtin_path / "copaw-local.json"
-        target = manager.plugin_path / current.name
+        target = manager.plugin_path / "aiarb-local.json"
         current_config = {
             "id": "qwenpaw-local",
             "name": "QwenPaw Local",
@@ -288,6 +288,7 @@ async def test_local_provider_snapshot_migration_preserves_legacy_settings(
         legacy.write_text(json.dumps(legacy_config), encoding="utf-8")
         target_config = {
             **current_config,
+            "id": "aiarb-local",
             "base_url": "http://localhost:8082/v1",
         }
         if existing_target:
@@ -300,7 +301,7 @@ async def test_local_provider_snapshot_migration_preserves_legacy_settings(
             assert saved == target_config
             assert current.exists() and legacy.exists()
         else:
-            assert saved["id"] == "qwenpaw-local"
+            assert saved["id"] == "aiarb-local"
             assert saved["max_inline_media_bytes"] == 1234
             for field in ("base_url", "extra_models", "generate_kwargs"):
                 assert saved[field] == legacy_config[field]
@@ -331,7 +332,7 @@ async def test_local_snapshot_migration_keeps_the_valid_source(
 
         manager._migrate_copaw_config()
 
-        target = manager.plugin_path / "qwenpaw-local.json"
+        target = manager.plugin_path / "aiarb-local.json"
         saved = json.loads(target.read_text(encoding="utf-8"))
         assert all(saved[key] == value for key, value in settings.items())
         assert not valid.exists()
@@ -391,7 +392,7 @@ async def test_default_enablement_follows_existing_local_data(
         assert (
             host._loader.find_installed_plugin_dir(PLUGIN_ID) is not None
         ) is used
-        assert host._loader.registry.get_provider("qwenpaw-local") is None
+        assert host._loader.registry.get_provider("aiarb-local") is None
 
 
 async def test_failed_migration_retries_without_losing_intent(
@@ -596,7 +597,7 @@ async def test_normal_install_prepares_dependencies_before_registering(
         )
         with pytest.raises(SDKError, match="dependency installation failed"):
             await host.install(bundled_local_source())
-        assert host._loader.registry.get_provider("qwenpaw-local") is None
+        assert host._loader.registry.get_provider("aiarb-local") is None
         assert host._loader.find_installed_plugin_dir(PLUGIN_ID) is None
 
 
@@ -653,5 +654,5 @@ async def test_installed_plugin_reports_missing_dependencies_on_boot(
         assert "missing dependencies" in diagnostic
         for name in names:
             assert name.replace("-", "_") in diagnostic.replace("-", "_")
-        assert host._loader.registry.get_provider("qwenpaw-local") is None
+        assert host._loader.registry.get_provider("aiarb-local") is None
         installer.assert_not_awaited()

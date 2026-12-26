@@ -205,7 +205,9 @@ export function groupResponseMessages(
 // ---------------------------------------------------------------------------
 
 /** Check if a message is a group-chat member reply (has group_member metadata). */
-export function isMemberReplyMessage(message: IAgentScopeRuntimeMessage): boolean {
+export function isMemberReplyMessage(
+  message: IAgentScopeRuntimeMessage,
+): boolean {
   const meta = (message as unknown as Record<string, unknown>).metadata as
     | Record<string, unknown>
     | undefined;

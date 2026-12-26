@@ -9,12 +9,12 @@ related:
   description: "Install version 2.2.0 or later, initialize an administrator, and invite your team."
   items:
     - label: "Documentation"
-      name: "AIArb Hub documentation" 
+      name: "AIArb Hub documentation"
       href: "/docs/hub"
 ---
 
-# AIArb Hub: Run AIArb for Your Team on Your Own Server 
- 
+# AIArb Hub: Run AIArb for Your Team on Your Own Server
+
 Starting with AIArb 2.2.0, non-desktop installations include AIArb Hub. It lets you run AIArb for a team on infrastructure you control.
 
 Team members visit one address and sign in with separate accounts. Each person gets their own QwenPaw, with separate workspaces, settings, credentials, and conversations. Administrators manage users and runtimes from one place.
@@ -46,7 +46,7 @@ Hub consists of a control plane and a set of personal runtimes:
 flowchart LR
     Browser[Browser] --> Hub[Hub control plane]
     Hub --> Auth[Accounts and access]
-    Hub --> Lifecycle[Runtime lifecycle]  
+    Hub --> Lifecycle[Runtime lifecycle]
     Hub --> Proxy[HTTP / WebSocket routing]
     Lifecycle --> R1[User A AIArb]
     Lifecycle --> R2[User B AIArb]
@@ -80,7 +80,8 @@ Backend, image, and resource policy are administrative settings. Regular users d
 
 ![Runtime backend, image, and resource policy](https://img.alicdn.com/imgextra/i3/O1CN01IJbgQoGjpaL6lBso_!!6000000000707-2-tps-3330-1784.png)
 
-## Control da 
+## Control da
+
 The control database stores accounts, system settings, runtime records, and administrative actions. The credential vault stores system keys and each user's model and integration credentials. Every runtime also has separate workspace, private configuration, backup, and log directories.
 
 With Docker, these user directories remain on the host and are mounted into the corresponding container. The container is not the only copy of user data.
@@ -88,7 +89,7 @@ With Docker, these user directories remain on the host and are mounted into the 
 Stopping, restarting, rebuilding a container, or changing backends therefore preserves user data. Administrators can back up the database, credential vault, and runtime directories as one consistent set.
 
 The operator still controls the server and its backups. Team members should only use a Hub run by themselves or an organization they trust; Hub is not a cloud service operated by the QwenPaw team.
- 
+
 ## Built for a team-facing entry point
 
 Hub can sit behind an existing HTTPS reverse proxy for a trusted team. It includes account management, a self-registration switch, separate login and registration limits, IP blocking, and an administrative audit trail.
@@ -98,11 +99,11 @@ For OpenRouter, MCP, and other browser-based authorization flows, Hub creates ca
 For an internal team, disable self-registration and let administrators create accounts. HTTPS, rate limits, and IP blocking protect the sign-in entry point, but they do not strengthen isolation between user runtimes and do not turn the current release into a public service for unknown users.
 
 ## The isolation boundary
- 
+
 Hub separates user data, credentials, and runtime processes, but it does not give every user a dedicated virtual machine. Local currently uses Linux Bubblewrap, macOS Seatbelt, or Windows AppContainer plus a Job Object. Docker creates a separate container for each user.
 
 Local runtimes share the host kernel. Docker runtimes share the Linux kernel used by the Docker Engine. These mechanisms fit self-hosted collaboration within a trusted team, but they are not a strong multi-tenant boundary for unknown users. Mutually untrusted users, high-risk code, or stricter compliance requirements call for virtual machines, microVMs, dedicated nodes, or another stronger infrastructure boundary.
- 
+
 ## An early foundation
 
 Version 2.2.0 starts with account management, personal runtimes, request routing, and basic container limits so trusted teams can begin using Hub. Per-user quotas, resource-usage accounting, Kubernetes support, multi-node scheduling, autoscaling, and stronger tenant isolation remain future directions.

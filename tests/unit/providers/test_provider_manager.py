@@ -1568,7 +1568,7 @@ def test_migrate_legacy_local_provider_without_name(isolated_secret_dir):
 
     assert not legacy_file.exists()
     saved = json.loads(
-        (manager.plugin_path / "qwenpaw-local.json").read_text(
+        (manager.plugin_path / "aiarb-local.json").read_text(
             encoding="utf-8",
         ),
     )
@@ -1577,7 +1577,7 @@ def test_migrate_legacy_local_provider_without_name(isolated_secret_dir):
     assert saved["extra_models"][0]["id"] == "A"
     assert manager.get_provider("ollama").base_url == "http://myhost:11434"
     assert manager.active_model == ModelSlotConfig(
-        provider_id="qwenpaw-local",
+        provider_id="aiarb-local",
         model="A",
     )
 
@@ -2110,8 +2110,8 @@ async def test_failed_discovery_preserves_last_cache_and_user_models(
     assert {model.id for model in result.models} >= {"cached-remote"}
     assert "user-only" not in {model.id for model in result.models}
     assert caplog.records[-1].getMessage() == (
-        f"Model discovery failed for openai; using static fallback: "
-        f"model discovery timed out"
+        f"Model discovery skipped for openai "
+        f"(model discovery timed out); using static fallback"
     )
 
 
@@ -3586,8 +3586,9 @@ async def test_discovery_error_redacts_credentials_before_persisting(
     assert provider.models_last_sync_error == result.error
     log_message = caplog.records[-1].getMessage()
     assert log_message.startswith(
-        f"Model discovery failed for openai; using static fallback: ",
+        f"Model discovery skipped for openai (",
     )
+    assert log_message.endswith("; using static fallback")
     assert f"api_key=" in log_message
     assert f"discovery-secret" not in log_message
     assert f"\n" not in log_message

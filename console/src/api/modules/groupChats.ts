@@ -52,10 +52,7 @@ export interface EditTurnRequest {
 
 export const groupChatsApi = {
   /** Get the current state of a group chat session. */
-  getGroupChat: (
-    hostAgentId: string,
-    sessionId: string,
-  ) => {
+  getGroupChat: (hostAgentId: string, sessionId: string) => {
     const searchParams = new URLSearchParams({
       host_agent_id: hostAgentId,
       session_id: sessionId,

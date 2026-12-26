@@ -16,7 +16,7 @@ import psutil
 from ..process_ownership import observe_backend
 from ..shutdown import SERVER_SHUTDOWN_SECONDS
 from .process_utils import (
-    _is_qwenpaw_wrapper_process,
+    _is_aiarb_wrapper_process,
     _process_table,
     _windows_process_snapshot,
 )
@@ -158,7 +158,7 @@ def _find_windows_wrapper_ancestor_pids(pids: set[int]) -> set[int]:
             if parent_info is None:
                 break
 
-            if _is_qwenpaw_wrapper_process(parent_info[1], parent_info[2]):
+            if _is_aiarb_wrapper_process(parent_info[1], parent_info[2]):
                 matches.add(parent_pid)
 
             current_pid = parent_pid
@@ -537,7 +537,7 @@ def _stop_backend_listeners(
 def shutdown_cmd(ctx: click.Context, port: Optional[int]) -> None:
     """Stop the running QwenPaw app processes.
 
-    `qwenpaw app` only starts the backend process. The web console is normally
+    `aiarb app` only starts the backend process. The web console is normally
     static files served by that backend. During frontend development, a
     separate Vite process may also be running from the repository's
     `console/` directory, and this command will stop that as well.

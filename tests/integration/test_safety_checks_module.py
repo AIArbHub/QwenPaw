@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Integration tests for ToolGuard destructive-command safety checks.
 
-Covers src/qwenpaw/security/tool_guard/safety_checks.py (337 uncovered
+Covers src/aiarb/security/tool_guard/safety_checks.py (337 uncovered
 lines): catastrophic wipe / mkfs / dd / fork-bomb classification,
 system-power commands, path-boundary checks.
 """

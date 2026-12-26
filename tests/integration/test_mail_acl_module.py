@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Integration tests for mail access-control internals.
 
-Covers src/qwenpaw/app/mail/mail_access_control.py (387 uncovered
+Covers src/aiarb/app/mail/mail_access_control.py (387 uncovered
 lines): ACL address validation, user-info / pending-entry / ACL
 serialization, sender decision chain, store registry.
 """

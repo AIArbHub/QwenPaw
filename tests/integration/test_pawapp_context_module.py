@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Integration tests for PawApp context module.
 
-Covers src/qwenpaw/pawapp/context.py (367 uncovered lines):
+Covers src/aiarb/pawapp/context.py (367 uncovered lines):
 AppStorage namespaced KV, ToolProxy, UIBridge, AppSettings,
 PawAppContext dataclass, ChatReply text extraction.
 """

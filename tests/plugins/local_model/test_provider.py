@@ -126,7 +126,7 @@ async def load_backend(host, tmp_path, *, data_dir=None):
     )
     binding = (
         PluginRegistry()
-        .get_provider("qwenpaw-local")
+        .get_provider("aiarb-local")
         .provider_class._sdk_binding
     )
     runtime = binding.spec.connect.__self__
@@ -143,7 +143,7 @@ async def load_backend(host, tmp_path, *, data_dir=None):
 async def call_model(model, call):
     binding = (
         PluginRegistry()
-        .get_provider("qwenpaw-local")
+        .get_provider("aiarb-local")
         .provider_class._sdk_binding
     )
     model._call_native = call
@@ -195,7 +195,7 @@ async def test_registration_is_lazy_and_server_reused(tmp_path):
             assert runtime._manager.served == "local-A"
         assert backends[0] is backends[1]
         assert runtime._manager.starts == 1
-        provider = ProviderManager.get_instance().get_provider("qwenpaw-local")
+        provider = ProviderManager.get_instance().get_provider("aiarb-local")
         assert provider.base_url == "http://127.0.0.1:43111/v1"
         assert provider.extra_models == []
 
@@ -246,7 +246,7 @@ async def test_doctor_reads_files_and_runtime_without_starting_manager(
             True,
             get_runtime,
             selected_providers=(
-                frozenset({"qwenpaw-local"}) if selected else frozenset()
+                frozenset({"aiarb-local"}) if selected else frozenset()
             ),
         )
         notes = await check(call)
@@ -482,7 +482,7 @@ async def test_connection_check_keeps_the_running_local_model(
     async with PluginTestHost(tmp_path / "host") as host:
         _, runtime = await load_backend(host, tmp_path)
         manager = ProviderManager.get_instance()
-        cold = await manager.check_provider_model("qwenpaw-local", "local-A")
+        cold = await manager.check_provider_model("aiarb-local", "local-A")
         assert not cold.success
         assert runtime._manager is None
         server = await runtime.start_server("local-A")
@@ -496,11 +496,11 @@ async def test_connection_check_keeps_the_running_local_model(
             return ModelConnectionResult(success=True)
 
         monkeypatch.setattr(OpenAIProvider, "check_model_connection", probe)
-        other = await manager.check_provider_model("qwenpaw-local", "local-B")
+        other = await manager.check_provider_model("aiarb-local", "local-B")
         assert not other.success
         assert other.verification == "unverified"
         check = asyncio.create_task(
-            manager.check_provider_model("qwenpaw-local", "local-A"),
+            manager.check_provider_model("aiarb-local", "local-A"),
         )
         try:
             await asyncio.wait_for(entered.wait(), timeout=5)
@@ -515,7 +515,7 @@ async def test_connection_check_keeps_the_running_local_model(
         assert runtime._manager.starts == 1
         selected = manager.load_active_model()
         assert (selected.provider_id, selected.model) == (
-            "qwenpaw-local",
+            "aiarb-local",
             "local-A",
         )
         await runtime.start_server("local-B")
@@ -609,7 +609,7 @@ async def test_multimodal_probe_persists_result_after_runtime_restarts(
         from qwenpaw.app.routers.providers import probe_model_multimodal
 
         with pytest.raises(HTTPException) as stale:
-            await probe_model_multimodal(manager, "qwenpaw-local", "local-B")
+            await probe_model_multimodal(manager, "aiarb-local", "local-B")
         assert stale.value.status_code == 400
         assert "no longer published" in stale.value.detail
         assert runtime._manager.served == "local-A"
@@ -628,14 +628,14 @@ async def test_multimodal_probe_persists_result_after_runtime_restarts(
         monkeypatch.setattr(OpenAIProvider, "probe_model_multimodal", probe)
         result = await asyncio.wait_for(
             manager.probe_model_multimodal(
-                "qwenpaw-local",
+                "aiarb-local",
                 "local-A",
                 image_only=True,
             ),
             timeout=5,
         )
         assert result["supports_image"] is False
-        provider = manager.get_provider("qwenpaw-local")
+        provider = manager.get_provider("aiarb-local")
         assert provider.base_url == endpoint
         assert provider.get_model_info("local-A").supports_image is False
         async with binding.connect("local-A") as prepared:
@@ -680,7 +680,7 @@ async def test_direct_stream_releases_even_when_closed_before_read(
     async with PluginTestHost(tmp_path / "host") as host:
         _binding, runtime = await load_backend(host, tmp_path)
         model = SimpleNamespace(
-            qwenpaw_provider_id="qwenpaw-local",
+            qwenpaw_provider_id="aiarb-local",
             model="local-A",
             client=SimpleNamespace(base_url="old-port"),
             stream=True,
@@ -721,7 +721,7 @@ async def test_failed_close_retains_backend_until_retry(tmp_path):
         finally:
             runtime._manager.fail_close = False
         assert (await host.unload("local-llamacpp")).quiescent
-        assert PluginRegistry().get_provider("qwenpaw-local") is None
+        assert PluginRegistry().get_provider("aiarb-local") is None
 
 
 async def test_bundle_load_does_not_import_backend_or_download_packages(
@@ -737,7 +737,7 @@ async def test_bundle_load_does_not_import_backend_or_download_packages(
         await host.load(bundled_local_source())
         binding = (
             PluginRegistry()
-            .get_provider("qwenpaw-local")
+            .get_provider("aiarb-local")
             .provider_class._sdk_binding
         )
         runtime = binding.spec.connect.__self__
@@ -807,11 +807,11 @@ async def test_existing_provider_settings_and_path_survive_unload(tmp_path):
         binding, _runtime = await load_backend(host, tmp_path)
         manager = ProviderManager.get_instance()
         await manager.update_provider_async(
-            "qwenpaw-local",
+            "aiarb-local",
             {"base_url": "http://127.0.0.1:43111/v1"},
         )
         await manager.update_provider_async(
-            "qwenpaw-local",
+            "aiarb-local",
             {
                 "generate_kwargs": {"temperature": 0.3},
                 "extra_models": [
@@ -826,12 +826,12 @@ async def test_existing_provider_settings_and_path_survive_unload(tmp_path):
                 ],
             },
         )
-        path = manager._provider_config_path("qwenpaw-local")
-        assert path == manager.plugin_path / "qwenpaw-local.json"
+        path = manager._provider_config_path("aiarb-local")
+        assert path == manager.plugin_path / "aiarb-local.json"
         saved_model = binding.provider().extra_models[0].model_copy(deep=True)
         async with binding.connect("local-A"):
             pass
-        provider = manager.get_provider("qwenpaw-local")
+        provider = manager.get_provider("aiarb-local")
         model = provider.extra_models[0]
         assert model == saved_model
         assert (
@@ -839,22 +839,22 @@ async def test_existing_provider_settings_and_path_survive_unload(tmp_path):
                 [
                     p
                     for p in await manager.list_provider_info()
-                    if p.id == "qwenpaw-local"
+                    if p.id == "aiarb-local"
                 ],
             )
             == 1
         )
         await binding.update(generate_kwargs={"temperature": 0.6})
-        await manager.activate_model("qwenpaw-local", "local-A")
+        await manager.activate_model("aiarb-local", "local-A")
         await host.unload("local-llamacpp")
-        assert manager.get_provider("qwenpaw-local") is None
+        assert manager.get_provider("aiarb-local") is None
         assert path.exists()
         binding, _runtime = await load_backend(host, tmp_path)
-        restored = manager.get_provider("qwenpaw-local")
+        restored = manager.get_provider("aiarb-local")
         assert restored.generate_kwargs == {"temperature": 0.6}
         assert restored.extra_models == provider.extra_models
         assert manager.active_model.model == "local-A"
-        assert manager._provider_config_path("qwenpaw-local") == path
+        assert manager._provider_config_path("aiarb-local") == path
         assert restored.get_chat_model_instance("local-A") is not None
 
 
@@ -880,7 +880,7 @@ async def test_only_explicit_server_start_selects_the_model(tmp_path):
             )
             assert started.status == 200
             selected = ModelSlotConfig(
-                provider_id="qwenpaw-local",
+                provider_id="aiarb-local",
                 model=model_id,
             )
             assert manager.load_active_model() == selected
@@ -969,7 +969,7 @@ async def test_restore_failure_preserves_settings_and_allows_retry(
         )
         await runtime.handle.select("local-A")
         manager = ProviderManager.get_instance()
-        path = manager._provider_config_path("qwenpaw-local")
+        path = manager._provider_config_path("aiarb-local")
         before = path.read_bytes()
         pending = []
         with monkeypatch.context() as patch:
@@ -1062,7 +1062,7 @@ async def test_management_routes_follow_plugin_lifecycle(tmp_path):
         manager = ProviderManager.get_instance()
         assert (
             manager.active_model is None
-            or manager.active_model.provider_id != "qwenpaw-local"
+            or manager.active_model.provider_id != "aiarb-local"
         )
         assert (await host.unload("local-llamacpp")).quiescent
         response = await host.request("GET", "/api/local-models/server")
@@ -1073,7 +1073,7 @@ async def test_management_routes_follow_plugin_lifecycle(tmp_path):
 
 
 @pytest.mark.parametrize("operation", ["stop", "runtime-download"])
-@pytest.mark.parametrize("selected_provider", ["qwenpaw-local", "openai"])
+@pytest.mark.parametrize("selected_provider", ["aiarb-local", "openai"])
 async def test_stopping_service_clears_only_local_default_selection(
     tmp_path,
     operation,
@@ -1104,11 +1104,11 @@ async def test_stopping_service_clears_only_local_default_selection(
             )
             assert response.status == 200
             assert runtime._manager.served is None
-            provider = manager.get_provider("qwenpaw-local")
+            provider = manager.get_provider("aiarb-local")
             assert provider.base_url == ""
             assert provider.extra_models == []
             expected = (
-                None if selected_provider == "qwenpaw-local" else selection
+                None if selected_provider == "aiarb-local" else selection
             )
             assert manager.active_model == expected
             assert manager.load_active_model() == expected
@@ -1225,7 +1225,7 @@ async def test_turn_end_closes_open_model_stream(tmp_path, cross_task):
         with turn.bind():
             stream = await call_model(
                 SimpleNamespace(
-                    qwenpaw_provider_id="qwenpaw-local",
+                    qwenpaw_provider_id="aiarb-local",
                     model="local-A",
                     client=SimpleNamespace(base_url="old"),
                     stream=True,
@@ -1254,7 +1254,7 @@ async def test_turn_releases_sibling_stream_when_one_close_fails(tmp_path):
     async with PluginTestHost(tmp_path / "host") as host:
         _, runtime = await load_backend(host, tmp_path)
         model = SimpleNamespace(
-            qwenpaw_provider_id="qwenpaw-local",
+            qwenpaw_provider_id="aiarb-local",
             model="local-A",
             client=SimpleNamespace(base_url="old"),
             stream=True,
@@ -1304,7 +1304,7 @@ async def test_cross_task_consumption_keeps_original_turn(tmp_path):
                 created.set_result(
                     await call_model(
                         SimpleNamespace(
-                            qwenpaw_provider_id="qwenpaw-local",
+                            qwenpaw_provider_id="aiarb-local",
                             model="local-A",
                             client=SimpleNamespace(base_url="old"),
                             stream=True,
@@ -1342,7 +1342,7 @@ async def test_stream_cannot_start_after_owning_turn_ends(tmp_path):
         with turn.bind():
             stream = await call_model(
                 SimpleNamespace(
-                    qwenpaw_provider_id="qwenpaw-local",
+                    qwenpaw_provider_id="aiarb-local",
                     model="local-A",
                     client=SimpleNamespace(base_url="old"),
                     stream=True,

@@ -10,7 +10,10 @@ export default function AgentFilesWorkspacePage() {
   const { selectedAgent } = useAgentStore();
 
   return (
-    <section className={styles.page} aria-label={t("nav.agentFilesWorkspace", "工作区文件")}>
+    <section
+      className={styles.page}
+      aria-label={t("nav.agentFilesWorkspace", "工作区文件")}
+    >
       <header className={workspaceStyles.drawerHeader}>
         <div className={workspaceStyles.fileMark} aria-hidden="true">
           <Files size={17} />

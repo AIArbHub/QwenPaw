@@ -31,6 +31,7 @@ import type { WorkspaceRoot } from "../../features/files-workspace/types";
 import { ExternalMarkdownLink } from "../../components/Markdown/externalLinkComponents";
 import { useAgentStore } from "../../stores/agentStore";
 import { openHtmlFile } from "../../utils/openHtmlFile";
+import { resolveMarkdownFilePath } from "./markdownFileReferences";
 import {
   parseMarkdownFrontmatter,
   parseMemoryTags,
@@ -53,14 +54,7 @@ const IMAGE_EXTS = new Set([
   "bmp",
 ]);
 
-const OFFICE_EXTS = new Set([
-  "doc",
-  "docx",
-  "ppt",
-  "pptx",
-  "xls",
-  "xlsx",
-]);
+const OFFICE_EXTS = new Set(["doc", "docx", "ppt", "pptx", "xls", "xlsx"]);
 
 export type PreviewType =
   | "image"

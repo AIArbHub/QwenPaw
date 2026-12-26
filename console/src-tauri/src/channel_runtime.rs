@@ -20,12 +20,12 @@ pub(crate) fn backend_environment(app: &tauri::AppHandle) -> Vec<(String, String
     let site = root.join("site").to_string_lossy().to_string();
     vec![
         (
-            "QWENPAW_CHANNEL_RUNTIME_MANIFEST".into(),
+            "AIARB_CHANNEL_RUNTIME_MANIFEST".into(),
             root.join("runtime.json").to_string_lossy().to_string(),
         ),
-        ("QWENPAW_CHANNEL_SUPPORT_ROOT".into(), site.clone()),
+        ("AIARB_CHANNEL_SUPPORT_ROOT".into(), site.clone()),
         (
-            "QWENPAW_CHANNEL_DEPENDENCY_PATHS".into(),
+            "AIARB_CHANNEL_DEPENDENCY_PATHS".into(),
             serde_json::json!([site]).to_string(),
         ),
     ]

@@ -135,7 +135,7 @@ async def test_callbacks_recover_with_durable_host_state_and_no_duplicate_effect
         channel_key="sdk-recovery",
         instance_id="recovery-instance",
         generation=1,
-        qwenpaw_version=__version__,
+        AIARB_version=__version__,
         config={
             "platform": f"http://127.0.0.1:{port}/effect",
             "scenario": scenario,

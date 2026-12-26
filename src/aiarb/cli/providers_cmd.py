@@ -202,10 +202,11 @@ def _model_setup_api():
         local_runtime_url,
     )
     from ..utils.http import is_loopback_url
+    from ..utils.runtime_api import is_managed_runtime
 
     ctx = click.get_current_context(silent=True)
     explicit = explicit_runtime_url(ctx)
-    standalone = not os.getenv("QWENPAW_RUNTIME_ID")
+    standalone = not is_managed_runtime()
     local = (
         local_runtime_url()
         if ctx is not None

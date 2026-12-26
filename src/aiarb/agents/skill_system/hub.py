@@ -2194,7 +2194,7 @@ PROVIDERS: list[tuple[InstallOrigin, _ProviderMatcher, _ProviderFetcher]] = [
     ("github", _extract_github_spec, _fetch_bundle_from_github_url),
     ("lobehub", _extract_lobehub_identifier, _fetch_bundle_from_lobehub_url),
     (
-        "AIARB",
+        "aiarb",
         _extract_AIARB_skill_spec,
         _fetch_bundle_from_AIARB_url,
     ),

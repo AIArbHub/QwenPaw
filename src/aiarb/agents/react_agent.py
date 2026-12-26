@@ -811,26 +811,26 @@ class AIArbAgent(Agent):
         formatter = self._get_active_formatter()
         if formatter is None:
             return
-        setattr(formatter, "_AIARB_force_strip_media", enabled)
+        setattr(formatter, "_aiarb_force_strip_media", enabled)
 
     def _set_formatter_audio_strip(self, enabled: bool) -> None:
         """Toggle request-time audio stripping on the active formatter."""
         formatter = self._get_active_formatter()
         if formatter is None:
             return
-        setattr(formatter, "_AIARB_force_strip_audio", enabled)
+        setattr(formatter, "_aiarb_force_strip_audio", enabled)
 
     def _set_formatter_video_strip(self, enabled: bool) -> None:
         """Toggle request-time video stripping on the active formatter.
 
-        Narrower than ``_AIARB_force_strip_media``: images and audio in the
+        Narrower than ``_aiarb_force_strip_media``: images and audio in the
         same request stay untouched, so a session that only tripped over an
         unsupported ``video_url`` part keeps its other media.
         """
         formatter = self._get_active_formatter()
         if formatter is None:
             return
-        setattr(formatter, "_AIARB_force_strip_video", enabled)
+        setattr(formatter, "_aiarb_force_strip_video", enabled)
 
     def _set_formatter_thinking_omit_ids(self, block_ids: set[str]) -> bool:
         """Propagate reasoning omissions through model wrappers."""
@@ -848,7 +848,7 @@ class AIArbAgent(Agent):
             return bool(formatter_setter(set(block_ids)))
         # Compatibility for third-party OpenAI-chat formatters that predate
         # the explicit interface but consume the AIARB extension attribute.
-        setattr(formatter, "_AIARB_omit_thinking_ids", set(block_ids))
+        setattr(formatter, "_aiarb_omit_thinking_ids", set(block_ids))
         return True
 
     def _last_wire_request_had_media(self) -> bool:
@@ -856,7 +856,7 @@ class AIArbAgent(Agent):
         formatter = self._get_active_formatter()
         if formatter is None:
             return False
-        count = getattr(formatter, "_AIARB_last_wire_media_count", 0)
+        count = getattr(formatter, "_aiarb_last_wire_media_count", 0)
         return (
             isinstance(count, int)
             and not isinstance(count, bool)
@@ -875,7 +875,7 @@ class AIArbAgent(Agent):
             return []
         summary = getattr(
             formatter,
-            "_qwenpaw_last_wire_media_summary",
+            "_aiarb_last_wire_media_summary",
             None,
         )
         if not isinstance(summary, list):
@@ -931,7 +931,7 @@ class AIArbAgent(Agent):
         formatter = self._get_active_formatter()
         if formatter is None:
             return None
-        if getattr(formatter, "_qwenpaw_media_limits_tightened", False):
+        if getattr(formatter, "_aiarb_media_limits_tightened", False):
             return None
         side, max_bytes = self._active_media_limits()
         if side <= 0 and max_bytes <= 0:
@@ -941,11 +941,11 @@ class AIArbAgent(Agent):
         # retry would carry the exact payload the provider just refused.
         # Returning ``None`` lets the caller fall back to omitting the media,
         # which is the only recovery this request has.
-        if getattr(formatter, "_qwenpaw_last_wire_resizable_images", 0) == 0:
+        if getattr(formatter, "_aiarb_last_wire_resizable_images", 0) == 0:
             return None
         observed_side = getattr(
             formatter,
-            "_qwenpaw_last_wire_max_image_side",
+            "_aiarb_last_wire_max_image_side",
             0,
         )
         if not isinstance(observed_side, int) or isinstance(
@@ -977,7 +977,7 @@ class AIArbAgent(Agent):
             accepted_key, accepted_limits = accepted
             if observed_side > 0 and accepted_key == observed_side:
                 formatter.max_image_side, formatter.max_bytes = accepted_limits
-                setattr(formatter, "_qwenpaw_media_limits_tightened", True)
+                setattr(formatter, "_aiarb_media_limits_tightened", True)
                 return (side, max_bytes)
         # Never raise the configured cap. A single request can carry images
         # of different sizes (a 500 px animated GIF next to a 600 px PNG with
@@ -1010,7 +1010,7 @@ class AIArbAgent(Agent):
         # the previous limit.
         observed_bytes = getattr(
             formatter,
-            "_qwenpaw_last_wire_max_image_bytes",
+            "_aiarb_last_wire_max_image_bytes",
             0,
         )
         if not isinstance(observed_bytes, int) or isinstance(
@@ -1041,7 +1041,7 @@ class AIArbAgent(Agent):
         history.append(signature)
         formatter.max_image_side = new_side
         formatter.max_bytes = new_bytes
-        setattr(formatter, "_qwenpaw_media_limits_tightened", True)
+        setattr(formatter, "_aiarb_media_limits_tightened", True)
         # A target computed before the call is only a guess: the provider
         # may refuse it as well. It becomes reusable only once a call
         # completes, which _accept_media_rendition() records.
@@ -1071,14 +1071,14 @@ class AIArbAgent(Agent):
         if formatter is not None:
             wire_side = getattr(
                 formatter,
-                "_qwenpaw_last_wire_max_image_side",
+                "_aiarb_last_wire_max_image_side",
                 0,
             )
             if isinstance(wire_side, int) and not isinstance(wire_side, bool):
                 observed = wire_side
             wire_count = getattr(
                 formatter,
-                "_qwenpaw_last_wire_media_count",
+                "_aiarb_last_wire_media_count",
                 0,
             )
             if isinstance(wire_count, int) and not isinstance(
@@ -1091,7 +1091,7 @@ class AIArbAgent(Agent):
         # list (even an empty one) proves the request was formatted and shows
         # what it carried. Without it there is nothing to prove either way.
         formatted = isinstance(
-            getattr(formatter, "_qwenpaw_last_wire_media_summary", None),
+            getattr(formatter, "_aiarb_last_wire_media_summary", None),
             list,
         )
         if formatted and wire_images == 0:
@@ -1116,14 +1116,14 @@ class AIArbAgent(Agent):
         if formatter is None:
             return
         formatter.max_image_side, formatter.max_bytes = saved
-        setattr(formatter, "_qwenpaw_media_limits_tightened", False)
+        setattr(formatter, "_aiarb_media_limits_tightened", False)
 
     def _last_wire_request_had_audio(self) -> bool:
         """Return whether the last completed formatting emitted audio."""
         formatter = self._get_active_formatter()
         if formatter is None:
             return False
-        count = getattr(formatter, "_AIARB_last_wire_audio_count", 0)
+        count = getattr(formatter, "_aiarb_last_wire_audio_count", 0)
         return (
             isinstance(count, int)
             and not isinstance(count, bool)
@@ -1135,7 +1135,7 @@ class AIArbAgent(Agent):
         formatter = self._get_active_formatter()
         if formatter is None:
             return False
-        count = getattr(formatter, "_AIARB_last_wire_video_count", 0)
+        count = getattr(formatter, "_aiarb_last_wire_video_count", 0)
         return (
             isinstance(count, int)
             and not isinstance(count, bool)
@@ -1188,7 +1188,7 @@ class AIArbAgent(Agent):
         URLs: those requests carry no audio blocks and never reach the
         audio-strip retry.
         """
-        if QwenPawAgent._is_content_safety_error(exc):
+        if AIArbAgent._is_content_safety_error(exc):
             return False
         error_str = " ".join(str(exc).lower().split())
         status = extract_status_code(exc)
@@ -1278,7 +1278,7 @@ class AIArbAgent(Agent):
         """
         return (
             self._last_wire_request_had_video()
-            and QwenPawAgent._is_video_capability_error(exc)
+            and AIArbAgent._is_video_capability_error(exc)
         )
 
     @staticmethod
@@ -1463,7 +1463,7 @@ class AIArbAgent(Agent):
             not body_overflow
             and has_media
             and not self._is_generic_media_bad_request_error(exc)
-            and not QwenPawAgent._is_modality_specific_media_rejection(exc)
+            and not AIArbAgent._is_modality_specific_media_rejection(exc)
             and self._is_media_payload_rejection_error(exc)
         )
         if (body_overflow or media_rejection) and has_media:
@@ -1489,7 +1489,7 @@ class AIArbAgent(Agent):
             # active turn, which must not be deleted — the user is asking
             # about it. Shrink the request-scoped limits once and retry with
             # a smaller rendition instead of replaying the same rejection.
-            if QwenPawAgent._is_resize_ineffective_media_rejection(exc):
+            if AIArbAgent._is_resize_ineffective_media_rejection(exc):
                 # An animation or an image-count limit is not about bytes: a
                 # smaller rendition carries the same block, so this step would
                 # resend what was just refused. Go straight to the media-free
@@ -1848,10 +1848,10 @@ class AIArbAgent(Agent):
             )
             audio_count_retry = (
                 self._last_wire_request_had_audio()
-                and QwenPawAgent._is_audio_count_limit_error(e)
+                and AIArbAgent._is_audio_count_limit_error(e)
             )
             generic_bad_request_retry = (
-                QwenPawAgent._is_generic_media_bad_request_error(e)
+                AIArbAgent._is_generic_media_bad_request_error(e)
             )
             media_capability_retry = (
                 self._last_wire_request_had_media()
@@ -1924,7 +1924,7 @@ class AIArbAgent(Agent):
                     not generic_bad_request_retry
                     and not omitted
                     and not (
-                        QwenPawAgent._is_resize_ineffective_media_rejection(e)
+                        AIArbAgent._is_resize_ineffective_media_rejection(e)
                     )
                 ):
                     tightened_limits = self._tighten_media_limits()
@@ -2166,7 +2166,7 @@ class AIArbAgent(Agent):
         """Copy pending model-fallback notices onto an outgoing event.
 
         Consumers (Console SSE parsing and channel notifiers) read
-        ``AIARB_model_fallbacks``/``AIARB_actual_model`` from event
+        ``aiarb_model_fallbacks``/``aiarb_actual_model`` from event
         or message metadata; this is the only point where AIARB still
         owns the stream after agentscope's conversion dropped the
         model response metadata.
@@ -2180,11 +2180,11 @@ class AIArbAgent(Agent):
                 evt.metadata = metadata
             except (AttributeError, TypeError, ValueError):
                 return
-        metadata["AIARB_model_fallbacks"] = [
+        metadata["aiarb_model_fallbacks"] = [
             dict(event) for event in sink["events"]
         ]
         if sink.get("actual_model"):
-            metadata["AIARB_actual_model"] = dict(sink["actual_model"])
+            metadata["aiarb_actual_model"] = dict(sink["actual_model"])
 
     @staticmethod
     def _is_content_safety_error(exc: Exception) -> bool:
@@ -2295,7 +2295,7 @@ class AIArbAgent(Agent):
         rejection returns the same 400 until the media is repaired in the
         stored context (see the caller in :meth:`_reasoning`).
         """
-        if QwenPawAgent._is_content_safety_error(exc):
+        if AIArbAgent._is_content_safety_error(exc):
             return False
 
         error_str = " ".join(str(exc).lower().split())
@@ -2315,7 +2315,7 @@ class AIArbAgent(Agent):
             or _TOOL_PARAMETERS_PATH_RE.search(_structured_error_text(exc))
         ):
             return False
-        if QwenPawAgent._is_generic_media_bad_request_error(exc):
+        if AIArbAgent._is_generic_media_bad_request_error(exc):
             return True
         if not any(noun in error_str for noun in _MEDIA_PAYLOAD_MEDIA_NOUNS):
             return False

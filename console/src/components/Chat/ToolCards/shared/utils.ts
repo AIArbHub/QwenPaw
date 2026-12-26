@@ -635,7 +635,8 @@ export function stringifyResult(result: unknown): string {
  * status lines. This strips those transport headers so the member's real
  * speech can be rendered as a standalone chat bubble.
  */
-const _MEMBER_REPLY_META_LINE = /^\[(?:SESSION|TASK_ID|STATUS|TIMEOUT|FORK_BRANCH|FORK_FINALIZE_FAILED):.*\]$/;
+const _MEMBER_REPLY_META_LINE =
+  /^\[(?:SESSION|TASK_ID|STATUS|TIMEOUT|FORK_BRANCH|FORK_FINALIZE_FAILED):.*\]$/;
 const _MEMBER_REPLY_BOILERPLATE =
   /^(Task (?:completed|failed)\.?|Task is (?:still running|pending in queue)\.\.\.|Task submitted(?: successfully)?\.?|Task submitted, waiting to start\.\.\.|The subagent is working autonomously.*|Wait at least \d+ seconds.*|Do NOT poll immediately.*|Worktree cleanup is not automatic.*)$/i;
 
@@ -651,4 +652,3 @@ export function extractMemberReply(raw: string): string {
   }
   return kept.join("\n").trim();
 }
-

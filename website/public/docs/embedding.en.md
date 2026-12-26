@@ -128,10 +128,10 @@ The configuration lives at `running.reme_light_memory_config.embedding_model_con
 | `backend`              | Credentials and endpoint                | Notes                                                                                             |
 | ---------------------- | --------------------------------------- | ------------------------------------------------------------------------------------------------- |
 | `openai`               | `api_key` required; optional `base_url` | OpenAI and OpenAI-compatible text embedding services; the only backend that uses `use_dimensions` |
-| `dashscope`            | `api_key` required                      | The model name selects the text or multimodal API path; AIARB currently sends only text         |
+| `dashscope`            | `api_key` required                      | The model name selects the text or multimodal API path; AIARB currently sends only text           |
 | `dashscope_multimodal` | `api_key` required                      | Uses the same adapter as `dashscope`; does not automatically read multimodal files                |
 | `gemini`               | `api_key` required                      | Currently receives only text, does not expose `task_type`, and does not use `base_url`            |
-| `ollama`               | No API key; `base_url` is the `host`    | Local or self-hosted text embedding service; the AIARB process must be able to reach it         |
+| `ollama`               | No API key; `base_url` is the `host`    | Local or self-hosted text embedding service; the AIARB process must be able to reach it           |
 
 ### Fields
 

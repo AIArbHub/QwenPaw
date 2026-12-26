@@ -11,8 +11,10 @@ from types import SimpleNamespace
 
 import pytest
 
-from aiarb.agents.context.scroll import sync as scroll_sync
 from aiarb.agents.context.scroll.history import HistoryStore
+from aiarb.agents.context.scroll.sync import MIGRATION_KEY
+from aiarb.agents.context.types import LogEntry
+from aiarb.app.workspace import service_factories
 
 
 @pytest.mark.asyncio
@@ -21,13 +23,6 @@ async def test_agent_migration_cancellation_drains_worker(
     monkeypatch,
 ) -> None:
     """A populated legacy DB may build its date index in a worker thread."""
-    monkeypatch.setattr(
-        "aiarb.envs.load_envs_into_environ",
-        lambda: None,
-    )
-    app_module = importlib.import_module("aiarb.app._app")
-    startup_helper = app_module._sync_scroll_history_on_startup
-
     db_path = tmp_path / "history.db"
     legacy = HistoryStore(db_path)
     with legacy._conn:  # pylint: disable=protected-access
@@ -41,6 +36,7 @@ async def test_agent_migration_cancellation_drains_worker(
             ],
         )
     legacy.close()
+    history = HistoryStore(db_path)
 
     started = threading.Event()
     stopped = threading.Event()

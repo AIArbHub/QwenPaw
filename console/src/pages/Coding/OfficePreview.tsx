@@ -154,17 +154,15 @@ function XlsxPreview({
       try {
         const wb = XLSX.read(arrayBuffer, { type: "array" });
         workbookRef.current = wb;
-        const sheetList: SheetData[] = wb.SheetNames.map(
-          (name: string) => {
-            const ws = wb.Sheets[name];
-            const rows = XLSX.utils.sheet_to_json(ws, {
-              header: 1,
-              blankrows: false,
-              defval: "",
-            }) as string[][];
-            return { name, rows };
-          },
-        );
+        const sheetList: SheetData[] = wb.SheetNames.map((name: string) => {
+          const ws = wb.Sheets[name];
+          const rows = XLSX.utils.sheet_to_json(ws, {
+            header: 1,
+            blankrows: false,
+            defval: "",
+          }) as string[][];
+          return { name, rows };
+        });
         setSheets(sheetList);
         setActiveSheet(0);
         setEditedCells({});
@@ -276,9 +274,7 @@ function XlsxPreview({
             <button
               key={sheet.name}
               type="button"
-              className={
-                idx === activeSheet ? officeStyles.sheetTabActive : ""
-              }
+              className={idx === activeSheet ? officeStyles.sheetTabActive : ""}
               onClick={() => setActiveSheet(idx)}
             >
               {sheet.name}
@@ -399,18 +395,14 @@ function DocxPreview({
         if (node.nodeType === Node.TEXT_NODE) {
           const text = node.textContent ?? "";
           if (text.trim()) {
-            paragraphs.push(
-              new Paragraph({ children: [new TextRun(text)] }),
-            );
+            paragraphs.push(new Paragraph({ children: [new TextRun(text)] }));
           }
           return;
         }
         if (node.nodeName === "P" || node.nodeName === "DIV") {
           const text = node.textContent ?? "";
           if (text.trim()) {
-            paragraphs.push(
-              new Paragraph({ children: [new TextRun(text)] }),
-            );
+            paragraphs.push(new Paragraph({ children: [new TextRun(text)] }));
           }
           return;
         }
@@ -423,9 +415,7 @@ function DocxPreview({
               .map((c) => c.textContent ?? "")
               .join("\t");
             if (text.trim()) {
-              paragraphs.push(
-                new Paragraph({ children: [new TextRun(text)] }),
-              );
+              paragraphs.push(new Paragraph({ children: [new TextRun(text)] }));
             }
           });
           return;
@@ -513,9 +503,9 @@ function PptxPreview({
     binaryUrl,
     root,
   );
-  const [slides, setSlides] = useState<
-    { title: string; bullets: string[] }[]
-  >([]);
+  const [slides, setSlides] = useState<{ title: string; bullets: string[] }[]>(
+    [],
+  );
 
   useEffect(() => {
     if (!arrayBuffer) return;
@@ -620,9 +610,7 @@ function LegacyPreview({
         {t("files.legacyFormat") ??
           "Legacy Office format (.doc/.ppt) cannot be previewed in browser."}
       </p>
-      <p className={officeStyles.legacyFileName}>
-        {filePath.split("/").pop()}
-      </p>
+      <p className={officeStyles.legacyFileName}>{filePath.split("/").pop()}</p>
       {onDownload && (
         <button
           type="button"

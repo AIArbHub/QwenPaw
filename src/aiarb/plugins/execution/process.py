@@ -588,7 +588,7 @@ class PluginProcess:
         )
 
     def _worker_path(self, spec: PluginLaunchSpec) -> Path:
-        return Path(spec.support_root) / "qwenpaw/plugins/execution/worker.py"
+        return Path(spec.support_root) / "aiarb/plugins/execution/worker.py"
 
     def _make_peer(self, transport: FramedTransport) -> RpcPeer:
         return RpcPeer(transport)

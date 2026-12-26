@@ -563,7 +563,7 @@ class TestCheckActiveLlm:
         monkeypatch.setattr(
             dc.ProviderManager,
             "get_instance",
-            staticmethod(lambda: _Mgr(_Slot("qwenpaw-local", "m"), prov)),
+            staticmethod(lambda: _Mgr(_Slot("aiarb-local", "m"), prov)),
         )
         monkeypatch.setattr(
             dc,
@@ -777,7 +777,7 @@ class TestRunDoctorChecks:
         assert "=== Active LLM ===" in out
         assert "=== API ===" in out
 
-    @pytest.mark.parametrize("provider_id", ["qwenpaw-local", "copaw-local"])
+    @pytest.mark.parametrize("provider_id", ["aiarb-local", "copaw-local"])
     @pytest.mark.parametrize("deep", [False, True])
     def test_missing_plugin_provider_fails_doctor(
         self,

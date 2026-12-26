@@ -66,6 +66,11 @@ class CodexAppServerClient:
     @property
     def binary_resolution(self) -> CodexBinaryResolution | None:
         """Return the current executable resolution and source."""
+        # Sync callers (adapter capability probes) still expect discovery on
+        # read; async paths refresh through ``resolve`` at an operation
+        # boundary instead.
+        if self._resolution is None:
+            self._resolution = resolve_codex_binary_info(self._binary)
         return self._resolution
 
     async def resolve(self) -> CodexBinaryResolution | None:

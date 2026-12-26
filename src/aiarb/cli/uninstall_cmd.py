@@ -32,7 +32,8 @@ def _remove_path_entry(profile: Path) -> bool:
     text = profile.read_text()
     # Remove the "# AIArb" comment line and the export PATH line
     cleaned = re.sub(
-        r"\n?# AIArb\nexport PATH=\"\$HOME/\.aiarb/bin:\$PATH\"\n?",
+        r"\n?# (?:AIArb|QwenPaw)\n"
+        r"export PATH=\"\$HOME/\.(?:aiarb|qwenpaw)/bin:\$PATH\"\n?",
         "\n",
         text,
     )

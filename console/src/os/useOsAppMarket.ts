@@ -134,8 +134,7 @@ export function useOsAppMarket({ onInstalled }: UseOsAppMarketOptions) {
   }, []);
 
   const isCompatible = useCallback(
-    (entry: MarketPluginEntry) =>
-      isMarketPluginCompatible(entry, aiarbVersion),
+    (entry: MarketPluginEntry) => isMarketPluginCompatible(entry, aiarbVersion),
     [aiarbVersion],
   );
 

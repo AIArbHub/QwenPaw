@@ -55,7 +55,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           ref: ${{ github.workflow_sha }}
-          sparse-checkout: src/qwenpaw/security
+          sparse-checkout: src/aiarb/security
           persist-credentials: false
 
       - name: Download dist artifacts

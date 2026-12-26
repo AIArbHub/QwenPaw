@@ -25,10 +25,10 @@ from PyInstaller.utils.hooks import (
 
 REPO_ROOT = Path(SPECPATH).parent.parent
 
-SRC = REPO_ROOT / "src" / "qwenpaw"
-MAIL_MCP_SRC = REPO_ROOT / "packages" / "qwenpawmail-mcp" / "src"
+SRC = REPO_ROOT / "src" / "aiarb"
+MAIL_MCP_SRC = REPO_ROOT / "packages" / "aiarbmail-mcp" / "src"
 _external_channel_modules = tuple(
-    "qwenpaw.app.channels." + row["channel_key"]
+    "aiarb.app.channels." + row["channel_key"]
     for row in runpy.run_path(
         str(SRC / "plugins/official_channel_catalog.py")
     )["OFFICIAL_CHANNELS"]
@@ -64,7 +64,7 @@ def collect_tree(source_dir, target_dir):
 
 
 # Match the legacy desktop package: the FastAPI backend serves the web console
-# from qwenpaw/console, so Tauri can navigate to the backend-hosted same-origin
+# from aiarb/console, so Tauri can navigate to the backend-hosted same-origin
 # console after the sidecar is ready.
 CONSOLE_DIST = REPO_ROOT / "console" / "dist"
 if not (CONSOLE_DIST / "index.html").is_file():
@@ -74,28 +74,28 @@ if not (CONSOLE_DIST / "index.html").is_file():
     )
 
 _data_dirs = [
-    ("agents/skills", "qwenpaw/agents/skills"),
-    ("agents/md_files", "qwenpaw/agents/md_files"),
+    ("agents/skills", "aiarb/agents/skills"),
+    ("agents/md_files", "aiarb/agents/md_files"),
     (
         "agents/context/visual_compression/assets",
-        "qwenpaw/agents/context/visual_compression/assets",
+        "aiarb/agents/context/visual_compression/assets",
     ),
-    ("tokenizer", "qwenpaw/tokenizer"),
-    ("security/tool_guard/rules", "qwenpaw/security/tool_guard/rules"),
-    ("security/skill_scanner/rules", "qwenpaw/security/skill_scanner/rules"),
-    ("security/skill_scanner/data", "qwenpaw/security/skill_scanner/data"),
-    ("providers/data", "qwenpaw/providers/data"),
+    ("tokenizer", "aiarb/tokenizer"),
+    ("security/tool_guard/rules", "aiarb/security/tool_guard/rules"),
+    ("security/skill_scanner/rules", "aiarb/security/skill_scanner/rules"),
+    ("security/skill_scanner/data", "aiarb/security/skill_scanner/data"),
+    ("providers/data", "aiarb/providers/data"),
 ]
 datas = [
     (str(SRC / src), dst) for src, dst in _data_dirs if (SRC / src).is_dir()
 ]
-datas.append((str(REPO_ROOT / "plugins/hub"), "qwenpaw/plugins/bundled/hub"))
+datas.append((str(REPO_ROOT / "plugins/hub"), "aiarb/plugins/bundled/hub"))
 # Keep the offline, opt-in MCP payload identical to wheel package data. Do not
 # copy the whole author tree (which may contain node_modules or build caches).
 _packaging = tomllib.loads((REPO_ROOT / "pyproject.toml").read_text())[
     "tool"
 ]["setuptools"]
-_optional_package = "qwenpaw.plugins.bundled.optional.mcp"
+_optional_package = "aiarb.plugins.bundled.optional.mcp"
 _optional_source = REPO_ROOT / _packaging["package-dir"][_optional_package]
 for _pattern in _packaging["package-data"][_optional_package]:
     for _path in sorted(_optional_source.glob(_pattern)):
@@ -112,19 +112,19 @@ for _pattern in _packaging["package-data"][_optional_package]:
 datas.append(
     (
         str(REPO_ROOT / "plugins/provider"),
-        "qwenpaw/plugins/bundled/provider",
+        "aiarb/plugins/bundled/provider",
     )
 )
-datas += collect_tree(CONSOLE_DIST, "qwenpaw/console")
+datas += collect_tree(CONSOLE_DIST, "aiarb/console")
 # Ship the SDK adapter as source data, without analysing its optional imports.
 datas += collect_tree(
     REPO_ROOT / "plugins/transcription/local-whisper",
-    "qwenpaw/plugins/bundled/transcription/local-whisper",
+    "aiarb/plugins/bundled/transcription/local-whisper",
 )
 datas.append(
     (
         str(SRC / "browser/control_link/injected/engine.js"),
-        "qwenpaw/browser/control_link/injected",
+        "aiarb/browser/control_link/injected",
     ),
 )
 
@@ -153,22 +153,22 @@ for relative in (
     "utils/sqlite_uri.py",
 ):
     datas.append(
-        (str(SRC / relative), str(Path("qwenpaw") / Path(relative).parent)),
+        (str(SRC / relative), str(Path("aiarb") / Path(relative).parent)),
     )
 
 # The dependency gate needs complete host metadata, not only the packages
-# that query their own versions. Both desktop builds install qwenpaw[full].
+# that query their own versions. Both desktop builds install aiarb[full].
 # Optional Harness runtimes remain outside that dependency graph.
 datas += runpy.run_path(str(Path(SPECPATH) / "collect_runtime_metadata.py"))[
     "collect_runtime_metadata"
 ](
-    ["qwenpaw[full]"],
+    ["aiarb[full]"],
     copy_metadata,
 )
 
 # Preserve metadata for historical optional integrations when installed.
 _metadata_pkgs = [
-    "qwenpaw",
+    "aiarb",
     "fastmcp",
     "mcp",
     "httpx",
@@ -209,10 +209,10 @@ a = Analysis(
         # Optional PyTorch imports this stdlib module after installation.
         "pickletools",
         # Bundled Hub entrypoints are plugin data, not statically imported.
-        "qwenpaw.market.providers.qwenpaw",
-        "qwenpaw.market.providers.clawhub",
-        "qwenpaw.market.providers.modelscope",
-        "qwenpaw.market.providers.aliyun",
+        "aiarb.market.providers.aiarb",
+        "aiarb.market.providers.clawhub",
+        "aiarb.market.providers.modelscope",
+        "aiarb.market.providers.aliyun",
         # uvicorn internals (not auto-discovered by PyInstaller)
         "uvicorn.logging",
         "uvicorn.loops",
@@ -225,32 +225,32 @@ a = Analysis(
         "uvicorn.lifespan",
         "uvicorn.lifespan.on",
         # All CLI sub-commands (dynamically loaded by Click)
-        *collect_submodules("qwenpaw.cli"),
+        *collect_submodules("aiarb.cli"),
         # The mail MCP package lives under a second setuptools source root.
-        *collect_submodules("qwenpawmail_mcp"),
+        *collect_submodules("aiarbmail_mcp"),
         # External runtimes live in the authenticated readable ZIP resources.
         # Keep common host/QR services and Console in the frozen host.
         *collect_submodules(
-            "qwenpaw.app.channels", filter=core_channel_module
+            "aiarb.app.channels", filter=core_channel_module
         ),
-        # Console channel — required by qwenpaw.app.channels.registry but
+        # Console channel — required by aiarb.app.channels.registry but
         # loaded via importlib.import_module(".console", ...), so PyInstaller
         # cannot discover it. Without this entry the desktop bundle fails to
-        # start with ModuleNotFoundError on qwenpaw.app.channels.console.channel.
-        "qwenpaw.app.channels.console",
+        # start with ModuleNotFoundError on aiarb.app.channels.console.channel.
+        "aiarb.app.channels.console",
         # ACP runner support is lazily imported by delegate_external_agent.
-        *collect_submodules("qwenpaw.agents.acp"),
+        *collect_submodules("aiarb.agents.acp"),
         # PawApp SDK modules are imported by installed app plugins at runtime.
-        *collect_submodules("qwenpaw.pawapp"),
+        *collect_submodules("aiarb.pawapp"),
         # ASGI app entry points
-        "qwenpaw.app._app",
-        "qwenpaw.app.multi_agent_manager",
-        "qwenpaw.app.chats",
-        "qwenpaw.app.task_tracker",
-        "qwenpaw.runtime.commands",
-        # Backup modules are exposed through qwenpaw.backup.__getattr__, which
+        "aiarb.app._app",
+        "aiarb.app.multi_agent_manager",
+        "aiarb.app.chats",
+        "aiarb.app.task_tracker",
+        "aiarb.runtime.commands",
+        # Backup modules are exposed through aiarb.backup.__getattr__, which
         # PyInstaller cannot discover from static imports.
-        *collect_submodules("qwenpaw.backup"),
+        *collect_submodules("aiarb.backup"),
         # ReMe loads these plugin backends from plugin.yaml targets exposed by
         # distribution entry points, which are invisible to static analysis.
         *collect_submodules("reme_auto_fin"),
@@ -283,7 +283,7 @@ a = Analysis(
         "torchaudio",
         "torchvision",
         "triton",
-        "qwenpaw.harnesses",
+        "aiarb.harnesses",
         "openai_codex",
         "codex_cli_bin",
         "qoder_agent_sdk",

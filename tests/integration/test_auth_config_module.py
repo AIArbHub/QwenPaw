@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
 """Integration tests for Auth & config utils internals.
 
-Covers src/qwenpaw/app/auth.py (207 uncovered) and
-src/qwenpaw/config/utils.py (290 uncovered).
+Covers src/aiarb/app/auth.py (207 uncovered) and
+src/aiarb/config/utils.py (290 uncovered).
 """
 
 from __future__ import annotations

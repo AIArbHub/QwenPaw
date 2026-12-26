@@ -12,9 +12,9 @@ from types import SimpleNamespace
 import pytest
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
-SPEC_PATH = REPO_ROOT / "scripts" / "pack-tauri" / "qwenpaw.spec"
+SPEC_PATH = REPO_ROOT / "scripts" / "pack-tauri" / "aiarb.spec"
 WHISPER_SOURCE = Path("plugins/transcription/local-whisper")
-WHISPER_BUNDLE = Path("qwenpaw/plugins/bundled/transcription/local-whisper")
+WHISPER_BUNDLE = Path("aiarb/plugins/bundled/transcription/local-whisper")
 
 
 def _collected_submodule_packages() -> set[str]:
@@ -129,25 +129,25 @@ def _load_spec_function(name: str):
 
 
 def test_desktop_spec_collects_pawapp_sdk_for_runtime_loaded_plugins():
-    assert "qwenpaw.pawapp" in _collected_submodule_packages()
+    assert "aiarb.pawapp" in _collected_submodule_packages()
 
 
-def test_desktop_spec_collects_qwenpawmail_from_nested_source_root():
-    assert "qwenpawmail_mcp" in _collected_submodule_packages()
+def test_desktop_spec_collects_aiarbmail_from_nested_source_root():
+    assert "aiarbmail_mcp" in _collected_submodule_packages()
     assert "MAIL_MCP_SRC" in _analysis_path_names()
 
 
 def test_desktop_spec_collects_provider_catalog_data():
     assert (
         "providers/data",
-        "qwenpaw/providers/data",
+        "aiarb/providers/data",
     ) in _data_directories()
 
 
 def test_desktop_spec_collects_visual_compression_assets():
     assert (
         "agents/context/visual_compression/assets",
-        "qwenpaw/agents/context/visual_compression/assets",
+        "aiarb/agents/context/visual_compression/assets",
     ) in _data_directories()
 
 
@@ -240,10 +240,10 @@ def test_desktop_spec_reaches_analysis_without_vendor_sdks(
     # Exercise the production full extra with a small set of installed packages.
     project = tomllib.loads((REPO_ROOT / "pyproject.toml").read_text("utf-8"))
     full = project["project"]["optional-dependencies"]["full"]
-    metadata = tmp_path / "qwenpaw-0.0.0.dist-info"
+    metadata = tmp_path / "aiarb-0.0.0.dist-info"
     metadata.mkdir()
     (metadata / "METADATA").write_text(
-        "Metadata-Version: 2.1\nName: qwenpaw\nVersion: 0.0.0\n"
+        "Metadata-Version: 2.1\nName: aiarb\nVersion: 0.0.0\n"
         "Provides-Extra: local\n"
         "Provides-Extra: full\n"
         "Requires-Dist: openai; extra == 'full'\n"
@@ -261,7 +261,7 @@ def test_desktop_spec_reaches_analysis_without_vendor_sdks(
     staged_root = tmp_path / "repo"
     staged_pack = staged_root / "scripts" / "pack-tauri"
     staged_pack.mkdir(parents=True)
-    for name in ("qwenpaw.spec", "collect_runtime_metadata.py"):
+    for name in ("aiarb.spec", "collect_runtime_metadata.py"):
         (staged_pack / name).symlink_to(SPEC_PATH.parent / name)
     (staged_root / "pyproject.toml").symlink_to(REPO_ROOT / "pyproject.toml")
     for name in ("src", "packages", "plugins"):
@@ -287,7 +287,7 @@ def test_desktop_spec_reaches_analysis_without_vendor_sdks(
 
     with pytest.raises(ReachedAnalysis):
         runpy.run_path(
-            str(staged_pack / "qwenpaw.spec"),
+            str(staged_pack / "aiarb.spec"),
             init_globals={
                 "SPECPATH": str(staged_pack),
                 "Analysis": stop_at_analysis,

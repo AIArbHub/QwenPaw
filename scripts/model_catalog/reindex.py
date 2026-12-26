@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-DATA = ROOT / f"src/qwenpaw/providers/data"
+DATA = ROOT / f"src/aiarb/providers/data"
 
 
 def main() -> None:

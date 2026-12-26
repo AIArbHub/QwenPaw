@@ -13,10 +13,10 @@ inside the Chrome you already use and are already signed in to.
 
 ## Two kinds of browser
 
-| Which browser          | What it is                                                              | Requirement                              |
-| ---------------------- | ----------------------------------------------------------------------- | ---------------------------------------- |
+| Which browser          | What it is                                                            | Requirement                              |
+| ---------------------- | --------------------------------------------------------------------- | ---------------------------------------- |
 | **Standalone browser** | AIArb launches its own Chromium, isolated from your everyday browsing | None                                     |
-| **Your own Chrome**    | Works in tabs of your signed-in Chrome, visible to you the whole time   | Install the [Chrome extension](./chrome) |
+| **Your own Chrome**    | Works in tabs of your signed-in Chrome, visible to you the whole time | Install the [Chrome extension](./chrome) |
 
 Both use the same `browser` tool and the same SDK, so the Agent writes exactly
 the same code. The only difference is whose browser and whose signed-in session
@@ -91,7 +91,7 @@ unaffected by this setting.
 
 | Value            | Behaviour                                                                                         |
 | ---------------- | ------------------------------------------------------------------------------------------------- |
-| `auto` (default) | AIArb launches and manages a Chromium                                                           |
+| `auto` (default) | AIArb launches and manages a Chromium                                                             |
 | `launch`         | Same as `auto`, stated explicitly                                                                 |
 | `managed_cdp`    | Launch a Chromium with a debugging port and control it over CDP; see `cdp_port`, `0` auto-assigns |
 | `connect_cdp`    | Connect to an already running CDP endpoint; `cdp_url` must also be set                            |

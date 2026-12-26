@@ -117,7 +117,7 @@
         "title": "Homeserver",
         "type": "string",
         "default": "",
-        "x-qwenpaw-normalizer": "strip_trailing_slash"
+        "x-AIARB-normalizer": "strip_trailing_slash"
       },
       "user_id": {
         "title": "User Id",

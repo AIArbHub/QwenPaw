@@ -50,7 +50,7 @@ def test_scoped_cookie_cannot_read_core_or_another_app(monkeypatch):
     registry.register_http_router("my_app", router, prefix="/agents")
     registry.register_http_router("other_app", router, prefix="/other")
     headers = {
-        "X-QwenPaw-Runtime-Token": "boundary",
+        "X-AIARB-Runtime-Token": "boundary",
         PAWAPP_SCOPE_HEADER: "my_app",
     }
     with TestClient(app) as client:

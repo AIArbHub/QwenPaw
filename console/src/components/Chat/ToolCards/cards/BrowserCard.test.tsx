@@ -193,9 +193,7 @@ describe("BrowserCard", () => {
 
   it("shows the tool output as a text block", () => {
     render(
-      <BrowserCard
-        content={createContent({ result: "page title: AIArb" })}
-      />,
+      <BrowserCard content={createContent({ result: "page title: AIArb" })} />,
     );
 
     const block = screen.getByTestId("block-Output");

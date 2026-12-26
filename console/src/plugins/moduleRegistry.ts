@@ -5,9 +5,11 @@
  *
  * How it works:
  * 1. Host app calls moduleRegistry.register() at startup to register all @patchable modules
- * 2. Plugins access and modify module exports via window.AIArb.modules
+ * 2. Plugins access and modify module exports via window.AIARB.modules
  * 3. Host code accesses modules via moduleRegistry.get/call to ensure using plugin-modified versions
  */
+
+import type { WindowNamespace } from "./hostExternals";
 
 export interface ModuleRegistry {
   /**
@@ -125,14 +127,14 @@ class ModuleRegistryImpl implements ModuleRegistry {
 
 export const moduleRegistry = new ModuleRegistryImpl();
 
-// Expose to window.AIArb.modules (for plugin use)
-// Set during initialization
+// Expose to window.AIARB.modules (for plugin use).
+// `window.AIArb` is kept as an alias for runtime-loaded plugin bundles.
+// Set during initialization, before installHostExternals() may run.
 if (typeof window !== "undefined") {
-  if (!window.AIArb) {
-    (window as any).AIArb = {};
-  }
+  const ns = window.AIARB ?? ((window as any).AIARB = {} as WindowNamespace);
+  if ((window as any).AIArb !== ns) (window as any).AIArb = ns;
 
-  Object.defineProperty(window.AIArb, "modules", {
+  Object.defineProperty(ns, "modules", {
     value: moduleRegistry.modules,
     configurable: true,
     enumerable: true,

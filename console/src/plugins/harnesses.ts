@@ -7,12 +7,12 @@ import { getApiToken, getApiUrl } from "../api/config";
 import type {
   HarnessSettingsProps,
   HarnessFrontendExtension,
-} from "./types/AIArb";
+} from "./types/aiarb";
 
 export type {
   HarnessSettingsProps,
   HarnessFrontendExtension,
-} from "./types/AIArb";
+} from "./types/aiarb";
 
 export interface HarnessBackendDescriptor {
   id: string;

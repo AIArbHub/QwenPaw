@@ -22,7 +22,7 @@ from qwenpaw.agents.acp.server import (
     _EnvelopeTracker,
     ACP_AGENT_META_KEY,
     ACP_ERROR_META_KEY,
-    QwenPawACPAgent,
+    AIArbACPAgent,
 )
 
 
@@ -120,7 +120,7 @@ async def _drain(conn: _FakeConn, *, timeout: float = 5.0) -> None:
 
 
 def test_build_available_commands_set():
-    agent = object.__new__(QwenPawACPAgent)
+    agent = object.__new__(AIArbACPAgent)
     agent._workspace = None
     commands = agent._build_available_commands()
     names = {c.name for c in commands}
@@ -163,7 +163,7 @@ async def test_registered_help_text_command_is_executed_and_advertised():
     assert executed == ["hello"]
 
     # Auto-advertised through ACP without touching any advertise map.
-    agent = object.__new__(QwenPawACPAgent)
+    agent = object.__new__(AIArbACPAgent)
     agent._workspace = SimpleNamespace(
         plugins=SimpleNamespace(slash_command_registry=registry),
     )
@@ -184,7 +184,7 @@ async def mcp_host(tmp_path):
 
 
 async def test_new_session_advertises_commands(mcp_host):
-    agent = QwenPawACPAgent(agent_id="default")
+    agent = AIArbACPAgent(agent_id="default")
     conn = _FakeConn()
     agent.on_connect(conn)
 
@@ -207,7 +207,7 @@ async def test_new_session_advertises_commands(mcp_host):
 
 
 async def test_load_session_advertises_commands(mcp_host):
-    agent = QwenPawACPAgent(agent_id="default")
+    agent = AIArbACPAgent(agent_id="default")
     conn = _FakeConn()
     agent.on_connect(conn)
 
@@ -224,7 +224,7 @@ async def test_load_session_advertises_commands(mcp_host):
 
 
 async def test_new_session_reports_agent_id_in_meta(monkeypatch):
-    agent = QwenPawACPAgent(agent_id="my-agent")
+    agent = AIArbACPAgent(agent_id="my-agent")
     monkeypatch.setattr(agent, "_require_mcp", AsyncMock())
     monkeypatch.setattr(agent, "_advertise_commands", AsyncMock())
     conn = _FakeConn()
@@ -244,7 +244,7 @@ async def test_prompt_passes_resolved_agent_id_to_runtime(monkeypatch):
             if self.request is None:
                 yield None
 
-    agent = QwenPawACPAgent(agent_id="my-agent")
+    agent = AIArbACPAgent(agent_id="my-agent")
     monkeypatch.setattr(agent, "_require_mcp", AsyncMock())
     conn = _FakeConn()
     workspace = _FakeWorkspace()
@@ -266,7 +266,7 @@ async def test_prompt_passes_resolved_agent_id_to_runtime(monkeypatch):
 async def test_report_prompt_error_is_sent_to_client():
     from qwenpaw.exceptions import AppBaseException
 
-    agent = QwenPawACPAgent(agent_id="default")
+    agent = AIArbACPAgent(agent_id="default")
     conn = _FakeConn()
     agent.on_connect(conn)
 
@@ -286,7 +286,7 @@ async def test_report_prompt_error_is_sent_to_client():
 
 
 async def test_report_prompt_error_hides_unexpected_exception_details():
-    agent = QwenPawACPAgent(agent_id="default")
+    agent = AIArbACPAgent(agent_id="default")
     conn = _FakeConn()
     agent.on_connect(conn)
 
@@ -299,14 +299,14 @@ async def test_report_prompt_error_hides_unexpected_exception_details():
     assert "invalid api key" not in update.content.text
     assert "secret-token" not in update.content.text
     assert update.content.text == (
-        "Error: QwenPaw failed to process the request. "
+        "Error: AIARB failed to process the request. "
         "Check server logs for details."
     )
     assert update.field_meta == {ACP_ERROR_META_KEY: True}
 
 
 async def test_report_prompt_error_shows_details_for_local_diagnostics():
-    agent = QwenPawACPAgent(agent_id="default", local_diagnostics=True)
+    agent = AIArbACPAgent(agent_id="default", local_diagnostics=True)
     conn = _FakeConn()
     agent.on_connect(conn)
 
@@ -339,7 +339,7 @@ async def test_approval_bridge_resolves_pending_approval(monkeypatch):
         approval_svc,
     )
 
-    agent = QwenPawACPAgent(agent_id="default")
+    agent = AIArbACPAgent(agent_id="default")
     conn = _ApprovalConn()
     agent.on_connect(conn)
 
@@ -430,7 +430,7 @@ async def test_approval_bridge_resolves_pattern_scope(monkeypatch):
         approval_svc,
     )
 
-    agent = QwenPawACPAgent(agent_id="default")
+    agent = AIArbACPAgent(agent_id="default")
     conn = _ApprovalConn(option_id="allow_always")
     agent.on_connect(conn)
 
@@ -518,7 +518,7 @@ async def test_approval_bridge_expires_when_pending_times_out(
         approval_svc,
     )
 
-    agent = QwenPawACPAgent(agent_id="default")
+    agent = AIArbACPAgent(agent_id="default")
     conn = _HangingApprovalConn()
     agent.on_connect(conn)
 
@@ -600,7 +600,7 @@ async def test_approval_bridge_survives_wait_for_timeout(monkeypatch):
         approval_svc,
     )
 
-    agent = QwenPawACPAgent(agent_id="default")
+    agent = AIArbACPAgent(agent_id="default")
     conn = _HangingApprovalConn()
     agent.on_connect(conn)
 
@@ -660,7 +660,7 @@ async def test_approval_bridge_survives_wait_for_timeout(monkeypatch):
 def test_acp_bootstrap_includes_runtime_slash_commands():
     from qwenpaw.app.app_services import AppServiceManager
 
-    kwargs = QwenPawACPAgent._build_bootstrap_kwargs(AppServiceManager())
+    kwargs = AIArbACPAgent._build_bootstrap_kwargs(AppServiceManager())
     command_names = {
         spec.name for spec in kwargs.get("builtin_command_specs", [])
     }
@@ -753,7 +753,7 @@ def test_usage_meta_includes_model(monkeypatch):
         ),
     )
 
-    assert QwenPawACPAgent._pop_session_usage("sess-usage") == {
+    assert AIArbACPAgent._pop_session_usage("sess-usage") == {
         "usage": {
             "inputTokens": 12,
             "outputTokens": 34,
@@ -789,7 +789,7 @@ def test_usage_meta_includes_context_size(monkeypatch):
     # The model context window and the compaction threshold flow through so the
     # TUI can render occupancy (inputTokens / contextSize) and mark the point
     # where context starts getting evicted.
-    meta = QwenPawACPAgent._pop_session_usage("sess-usage")
+    meta = AIArbACPAgent._pop_session_usage("sess-usage")
     assert meta["usage"]["inputTokens"] == 123_000
     assert meta["usage"]["contextSize"] == 1_000_000
     assert meta["usage"]["compactRatio"] == 0.8
@@ -820,7 +820,7 @@ async def test_emit_usage_emits_usage_update_with_threshold(monkeypatch):
             },
         ),
     )
-    agent = QwenPawACPAgent(agent_id="default")
+    agent = AIArbACPAgent(agent_id="default")
     conn = _FakeConn()
     agent.on_connect(conn)
 
@@ -852,7 +852,7 @@ async def test_emit_usage_clears_bar_when_window_unknown(monkeypatch):
             },
         ),
     )
-    agent = QwenPawACPAgent(agent_id="default")
+    agent = AIArbACPAgent(agent_id="default")
     conn = _FakeConn()
     agent.on_connect(conn)
 

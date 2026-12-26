@@ -26,7 +26,11 @@ function readPrefs(): BuiltinUpdatePrefs {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return DEFAULT_PREFS;
     const parsed = JSON.parse(raw);
-    if (parsed?.policy === "safe_update" || parsed?.policy === "ask" || parsed?.policy === "never") {
+    if (
+      parsed?.policy === "safe_update" ||
+      parsed?.policy === "ask" ||
+      parsed?.policy === "never"
+    ) {
       return { policy: parsed.policy };
     }
   } catch {

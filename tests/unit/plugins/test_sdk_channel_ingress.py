@@ -211,8 +211,8 @@ async def test_real_ingress_two_workspaces_updates_close_and_lifecycle(
                     {},
                     signed(url, "key-two"),
                     {
-                        "X-Qwenpaw-Ingress-Token": "forged",
-                        "X-Qwenpaw-Ingress-Original-URL": url,
+                        "X-AIARB-Ingress-Token": "forged",
+                        "X-AIARB-Ingress-Original-URL": url,
                     },
                 ):
                     await expect_post(url, 403, headers=headers)

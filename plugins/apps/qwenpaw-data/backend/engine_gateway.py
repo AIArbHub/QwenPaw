@@ -210,7 +210,10 @@ class EngineGateway:
         validated_path = self._validate_path(path)
         client = self._require_client()
         token = (
-            os.getenv("QWENPAW_DATA_ENGINE_TOKEN", "").strip()
+            (
+                os.getenv("AIARB_DATA_ENGINE_TOKEN", "").strip()
+                or os.getenv("QWENPAW_DATA_ENGINE_TOKEN", "").strip()
+            )
             if self._service.is_external
             else self._managed_token
         )

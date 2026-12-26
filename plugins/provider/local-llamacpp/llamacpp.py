@@ -489,7 +489,7 @@ class LlamaCppBackend(BinaryDownloads):
             raise RuntimeError(
                 "Piccolo requires a llama.cpp runtime with Piccolo SystemOne "
                 "and bidirectional prompt attention support. "
-                "Update the inference engine in Models > QwenPaw Local.",
+                "Update the inference engine in Models > AIArb Local.",
             )
 
     async def shutdown_server(self) -> None:

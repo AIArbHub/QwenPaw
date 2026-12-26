@@ -63,8 +63,10 @@ function createChatUiNamespace(provider: AppIdProvider): PawChatUiNamespace {
     sender: {
       set: (partial: Record<string, unknown>) =>
         requireChat().sender.set(resolveAppId(provider), partial),
-      addPrefix: (node: React.ReactNode, opts?: { id?: string; order?: number }) =>
-        requireChat().sender.addPrefix(resolveAppId(provider), node, opts),
+      addPrefix: (
+        node: React.ReactNode,
+        opts?: { id?: string; order?: number },
+      ) => requireChat().sender.addPrefix(resolveAppId(provider), node, opts),
       addSuggestion: (item: { id?: string; items: unknown[] }) =>
         requireChat().sender.addSuggestion(resolveAppId(provider), item),
     },

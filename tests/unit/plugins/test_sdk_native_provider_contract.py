@@ -804,9 +804,14 @@ async def test_unsupported_decision_selection_preserves_default(
         manager = ProviderManager.get_instance()
         original = ModelSlotConfig(provider_id="typesafe", model="previous")
         await manager.save_active_model_async(original, model_type="decision")
+        normalized_id = (
+            "aiarb-local"
+            if provider_id == "qwenpaw-local"
+            else provider_id
+        )
         with pytest.raises(
             SDKError,
-            match=f"Decision model provider '{provider_id}' is unsupported",
+            match=f"Decision model provider '{normalized_id}' is unsupported",
         ):
             await handle.select("model-A", model_type="decision")
         assert manager.default_models["decision"] == original
@@ -839,7 +844,7 @@ async def test_plugin_provider_uses_canonical_config(tmp_path, provider_id):
             {"generate_kwargs": {"temperature": 0.4}},
         )
         path = manager._provider_config_path(provider_id)
-        assert path == manager.plugin_path / "qwenpaw-local.json"
+        assert path == manager.plugin_path / "aiarb-local.json"
         manager.unregister_plugin_provider(provider_id)
         assert manager.get_provider(provider_id) is None
         await manager.register_plugin_provider_async(
@@ -942,7 +947,7 @@ async def test_native_decision_calls_retain_transport_and_turn_ownership(
         "supports_multimodal=False)",
         'supports_multimodal=False, model_type="decision")',
     ).replace("https://prepared.test/v1", f"https://{endpoint}.test/v1")
-    source = source.replace("native-test", "qwenpaw-local").replace(
+    source = source.replace("native-test", "aiarb-local").replace(
         "require_api_key=False,",
         "require_api_key=False, is_local=True,",
     )
@@ -994,10 +999,10 @@ async def test_native_decision_calls_retain_transport_and_turn_ownership(
         manager = ProviderManager.get_instance()
         selected = manager.load_active_model(model_type="decision")
         assert (selected.provider_id, selected.model) == (
-            "qwenpaw-local",
+            "aiarb-local",
             "model-A",
         )
-        provider = manager.get_provider("qwenpaw-local")
+        provider = manager.get_provider("aiarb-local")
         model = await provider.as_decision_model_async(
             "model-A",
             max_retries=0,

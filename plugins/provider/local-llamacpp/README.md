@@ -1,4 +1,4 @@
-# QwenPaw Local
+# AIArb Local
 
 Install and enable this plugin from Plugin Manager to manage local models.
 

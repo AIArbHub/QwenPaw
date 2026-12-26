@@ -5,8 +5,8 @@ on:
     branches: [main, master, dev, develop, "dev/**"]
     paths:
       - "plugins/harness/**"
-      - "src/qwenpaw/plugins/**"
-      - "src/qwenpaw/runtime/backends/**"
+      - "src/aiarb/plugins/**"
+      - "src/aiarb/runtime/backends/**"
       - "tests/**/test_*harness*.py"
       - "tests/unit/plugins/test_generate_plugin_metadata.py"
       - "tests/unit/plugins/test_download_catalog.py"
@@ -20,8 +20,8 @@ on:
     types: [opened, synchronize, reopened, ready_for_review]
     paths:
       - "plugins/harness/**"
-      - "src/qwenpaw/plugins/**"
-      - "src/qwenpaw/runtime/backends/**"
+      - "src/aiarb/plugins/**"
+      - "src/aiarb/runtime/backends/**"
       - "tests/**/test_*harness*.py"
       - "tests/unit/plugins/test_generate_plugin_metadata.py"
       - "tests/unit/plugins/test_download_catalog.py"

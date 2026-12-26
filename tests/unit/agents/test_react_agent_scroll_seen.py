@@ -106,7 +106,7 @@ def test_thinking_omissions_delegate_to_model_wrapper() -> None:
 
     assert applied is True
     assert model.ids == {"thinking-1"}
-    assert not hasattr(agent.formatter, "_AIARB_omit_thinking_ids")
+    assert not hasattr(agent.formatter, "_aiarb_omit_thinking_ids")
 
 
 async def test_successful_model_call_acknowledges_input_results(monkeypatch):
@@ -199,10 +199,10 @@ async def test_audio_modal_error_strips_audio_and_retries_once(
     agent.model = SimpleNamespace(model_key="dashscope:qwen3.7-plus")
     agent._uses_request_time_media_normalization = lambda: True
     agent.formatter = SimpleNamespace(
-        _AIARB_last_wire_media_count=1,
-        _AIARB_last_wire_audio_count=1,
-        _AIARB_force_strip_media=False,
-        _AIARB_force_strip_audio=False,
+        _aiarb_last_wire_media_count=1,
+        _aiarb_last_wire_audio_count=1,
+        _aiarb_force_strip_media=False,
+        _aiarb_force_strip_audio=False,
     )
     calls = 0
 
@@ -211,8 +211,8 @@ async def test_audio_modal_error_strips_audio_and_retries_once(
         calls += 1
         if calls == 1:
             raise RuntimeError(_AUDIO_MODAL_ERROR)
-        assert agent.formatter._AIARB_force_strip_audio is True
-        assert agent.formatter._AIARB_force_strip_media is False
+        assert agent.formatter._aiarb_force_strip_audio is True
+        assert agent.formatter._aiarb_force_strip_media is False
         yield Msg(
             name="agent",
             role="assistant",
@@ -236,8 +236,8 @@ async def test_audio_modal_error_strips_audio_and_retries_once(
             )
             is True
         )
-        assert agent.formatter._AIARB_force_strip_audio is False
-        assert agent.formatter._AIARB_force_strip_media is False
+        assert agent.formatter._aiarb_force_strip_audio is False
+        assert agent.formatter._aiarb_force_strip_media is False
     finally:
         cache.clear()
 

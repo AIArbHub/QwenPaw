@@ -31,6 +31,9 @@ async def test_server_request_handler_returns_decision() -> None:
     }
 
     await client._dispatch(message)
+    # Server requests are dispatched as background tasks so a slow handler
+    # cannot stall the stdout reader loop.
+    await asyncio.gather(*client._server_tasks)
 
     handler.assert_awaited_once_with(message)
     client._send.assert_awaited_once_with(

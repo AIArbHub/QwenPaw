@@ -77,7 +77,7 @@ async def test_real_worker_restores_target_policy_and_sends_without_prefix(
         channel_key="sdk-target-policy",
         instance_id="policy-instance",
         generation=1,
-        qwenpaw_version=__version__,
+        AIARB_version=__version__,
         config={"bot_prefix": "configured:"},
         plugin_id="sdk-target-policy",
         workspace_id=str(tmp_path / "workspace"),
