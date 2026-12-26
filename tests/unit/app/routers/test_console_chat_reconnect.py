@@ -23,15 +23,16 @@ from fastapi import FastAPI, HTTPException
 from fastapi.testclient import TestClient
 from starlette.requests import Request
 
-from qwenpaw.app.routers.console import (
+from aiarb.app.base_path import BasePathMiddleware
+from aiarb.app.routers.console import (
     _extract_session_and_payload,
     post_console_chat,
 )
-from qwenpaw.app.routers.remote_access import runtime_router
-from qwenpaw.remote_access.operation_dispatcher import RelayLocalApi
-from qwenpaw.remote_access.run_state import RelayRuns
-from qwenpaw.app.task_tracker import TaskTracker
-from qwenpaw.schemas import AgentRequest, Message, Role, TextContent
+from aiarb.app.routers.remote_access import runtime_router
+from aiarb.remote_access.operation_dispatcher import RelayLocalApi
+from aiarb.remote_access.run_state import RelayRuns
+from aiarb.app.task_tracker import TaskTracker
+from aiarb.schemas import AgentRequest, Message, Role, TextContent
 
 
 @pytest.fixture
@@ -73,7 +74,7 @@ def console_workspace(workspace_mock):
 @pytest.fixture
 def app(manager_mock, console_workspace) -> FastAPI:
     """A fresh FastAPI app mounting only the console router under /api."""
-    from qwenpaw.app.routers.console import router as console_router
+    from aiarb.app.routers.console import router as console_router
 
     application = FastAPI()
     application.state.multi_agent_manager = manager_mock
@@ -130,19 +131,23 @@ def test_extract_payload_preserves_user_message_metadata():
 
 
 @pytest.mark.asyncio
+@pytest.mark.parametrize("mount", ["", "/工作 台/api"])
 async def test_reconnect_with_active_run_replays_buffer_and_marker(
     app,
     console_workspace,
     monkeypatch,
+    mount,
 ):
     tracker = console_workspace.task_tracker
     app.state.relay_runs = RelayRuns()
     app.include_router(runtime_router)
+    if mount:
+        app.add_middleware(BasePathMiddleware, base_path=mount)
     monkeypatch.setenv("AIARB_RUNTIME_INTERNAL_TOKEN", "runtime-secret")
     client = httpx.AsyncClient(transport=httpx.ASGITransport(app=app))
     hub = RelayLocalApi(
         lambda: (
-            "http://127.0.0.1:19088",
+            f"http://127.0.0.1:19088{mount}",
             {"X-AIARB-Runtime-Token": "runtime-secret"},
         ),
         client=client,
@@ -230,7 +235,7 @@ async def test_reconnect_can_request_one_materialized_replay_snapshot(
 ):
     """Chat can replace a replay prefix with one equivalent response."""
     from starlette.requests import Request
-    from qwenpaw.app.routers.console import post_console_chat
+    from aiarb.app.routers.console import post_console_chat
 
     tracker = console_workspace.task_tracker
     release = asyncio.Event()

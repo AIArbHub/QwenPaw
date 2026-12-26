@@ -33,6 +33,11 @@ export const mcpApi = {
   getMCPClient: (clientKey: string) =>
     request<MCPClientInfo>(`/mcp/${encodeURIComponent(clientKey)}`),
 
+  reconnectMCPClient: (clientKey: string) =>
+    request<MCPClientInfo>(`/mcp/reconnect/${encodeURIComponent(clientKey)}`, {
+      method: "POST",
+    }),
+
   /**
    * Create a new MCP client
    */

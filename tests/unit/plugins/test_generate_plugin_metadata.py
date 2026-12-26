@@ -13,6 +13,7 @@ import zipfile
 from pathlib import Path
 
 import pytest
+from packaging.version import Version
 
 # Add scripts/pack to the path so we can import the module
 sys.path.insert(
@@ -78,8 +79,40 @@ def test_official_channel_publication_matches_bundled_content(tmp_path):
             }
 
 
+@pytest.mark.parametrize(
+    ("kind", "plugin_id", "minimum_version"),
+    [("bundle", "chrome", "0.1.2"), ("channel", "voice", "0.1.3")],
+)
+def test_prefix_compatible_plugins_do_not_reuse_published_version(
+    tmp_path: Path,
+    kind: str,
+    plugin_id: str,
+    minimum_version: str,
+) -> None:
+    index, failed = discover_and_pack(
+        REPO_ROOT / "plugins",
+        tmp_path,
+        "/files/plugins",
+        only=[plugin_id],
+    )
+    assert not failed
+    (entry,) = index["files"].values()
+    version = entry["version"]
+    assert Version(version) >= Version(minimum_version)
+    filename = f"{plugin_id}-{version}.zip"
+    assert entry["url"] == f"/files/plugins/{kind}/{plugin_id}/{filename}"
+    with zipfile.ZipFile(tmp_path / kind / plugin_id / filename) as archive:
+        manifest = json.loads(archive.read(f"{plugin_id}/plugin.json"))
+    assert manifest["version"] == version
+
+
 def test_structured_aiarb_version_passthrough() -> None:
     manifest = {"aiarb_version": {"min": "1.1.6", "max": "2.1.0"}}
+    assert get_version(manifest) == {"min": "1.1.6", "max": "2.1.0"}
+
+
+def test_structured_qwenpaw_version_passthrough() -> None:
+    manifest = {"qwenpaw_version": {"min": "1.1.6", "max": "2.1.0"}}
     assert get_version(manifest) == {"min": "1.1.6", "max": "2.1.0"}
 
 
@@ -370,8 +403,8 @@ def test_real_harness_archives_contain_own_entries_and_frontends(
 def test_channel_template_packages_named_dependencies_and_public_entry(
     tmp_path,
 ):
-    from qwenpaw.plugins.channel_workers import ChannelDefinition
-    from qwenpaw.plugins.compliance import check_plugin
+    from aiarb.plugins.channel_workers import ChannelDefinition
+    from aiarb.plugins.compliance import check_plugin
 
     source = tmp_path / "mailbox"
     template = REPO_ROOT / "src/aiarb/plugins/templates/channel"
@@ -677,7 +710,7 @@ def test_official_mcp_protocol_archive_is_a_checked_release(tmp_path):
         only=["qwenpaw-mcp"],
     )
     assert not failed
-    row = index["files"]["qwenpaw-mcp-1.0.0"]
+    row = index["files"]["qwenpaw-mcp-1.0.1"]
     assert row["platform"] == "protocol"
     checker = runpy.run_path(
         str(REPO_ROOT / "scripts/pack/check_plugin_versions.py"),

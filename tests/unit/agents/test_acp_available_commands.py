@@ -15,10 +15,14 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from acp.schema import AllowedOutcome, RequestPermissionResponse
+from acp.schema import (
+    AllowedOutcome,
+    Implementation,
+    RequestPermissionResponse,
+)
 
-from qwenpaw.agents.acp.meta import ACP_APPROVAL_EXPIRES_AT_META_KEY
-from qwenpaw.agents.acp.server import (
+from aiarb.agents.acp.meta import ACP_APPROVAL_EXPIRES_AT_META_KEY
+from aiarb.agents.acp.server import (
     _EnvelopeTracker,
     ACP_AGENT_META_KEY,
     ACP_ERROR_META_KEY,
@@ -137,7 +141,7 @@ async def test_registered_help_text_command_is_executed_and_advertised():
     """
     from types import SimpleNamespace
 
-    from qwenpaw.runtime.slash_command_registry import (
+    from aiarb.runtime.slash_command_registry import (
         CommandSpec,
         SlashCommandRegistry,
     )
@@ -174,7 +178,7 @@ async def test_registered_help_text_command_is_executed_and_advertised():
 
 @pytest.fixture
 async def mcp_host(tmp_path):
-    from qwenpaw.plugins.testing import PluginTestHost
+    from aiarb.plugins.testing import PluginTestHost
 
     async with PluginTestHost(tmp_path / "host") as host:
         await host.load(
@@ -263,8 +267,143 @@ async def test_prompt_passes_resolved_agent_id_to_runtime(monkeypatch):
     assert getattr(workspace.request, "agent_id", None) == "my-agent"
 
 
+async def test_prompt_returns_usage_for_all_model_calls_in_each_turn(
+    monkeypatch,
+):
+    from types import SimpleNamespace
+
+    from aiarb.app.agent_context import scoped_session_id
+    from aiarb.token_usage import model_wrapper
+
+    model = type(
+        "FakeModel",
+        (),
+        {"__module__": "agentscope.model._openai_chat._model"},
+    )()
+    wrapper = model_wrapper.TokenRecordingModelWrapper("openai", model)
+    monkeypatch.setattr(
+        model_wrapper,
+        "get_token_usage_manager",
+        lambda: SimpleNamespace(enqueue=lambda _: None),
+    )
+
+    class _FakeWorkspace:
+        async def stream_query(self, request):
+            with scoped_session_id(request.session_id):
+                for input_tokens, output_tokens in ((100, 20), (200, 40)):
+                    wrapper._record_usage(
+                        SimpleNamespace(
+                            input_tokens=input_tokens,
+                            output_tokens=output_tokens,
+                            cache_input_tokens=10,
+                        ),
+                    )
+                    # Usage flushes must not consume the ACP turn total.
+                    wrapper.pop_usage_for_session(request.session_id)
+                    yield SimpleNamespace(object="content", text="chunk")
+
+    agent = AIArbACPAgent(agent_id="default")
+    agent.on_connect(_FakeConn())
+    monkeypatch.setattr(agent, "_require_mcp", AsyncMock())
+    monkeypatch.setattr(
+        agent,
+        "_ensure_workspace",
+        AsyncMock(return_value=_FakeWorkspace()),
+    )
+
+    for _ in range(2):
+        response = await agent.prompt(
+            [{"type": "text", "text": "hello"}],
+            session_id="sess-turn-usage",
+        )
+        assert response.usage is not None
+        assert response.usage.input_tokens == 280
+        assert response.usage.output_tokens == 60
+        assert response.usage.cached_read_tokens == 20
+        assert response.usage.total_tokens == 360
+
+
+async def test_background_memory_usage_stays_out_of_other_acp_turn(
+    monkeypatch,
+    tmp_path,
+):
+    from types import SimpleNamespace
+
+    from aiarb.agents.memory.dummy import NoopMemoryManager
+    from aiarb.app.agent_context import scoped_session_id
+    from aiarb.token_usage import model_wrapper
+
+    memory = NoopMemoryManager(working_dir=str(tmp_path), agent_id="default")
+    wrapper = model_wrapper.TokenRecordingModelWrapper(
+        "test",
+        SimpleNamespace(model="stub"),
+    )
+    events = []
+    monkeypatch.setattr(
+        model_wrapper,
+        "get_token_usage_manager",
+        lambda: SimpleNamespace(enqueue=events.append),
+    )
+    worker_submitted = asyncio.Event()
+    background_done = asyncio.Event()
+    session_a, session_b = "memory-usage-a", "memory-usage-b"
+
+    def record(session_id, input_tokens, output_tokens):
+        with scoped_session_id(session_id):
+            wrapper._record_usage(
+                SimpleNamespace(
+                    input_tokens=input_tokens,
+                    output_tokens=output_tokens,
+                ),
+            )
+
+    async def auto_memory(messages, *, session_id):
+        if session_id == session_b:
+            record(session_b, 70, 20)
+            background_done.set()
+        return ""
+
+    class _FakeWorkspace:
+        async def stream_query(self, request):
+            if request.session_id == session_a:
+                record(session_a, 7, 3)
+                memory.submit_auto_memory([], session_id=session_a)
+                worker_submitted.set()
+            else:
+                await worker_submitted.wait()
+                memory.submit_auto_memory([], session_id=session_b)
+            await background_done.wait()
+            yield SimpleNamespace(object="content", text="done")
+
+    monkeypatch.setattr(memory, "auto_memory", auto_memory)
+    agent = AIArbACPAgent(agent_id="default")
+    agent.on_connect(_FakeConn())
+    monkeypatch.setattr(agent, "_require_mcp", AsyncMock())
+    monkeypatch.setattr(
+        agent,
+        "_ensure_workspace",
+        AsyncMock(return_value=_FakeWorkspace()),
+    )
+    prompt = [{"type": "text", "text": "hello"}]
+    try:
+        response_a, response_b = await asyncio.wait_for(
+            asyncio.gather(
+                agent.prompt(prompt, session_id=session_a),
+                agent.prompt(prompt, session_id=session_b),
+            ),
+            timeout=5,
+        )
+    finally:
+        await memory.close()
+
+    assert response_a.usage is not None
+    assert response_a.usage.total_tokens == 10
+    assert response_b.usage is None
+    assert sum(e.prompt_tokens + e.completion_tokens for e in events) == 100
+
+
 async def test_report_prompt_error_is_sent_to_client():
-    from qwenpaw.exceptions import AppBaseException
+    from aiarb.exceptions import AppBaseException
 
     agent = AIArbACPAgent(agent_id="default")
     conn = _FakeConn()
@@ -320,13 +459,14 @@ async def test_report_prompt_error_shows_details_for_local_diagnostics():
     assert update.field_meta == {ACP_ERROR_META_KEY: True}
 
 
-async def test_approval_bridge_resolves_pending_approval(monkeypatch):
-    from qwenpaw.app.approvals.service import ApprovalService
-    from qwenpaw.security.tool_guard.approval import (
+@pytest.mark.parametrize("hermesh", [False, True])
+async def test_approval_bridge_resolves_pending_approval(monkeypatch, hermesh):
+    from aiarb.app.approvals.service import ApprovalService
+    from aiarb.security.tool_guard.approval import (
         ApprovalDecision,
         ApprovalScope,
     )
-    from qwenpaw.security.tool_guard.models import (
+    from aiarb.security.tool_guard.models import (
         GuardFinding,
         GuardSeverity,
         GuardThreatCategory,
@@ -335,13 +475,19 @@ async def test_approval_bridge_resolves_pending_approval(monkeypatch):
 
     approval_svc = ApprovalService()
     monkeypatch.setattr(
-        "qwenpaw.app.approvals.service._approval_service",
+        "aiarb.app.approvals.service._approval_service",
         approval_svc,
     )
 
     agent = AIArbACPAgent(agent_id="default")
-    conn = _ApprovalConn()
+    option = "allow_this_call" if hermesh else "allow_once"
+    conn = _ApprovalConn(option)
     agent.on_connect(conn)
+    if hermesh:
+        await agent.initialize(
+            1,
+            client_info=Implementation(name="hermesh", version="2.0.0"),
+        )
 
     result = ToolGuardResult(
         tool_name="execute_shell_command",
@@ -402,22 +548,22 @@ async def test_approval_bridge_resolves_pending_approval(monkeypatch):
             pending.created_at + pending.timeout_seconds
         ),
     }
-    assert {option.option_id for option in request["options"]} == {
-        "allow_once",
-        "deny",
+    assert {o.option_id: o.name for o in request["options"]} == {
+        option: "Allow Once" if hermesh else "Allow Exact This Session",
+        "deny": "Deny",
     }
-    names = {option.option_id: option.name for option in request["options"]}
-    assert names["allow_once"] == "Allow Exact This Session"
-    assert pending.scope is ApprovalScope.EXACT
+    assert pending.scope is (
+        ApprovalScope.ONCE if hermesh else ApprovalScope.EXACT
+    )
 
 
 async def test_approval_bridge_resolves_pattern_scope(monkeypatch):
-    from qwenpaw.app.approvals.service import ApprovalService
-    from qwenpaw.security.tool_guard.approval import (
+    from aiarb.app.approvals.service import ApprovalService
+    from aiarb.security.tool_guard.approval import (
         ApprovalDecision,
         ApprovalScope,
     )
-    from qwenpaw.security.tool_guard.models import (
+    from aiarb.security.tool_guard.models import (
         GuardFinding,
         GuardSeverity,
         GuardThreatCategory,
@@ -426,7 +572,7 @@ async def test_approval_bridge_resolves_pattern_scope(monkeypatch):
 
     approval_svc = ApprovalService()
     monkeypatch.setattr(
-        "qwenpaw.app.approvals.service._approval_service",
+        "aiarb.app.approvals.service._approval_service",
         approval_svc,
     )
 
@@ -503,9 +649,9 @@ async def test_approval_bridge_expires_when_pending_times_out(
     monkeypatch,
     cancel_bridge,
 ):
-    from qwenpaw.app.approvals.service import ApprovalService
-    from qwenpaw.security.tool_guard.approval import ApprovalDecision
-    from qwenpaw.security.tool_guard.models import (
+    from aiarb.app.approvals.service import ApprovalService
+    from aiarb.security.tool_guard.approval import ApprovalDecision
+    from aiarb.security.tool_guard.models import (
         GuardFinding,
         GuardSeverity,
         GuardThreatCategory,
@@ -514,7 +660,7 @@ async def test_approval_bridge_expires_when_pending_times_out(
 
     approval_svc = ApprovalService()
     monkeypatch.setattr(
-        "qwenpaw.app.approvals.service._approval_service",
+        "aiarb.app.approvals.service._approval_service",
         approval_svc,
     )
 
@@ -585,9 +731,9 @@ async def test_approval_bridge_survives_wait_for_timeout(monkeypatch):
     The shared approval future resolves to TIMEOUT, so observers must finish
     normally and the per-turn approval polling loop must keep running.
     """
-    from qwenpaw.app.approvals.service import ApprovalService
-    from qwenpaw.security.tool_guard.approval import ApprovalDecision
-    from qwenpaw.security.tool_guard.models import (
+    from aiarb.app.approvals.service import ApprovalService
+    from aiarb.security.tool_guard.approval import ApprovalDecision
+    from aiarb.security.tool_guard.models import (
         GuardFinding,
         GuardSeverity,
         GuardThreatCategory,
@@ -596,7 +742,7 @@ async def test_approval_bridge_survives_wait_for_timeout(monkeypatch):
 
     approval_svc = ApprovalService()
     monkeypatch.setattr(
-        "qwenpaw.app.approvals.service._approval_service",
+        "aiarb.app.approvals.service._approval_service",
         approval_svc,
     )
 
@@ -658,7 +804,7 @@ async def test_approval_bridge_survives_wait_for_timeout(monkeypatch):
 
 
 def test_acp_bootstrap_includes_runtime_slash_commands():
-    from qwenpaw.app.app_services import AppServiceManager
+    from aiarb.app.app_services import AppServiceManager
 
     kwargs = AIArbACPAgent._build_bootstrap_kwargs(AppServiceManager())
     command_names = {
@@ -672,7 +818,7 @@ def test_acp_bootstrap_includes_runtime_slash_commands():
 
 
 def _text_event(text: str, *, delta: bool, msg_id: str = "msg-1"):
-    from qwenpaw.schemas import TextContent
+    from aiarb.schemas import TextContent
 
     event = TextContent(text=text, delta=delta, index=0)
     event.object = "content"
@@ -702,7 +848,7 @@ def test_envelope_tracker_does_not_duplicate_streamed_final_text():
 
 
 def test_envelope_tracker_forwards_tool_arguments_as_raw_input():
-    from qwenpaw.schemas import (
+    from aiarb.schemas import (
         DataContent,
         FunctionCall,
         Message,
@@ -738,7 +884,7 @@ def test_envelope_tracker_forwards_tool_arguments_as_raw_input():
 
 
 def test_usage_meta_includes_model(monkeypatch):
-    from qwenpaw.token_usage.model_wrapper import TokenRecordingModelWrapper
+    from aiarb.token_usage.model_wrapper import TokenRecordingModelWrapper
 
     monkeypatch.setattr(
         TokenRecordingModelWrapper,
@@ -769,7 +915,7 @@ def test_usage_meta_includes_model(monkeypatch):
 
 
 def test_usage_meta_includes_context_size(monkeypatch):
-    from qwenpaw.token_usage.model_wrapper import TokenRecordingModelWrapper
+    from aiarb.token_usage.model_wrapper import TokenRecordingModelWrapper
 
     monkeypatch.setattr(
         TokenRecordingModelWrapper,
@@ -804,7 +950,7 @@ def _usage_updates(conn):
 
 
 async def test_emit_usage_emits_usage_update_with_threshold(monkeypatch):
-    from qwenpaw.token_usage.model_wrapper import TokenRecordingModelWrapper
+    from aiarb.token_usage.model_wrapper import TokenRecordingModelWrapper
 
     monkeypatch.setattr(
         TokenRecordingModelWrapper,
@@ -837,7 +983,7 @@ async def test_emit_usage_clears_bar_when_window_unknown(monkeypatch):
     # used/size == 0 must STILL emit a usage_update so the TUI hides a stale
     # bar (e.g. after switching to a model with an unknown window) instead of
     # retaining the previous turn's values.
-    from qwenpaw.token_usage.model_wrapper import TokenRecordingModelWrapper
+    from aiarb.token_usage.model_wrapper import TokenRecordingModelWrapper
 
     monkeypatch.setattr(
         TokenRecordingModelWrapper,

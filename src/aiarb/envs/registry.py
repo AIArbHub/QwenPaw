@@ -163,9 +163,16 @@ ENV_VAR_SPECS_BY_KEY = {spec.key: spec for spec in ENV_VAR_SPECS}
 _INTERNAL_KEYS = frozenset(
     {
         "AIARB_DEPENDENCY_STATE_DIR",
+        "QWENPAW_DEPENDENCY_STATE_DIR",
         "AIARB_RUNTIME_INTERNAL_TOKEN",
+        "QWENPAW_RUNTIME_INTERNAL_TOKEN",
+        "AIARB_PLATFORM_MANAGED",
+        "QWENPAW_PLATFORM_MANAGED",
         "AIARB_RUNTIME_READY_FILE",
+        "QWENPAW_RUNTIME_READY_FILE",
         "AIARB_INTERNAL_HOST_API_PORT",
+        "QWENPAW_INTERNAL_HOST_API_PORT",
+        "QWENPAW_INTERNAL_HOST_API_BASE_PATH",
     },
 )
 _PROTECTED_BOOTSTRAP_KEYS = frozenset(
@@ -225,6 +232,11 @@ def validate_env_value(key: str, value: str) -> None:
     """Validate the value of a known editable setting."""
     if not isinstance(value, str):
         raise ValueError(f"Environment variable value must be text: {key}")
+    if key == "QWENPAW_BASE_PATH":
+        from ..app.base_path import normalize_base_path
+
+        normalize_base_path(value)
+        return
     spec = ENV_VAR_SPECS_BY_KEY.get(key)
     if spec is None:
         return

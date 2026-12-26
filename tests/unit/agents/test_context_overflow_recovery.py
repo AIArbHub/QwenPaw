@@ -24,30 +24,30 @@ from agentscope.state import AgentState
 from google.genai import errors as genai_errors
 from PIL import Image
 
-from qwenpaw.agents import prompt
-from qwenpaw.agents.context.overflow_recovery import (
+from aiarb.agents import prompt
+from aiarb.agents.context.overflow_recovery import (
     call_with_overflow_recovery,
 )
-from qwenpaw.agents.context.visual_compression.runtime.middleware import (
+from aiarb.agents.context.visual_compression.runtime.middleware import (
     VisualCompressionMiddleware,
 )
-from qwenpaw.agents.model_factory import (
+from aiarb.agents.model_factory import (
     _count_wire_media_blocks,
     _create_file_block_support_formatter,
 )
-from qwenpaw.agents.react_agent import AIArbAgent
-from qwenpaw.agents.utils.message_request_normalizer import (
+from aiarb.agents.react_agent import AIArbAgent
+from aiarb.agents.utils.message_request_normalizer import (
     _omitted_ids,
     mark_media_omitted_after_overflow,
 )
-from qwenpaw.providers.capping_formatter import (
+from aiarb.providers.capping_formatter import (
     _CappingAnthropicFormatter,
     _CappingDashScopeFormatter,
     _CappingGeminiFormatter,
     _CappingOpenAIFormatter,
     _CappingOpenAIResponseFormatter,
 )
-from qwenpaw.providers.error_utils import is_request_body_too_large
+from aiarb.providers.error_utils import is_request_body_too_large
 
 
 class _ContextOverflowError(Exception):
@@ -143,6 +143,41 @@ async def test_context_overflow_forces_scroll_rebuilds_and_retries_once(
             [{"name": "tool-after-compact"}],
             "auto",
         ),
+    ]
+
+
+@pytest.mark.asyncio
+async def test_strata_prompt_only_overflow_forces_scroll_rebuild_and_retry(
+    monkeypatch,
+):
+    calls = []
+
+    async def fake_call_model(self, messages, tools, tool_choice=None):
+        calls.append((messages, tools, tool_choice))
+        if len(calls) == 1:
+            raise _ContextOverflowError(
+                "Error code: 400 - request exceeds the context window: "
+                "prompt (262249 tokens) leaves no room to answer in the "
+                "context (262144); requests are never truncated",
+            )
+        return "ok"
+
+    monkeypatch.setattr(Agent, "_call_model", fake_call_model)
+    scroll = _ScrollManager(["compacted"])
+    agent = _agent(context_manager=scroll)
+
+    result = await agent._call_model(
+        messages=["system", "old-1", "old-2"],
+        tools=[{"name": "old-tool"}],
+        tool_choice="auto",
+    )
+
+    assert result == "ok"
+    assert len(scroll.calls) == 1
+    assert agent._prepare_model_input.await_count == 1
+    assert [messages for messages, _, _ in calls] == [
+        ["system", "old-1", "old-2"],
+        ["system", "compacted"],
     ]
 
 
@@ -308,6 +343,23 @@ async def test_context_overflow_with_other_manager_does_not_retry(monkeypatch):
             "Error code: 400 - prompt (83000 tokens) + max tokens (32768) "
             "exceeds the context (131072); requests are never truncated",
             True,
+        ),
+        (
+            "Error code: 400 - request exceeds the context window: prompt "
+            "(262249 tokens) leaves no room to answer in the context "
+            "(262144); requests are never truncated",
+            True,
+        ),
+        (
+            "Error code: 500 - request exceeds the context window: prompt "
+            "(262249 tokens) leaves no room to answer in the context "
+            "(262144); requests are never truncated",
+            False,
+        ),
+        (
+            "Error code: 400 - request exceeds the context window; the "
+            "prompt was truncated to fit",
+            False,
         ),
         (
             "Error code: 400 - invalid tool schema; "
@@ -568,12 +620,17 @@ async def test_body_recovery_rebuilds_once_without_scroll(
         original_content
     )
     assert [msg.metadata for msg in agent.state.context] == [
-        {"AIARB_omitted_media_ids": ["upload"]},
+        {
+            "AIARB_omitted_media_ids": ["upload"],
+            # The placeholder names the limit that caused the omission.
+            "qwenpaw_omitted_media_reason": "request body size limit",
+        },
         {
             "AIARB_omitted_media_ids": [
                 "background",
                 *[f"result-{i}" for i in range(6)],
             ],
+            "qwenpaw_omitted_media_reason": "request body size limit",
         },
         {},
     ]
@@ -949,7 +1006,7 @@ async def test_accepted_rendition_is_keyed_by_the_size_that_succeeded():
 
 async def test_unreadable_image_is_returned_without_reopening(monkeypatch):
     """A bomb error must not be raised a second time by ``_emit()``."""
-    from qwenpaw.agents.utils import image_resize
+    from aiarb.agents.utils import image_resize
 
     opens = []
 

@@ -6,6 +6,7 @@
  * Mission Control button both open the Spaces switcher.
  */
 import { useEffect, useState } from "react";
+import { getConsoleAssetUrl } from "../utils/runtimeBasePath";
 import { useTranslation } from "react-i18next";
 import { Dropdown, Tooltip, type MenuProps } from "antd";
 import {
@@ -183,7 +184,7 @@ export default function MenuBar({ hidden = false }: { hidden?: boolean }) {
             title={t("os.AIARBMenu", "AIARB menu")}
             aria-label={t("os.AIARBMenu", "AIARB menu")}
           >
-            <img src={`${import.meta.env.BASE_URL}AIARB.png`} alt="AIARB" />
+            <img src={getConsoleAssetUrl("aiarb.png")} alt="AIARB" />
           </button>
         </Dropdown>
         <Tooltip

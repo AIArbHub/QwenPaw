@@ -289,8 +289,9 @@ def _run_backend_server(
     from aiarb.browser.control_link.chrome.protocol import (
         NM_MAX_INBOUND_BYTES,
     )
-    from aiarb.config.utils import write_last_api
+    from aiarb.app.api_server import ApiServer
     from aiarb.constant import LOG_LEVEL_ENV, WORKING_DIR
+    from aiarb.envs.store import force_desktop_base_path_root
     from aiarb.utils.logging import (
         SuppressPathAccessLogFilter,
         setup_logger,
@@ -327,6 +328,7 @@ def _run_backend_server(
     port_file = str(WORKING_DIR / "desktop_port")
     port, reused_socket = get_stable_port(port_file, host)
 
+    force_desktop_base_path_root()
     # Import the app instance (instead of the import string) so the desktop
     # shutdown endpoint can reach the uvicorn server via app.state.
     from aiarb.app._app import app as fastapi_app
@@ -358,8 +360,7 @@ def _run_backend_server(
 
         set_server_port(port, app=fastapi_app)
         write_port_file(port_file, port)
-        write_last_api(host, port)
-        server = uvicorn.Server(config)
+        server = ApiServer(config)
         # Exposed so /api/runtime/shutdown can trigger a graceful exit.
         fastapi_app.state.uvicorn_server = server
         fastapi_app.state.runtime_instance = instance

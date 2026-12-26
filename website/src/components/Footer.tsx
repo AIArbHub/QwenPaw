@@ -1,7 +1,7 @@
 import { useState, type ReactNode, useRef } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
-import { Link } from "react-router-dom";
+import { Link } from "@/components/Link";
 import { AIArbMascot } from "@/components/AIArbMascot";
 import {
   GitHubIcon,
