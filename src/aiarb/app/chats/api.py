@@ -1123,7 +1123,7 @@ class ChatSteerRequest(BaseModel):
 
 def _history_steer_scope(workspace, chat: ChatSpec) -> str | None:
     """Bind receipt reads to this chat, including copied fork history."""
-    if workspace.config.backend != "qwenpaw" or chat.channel != "console":
+    if not workspace.config.is_aiarb_runtime or chat.channel != "console":
         return None
     identity = session_storage_identity(
         chat.session_id,
@@ -1238,7 +1238,7 @@ async def post_chat_steer(
 
 async def _history_steer(messages, chat, mgr, workspace):
     """Return page-owned receipts and current conversation sync state."""
-    if workspace.config.backend != "qwenpaw" or chat.channel != "console":
+    if not workspace.config.is_aiarb_runtime or chat.channel != "console":
         return None
     try:
         status = await get_chat_steer(chat.id, None, mgr, workspace)
@@ -1328,7 +1328,7 @@ async def _history_fork_capabilities(
         and position.get("turn_id")
     )
     capabilities = {}
-    if turn_ids and workspace.config.backend != "qwenpaw":
+    if turn_ids and not workspace.config.is_aiarb_runtime:
         cache = {} if native_capabilities is None else native_capabilities
         if "available" not in cache:
             cache["available"] = set()
@@ -1374,8 +1374,7 @@ async def get_fork_capability(
     chat = await mgr.get_chat(chat_id)
     if chat is None or _is_app_owned_chat(chat):
         raise HTTPException(404, "Chat not found")
-    backend = workspace.config.backend
-    if backend == "qwenpaw":
+    if workspace.config.is_aiarb_runtime:
         try:
             available = await run_sync_io(
                 workspace.transcript_store.can_fork_turn,
@@ -1460,7 +1459,7 @@ async def fork_chat_at_turn(
     workspace=Depends(get_workspace),
 ) -> ChatSpec:
     """Serialize native fork ownership through registration and recovery."""
-    if workspace.config.backend == "qwenpaw":
+    if workspace.config.is_aiarb_runtime:
         return await _fork_chat_at_turn(chat_id, payload, mgr, workspace)
     async with workspace.task_tracker.native_fork_lock:
         return await run_async_to_completion(
@@ -1488,7 +1487,7 @@ async def _fork_chat_at_turn(chat_id, payload, mgr, workspace) -> ChatSpec:
 
     backend = workspace.config.backend
     boundary = None
-    if backend != "qwenpaw":
+    if not workspace.config.is_aiarb_runtime:
         pending = await run_sync_io(
             store.pending_fork_for,
             parent.id,
@@ -2345,7 +2344,7 @@ async def get_chat(
         max_content_blocks=sys.maxsize if full_history else 40,
     )
     if transcript_page is not None and (
-        backend == "qwenpaw" or transcript_page.messages
+        config.is_aiarb_runtime or transcript_page.messages
     ):
         context_state = await _read_context_state(session, chat_spec)
         if full_history:
@@ -2407,7 +2406,7 @@ async def get_chat(
             ),
             context_state=context_state,
         )
-    if backend == "qwenpaw":
+    if config.is_aiarb_runtime:
         if hasattr(session, "get_legacy_snapshot"):
             snapshot = await _read_legacy_snapshot(session, chat_spec)
             if snapshot is not None:

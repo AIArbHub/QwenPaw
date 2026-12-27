@@ -2524,10 +2524,19 @@ class AgentProfileConfig(BaseModel):
         self._active_model_source = source
 
     @property
+    def is_aiarb_runtime(self) -> bool:
+        """Whether requests run on the native AIArb runtime backend.
+
+        Accepts both the rebranded value ("aiarb") and the legacy value
+        ("qwenpaw") persisted by older releases.
+        """
+        return self.backend.strip().lower() in ("aiarb", "qwenpaw")
+
+    @property
     def uses_scroll_history(self) -> bool:
         """Whether this runtime writes through to durable Scroll history."""
         return (
-            self.backend.lower() in ("aiarb", "qwenpaw")
+            self.is_aiarb_runtime
             and self.running.light_context_config.strategy == "scroll"
         )
 

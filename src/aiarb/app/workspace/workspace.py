@@ -684,7 +684,7 @@ class Workspace:  # pylint: disable=too-many-public-methods
                 await run_sync_io(acquire_lease)
             await recorder.start()
             if (
-                backend == "qwenpaw"
+                config.is_aiarb_runtime
                 and request_channel == "console"
                 and recorder.ready
             ):

@@ -22,13 +22,25 @@ class HubModelUnavailableError(ProviderError):
 
 def hub_mode() -> bool:
     """Detect the model capability provisioned for every Hub runtime."""
-    return bool(os.environ.get("AIARB_HUB_MODEL_TOKEN"))
+    return bool(
+        os.environ.get("AIARB_HUB_MODEL_TOKEN")
+        or os.environ.get("QWENPAW_HUB_MODEL_TOKEN")
+    )
+
+
+def _hub_env(name: str) -> str:
+    """Read a Hub setting by its current and legacy variable names."""
+    return (
+        os.environ.get(f"AIARB_{name}")
+        or os.environ.get(f"QWENPAW_{name}")
+        or ""
+    )
 
 
 def directory() -> dict:
     """Refresh organization grants without exposing upstream credentials."""
-    endpoint = os.environ.get("AIARB_HUB_MODEL_URL", "")
-    token = os.environ.get("AIARB_HUB_MODEL_TOKEN", "")
+    endpoint = _hub_env("HUB_MODEL_URL")
+    token = _hub_env("HUB_MODEL_TOKEN")
     try:
         with httpx.Client(timeout=10, trust_env=False) as client:
             response = client.get(
@@ -127,12 +139,12 @@ class ManagedProvider(OpenAIProvider):
 def managed_provider(catalog=None) -> ManagedProvider:
     """Construct an in-memory provider from safe model metadata."""
     catalog = catalog or directory()
-    endpoint = os.environ["AIARB_HUB_MODEL_URL"]
+    endpoint = _hub_env("HUB_MODEL_URL")
     return ManagedProvider(
         id=PROVIDER_ID,
         name="Hub",
         base_url=f"{endpoint}/api/hub/model-runtime/v1",
-        api_key=os.environ["AIARB_HUB_MODEL_TOKEN"],
+        api_key=_hub_env("HUB_MODEL_TOKEN"),
         models=[
             ModelInfo(
                 id=m["id"],

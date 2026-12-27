@@ -335,7 +335,7 @@ class AgentStatsService:
                                 session_id,
                                 exc_info=True,
                             )
-                if backend == "qwenpaw":
+                if backend in ("aiarb", "qwenpaw"):
                     sessions = await run_sync_io(
                         catalog.session_message_payloads,
                         start_date=start_date_str,

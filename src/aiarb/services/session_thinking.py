@@ -177,7 +177,7 @@ def _with_session_model(config, selected, *, source: str | None = None):
 
 def decision_model_configured(config) -> bool:
     """Whether the agent has an explicit or inherited decision model."""
-    if config.backend != "qwenpaw":
+    if not config.is_aiarb_runtime:
         return False
     try:
         provider, model = resolve_decision_model(config.decision_model)
@@ -262,7 +262,7 @@ async def thinking_view(
     )
 
     def model_view():
-        if config.backend != f"qwenpaw":
+        if not config.is_aiarb_runtime:
             return (
                 None,
                 None,

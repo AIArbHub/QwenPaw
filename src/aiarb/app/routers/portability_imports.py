@@ -82,12 +82,12 @@ def _api_error(exc: Exception) -> HTTPException:
 
 
 async def _require_qwenpaw_backend(workspace) -> None:
-    if (
+    if not (
         await load_agent_config_async(workspace.agent_id)
-    ).backend != "qwenpaw":
+    ).is_aiarb_runtime:
         raise RuntimeError(
-            "PawPort requires the destination Agent to use the qwenpaw "
-            "backend",
+            "PawPort requires the destination Agent to use the native "
+            "AIArb backend",
         )
 
 
