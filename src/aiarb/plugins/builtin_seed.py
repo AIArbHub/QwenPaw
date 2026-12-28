@@ -61,30 +61,50 @@ def _is_builtin(manifest: dict) -> bool:
     return bool(manifest.get("builtin"))
 
 
-def _find_repo_bundle_dir() -> Optional[Path]:
-    """Return the ``plugins/bundle/`` directory in the source repository.
+def _find_repo_bundle_dirs() -> list[Path]:
+    """Return all bundle-plugin source directories in the repository.
 
     In source mode the ``aiarb`` package lives under ``<repo>/src/aiarb/``.
-    We walk up from ``__file__`` looking for a sibling ``plugins/bundle/``
-    directory.
+    We walk up from ``__file__`` looking for known bundle roots:
+
+    * ``plugins/bundle/`` — the standard built-in plugin bundle
+    * ``plugins/provider/local-llamacpp/`` — a standalone built-in provider
+      (kept outside ``bundle/`` to avoid breaking the many CI/test/scripts
+      references to its original path)
 
     In packaged (frozen) mode the bundle plugins are expected under
     ``<resource_dir>/plugins/bundle/`` — but seeding from there is handled
     by the Tauri resource directory resolution, not this function.
     """
-    # Source mode: walk up from this file to find the repo root.
+    dirs: list[Path] = []
     cur = Path(__file__).resolve().parent
     for _ in range(20):
         candidate = cur / "plugins" / "bundle"
         if candidate.is_dir():
-            # Verify it contains at least one plugin.json
-            for child in candidate.iterdir():
-                if child.is_dir() and (child / "plugin.json").is_file():
-                    return candidate
+            dirs.append(candidate)
+            break
         if cur.parent == cur:
             break
         cur = cur.parent
-    return None
+
+    # Standalone built-in provider kept outside plugins/bundle/.
+    cur = Path(__file__).resolve().parent
+    for _ in range(20):
+        candidate = cur / "plugins" / "provider" / "local-llamacpp"
+        if candidate.is_dir() and (candidate / "plugin.json").is_file():
+            dirs.append(candidate)
+            break
+        if cur.parent == cur:
+            break
+        cur = cur.parent
+
+    return dirs
+
+
+# Backwards-compatible alias used by older callers.
+def _find_repo_bundle_dir() -> Optional[Path]:
+    dirs = _find_repo_bundle_dirs()
+    return dirs[0] if dirs else None
 
 
 def _find_packaged_bundle_dir() -> Optional[Path]:
@@ -115,12 +135,26 @@ def _find_packaged_bundle_dir() -> Optional[Path]:
     return None
 
 
-def find_bundle_plugins_dir() -> Optional[Path]:
-    """Return the directory containing built-in bundle plugins, or ``None``.
+def find_bundle_plugins_dirs() -> list[Path]:
+    """Return all directories containing built-in bundle plugins.
 
-    Checks source mode first, then packaged mode.
+    Checks source mode first, then packaged mode.  A returned entry is
+    either:
+
+    * a bundle root containing multiple plugin subdirectories, or
+    * a single plugin directory (itself containing ``plugin.json``).
     """
-    return _find_repo_bundle_dir() or _find_packaged_bundle_dir()
+    dirs = list(_find_repo_bundle_dirs())
+    packaged = _find_packaged_bundle_dir()
+    if packaged is not None:
+        dirs.append(packaged)
+    return dirs
+
+
+# Backwards-compatible alias used by older callers.
+def find_bundle_plugins_dir() -> Optional[Path]:
+    dirs = find_bundle_plugins_dirs()
+    return dirs[0] if dirs else None
 
 
 def _should_seed(
@@ -156,6 +190,26 @@ def _copy_plugin_tree(source: Path, target: Path) -> None:
     shutil.copytree(source, target, ignore=_ignore, dirs_exist_ok=True)
 
 
+def _iter_plugin_dirs(bundle_dir: Path):
+    """Yield ``(plugin_dir, plugin_id)`` pairs from a bundle directory.
+
+    Handles two layouts:
+
+    * **Bundle root** — ``bundle_dir/`` contains one sub-directory per plugin
+      (e.g. ``plugins/bundle/agent-kanban/plugin.json``).
+    * **Single plugin** — ``bundle_dir`` itself contains ``plugin.json``
+      (e.g. ``plugins/provider/local-llamacpp/plugin.json``).
+    """
+    if (bundle_dir / "plugin.json").is_file():
+        # Single-plugin layout: the bundle dir IS the plugin.
+        yield bundle_dir, bundle_dir.name
+        return
+
+    for child in sorted(p for p in bundle_dir.iterdir() if p.is_dir()):
+        if (child / "plugin.json").is_file():
+            yield child, child.name
+
+
 def seed_builtin_plugins(
     plugins_dir: Path,
     bundle_dir: Path | None = None,
@@ -168,64 +222,66 @@ def seed_builtin_plugins(
     Args:
         plugins_dir: The user's plugin directory (``~/.aiarb/plugins``).
         bundle_dir: Override for the source bundle directory.  When
-            ``None``, :func:`find_bundle_plugins_dir` is used.
+            ``None``, :func:`find_bundle_plugins_dirs` is used (all
+            known bundle roots, including standalone built-in providers).
 
     Returns:
         A list of plugin ids that were seeded (copied or updated).
     """
-    if bundle_dir is None:
-        bundle_dir = find_bundle_plugins_dir()
-    if bundle_dir is None:
+    if bundle_dir is not None:
+        bundle_dirs = [bundle_dir]
+    else:
+        bundle_dirs = find_bundle_plugins_dirs()
+    if not bundle_dirs:
         logger.debug("No built-in plugin bundle directory found; skipping seed")
         return []
 
     seeded: list[str] = []
     plugins_dir.mkdir(parents=True, exist_ok=True)
 
-    for plugin_dir in sorted(p for p in bundle_dir.iterdir() if p.is_dir()):
-        manifest_path = plugin_dir / "plugin.json"
-        if not manifest_path.is_file():
-            continue
-        try:
-            manifest = json.loads(
-                manifest_path.read_text(encoding="utf-8"),
-            )
-        except Exception as exc:
-            logger.warning(
-                "Cannot read manifest for built-in plugin %s: %s",
-                plugin_dir.name,
-                exc,
-            )
-            continue
+    for root in bundle_dirs:
+        for plugin_dir, _fallback_id in _iter_plugin_dirs(root):
+            manifest_path = plugin_dir / "plugin.json"
+            try:
+                manifest = json.loads(
+                    manifest_path.read_text(encoding="utf-8"),
+                )
+            except Exception as exc:
+                logger.warning(
+                    "Cannot read manifest for built-in plugin %s: %s",
+                    plugin_dir.name,
+                    exc,
+                )
+                continue
 
-        if not _is_builtin(manifest):
-            continue
+            if not _is_builtin(manifest):
+                continue
 
-        plugin_id = str(manifest.get("id") or plugin_dir.name)
-        target = plugins_dir / plugin_id
+            plugin_id = str(manifest.get("id") or plugin_dir.name)
+            target = plugins_dir / plugin_id
 
-        if not _should_seed(plugin_dir, target):
-            logger.debug(
-                "Built-in plugin '%s' already up-to-date, skipping",
-                plugin_id,
-            )
-            continue
+            if not _should_seed(plugin_dir, target):
+                logger.debug(
+                    "Built-in plugin '%s' already up-to-date, skipping",
+                    plugin_id,
+                )
+                continue
 
-        try:
-            _copy_plugin_tree(plugin_dir, target)
-            seeded.append(plugin_id)
-            logger.info(
-                "Seeded built-in plugin '%s' (v%s) -> %s",
-                plugin_id,
-                manifest.get("version", "?"),
-                target,
-            )
-        except Exception as exc:
-            logger.error(
-                "Failed to seed built-in plugin '%s': %s",
-                plugin_id,
-                exc,
-                exc_info=True,
-            )
+            try:
+                _copy_plugin_tree(plugin_dir, target)
+                seeded.append(plugin_id)
+                logger.info(
+                    "Seeded built-in plugin '%s' (v%s) -> %s",
+                    plugin_id,
+                    manifest.get("version", "?"),
+                    target,
+                )
+            except Exception as exc:
+                logger.error(
+                    "Failed to seed built-in plugin '%s': %s",
+                    plugin_id,
+                    exc,
+                    exc_info=True,
+                )
 
     return seeded

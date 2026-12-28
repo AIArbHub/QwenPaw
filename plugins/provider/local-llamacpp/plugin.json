@@ -4,6 +4,7 @@
   "version": "1.1.1",
   "description": "Install and download local models; manage the llama.cpp server.",
   "type": "provider",
+  "builtin": true,
   "entry": {
     "backend": "plugin.py"
   },
